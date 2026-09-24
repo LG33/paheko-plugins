@@ -172,6 +172,18 @@ class Line extends Entity
 		return parent::save($selfcheck);
 	}
 
+	public function delete(): bool
+	{
+		$invoice = $this->invoice();
+		$ok = parent::delete();
+
+		if ($ok) {
+			$invoice->updateTotal();
+		}
+
+		return $ok;
+	}
+
 	public function saveAndUpdateInvoice(): bool
 	{
 		$db = DB::getInstance();
