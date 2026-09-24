@@ -15,6 +15,11 @@ class ReceivedInvoices
 		return EM::findOneById(ReceivedInvoice::class, $id);
 	}
 
+	static public function countNew(): int
+	{
+		return DB::getInstance()->count(ReceivedInvoice::TABLE, 'status = ?', ReceivedInvoice::STATUS_NEW);
+	}
+
 	static public function getList(?string $status = null): DynamicList
 	{
 		$columns = [
