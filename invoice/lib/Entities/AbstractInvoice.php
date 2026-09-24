@@ -11,6 +11,10 @@ use Paheko\Template;
 use Paheko\Utils;
 use Paheko\UserException;
 
+use Paheko\Plugin\Invoice\InvoiceParser;
+
+use KD2\JSONSchema;
+
 use stdClass;
 
 use const Paheko\{STATIC_CACHE_ROOT, ADMIN_COLOR1, ADMIN_COLOR2};
@@ -112,7 +116,8 @@ abstract class AbstractInvoice extends Entity
 			// Remove comments
 			$out = preg_replace('/<!--.*?-->/s', '', $out);
 
-			$this->validateCII($out);
+			$parser = new InvoiceParser('cii', $out);
+			$parser->validate();
 		}
 
 		return $out;
@@ -302,5 +307,12 @@ abstract class AbstractInvoice extends Entity
 		}
 
 		return (bool) Exec::quick('which gs', 1);
+	}
+
+	public function validateInvoiceSchema(stdClass $data): void
+	{
+		$schema = JSONSchema::fromFile(__DIR__ . '/../../models/superpdp_openapi.json');
+		$schema->setRoot('#/components/schemas/en_invoice');
+		$schema->validate($data);
 	}
 }

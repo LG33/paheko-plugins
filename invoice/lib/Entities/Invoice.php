@@ -359,7 +359,7 @@ class Invoice extends AbstractInvoice
 		return [$this->id_client => $this->client()->name];
 	}
 
-	public function validate(int $number = 1): void
+	public function validate(int $number = 1, bool $save = true): void
 	{
 		if (!$this->isDraft()) {
 			throw new \LogicException('Cannot validate a non-draft');
@@ -375,7 +375,11 @@ class Invoice extends AbstractInvoice
 
 			if ($this->client()->requiresEInvoicing()) {
 				$this->assert(!empty($config->org_business_number), 'Votre organisation n\'a indiqué aucun numéro d\'entreprise (SIRET) dans la configuration générale.');
-				$this->assert(strlen($config->org_business_number) === 14, 'Merci d\'indiquer le numéro de SIRET dans la configuration générale, sans ça les factures Chorus Pro ne pourront pas fonctionner.');
+
+				if ($this->client()->getInvoicingCountry() === 'FR') {
+					$this->assert(in_array($this->operation_type, self::OPERATION_TYPES));
+					$this->assert(strlen($config->org_business_number) === 14, 'Merci d\'indiquer le numéro de SIRET dans la configuration générale, sans ça les factures Chorus Pro ne pourront pas fonctionner.');
+				}
 			}
 
 			if ($db->test(Line::TABLE, 'id_invoice = ? AND vat_code = ?', $this->id(), Line::VAT_EXEMPTION_CODE)) {
@@ -397,8 +401,20 @@ class Invoice extends AbstractInvoice
 		$this->set('number', $new_number);
 		$this->set('year', $year);
 		$this->set('status', self::STATUS_AWAITING_SEND);
-		$this->set('content', $this->exportForInvoice());
-		$this->saveOnly(['number', 'status', 'content', 'year']);
+
+		$export = $this->exportForInvoice();
+
+		// Validate JSON schema, just for basic sanity check
+		if ($this->client()->e_invoicing
+			&& !$this->isQuote()) {
+			$this->validateInvoiceSchema($export);
+		}
+
+		$this->set('content', $export);
+
+		if ($save) {
+			$this->saveOnly(['number', 'status', 'content', 'year']);
+		}
 	}
 
 	public function getReference(): ?string
@@ -857,7 +873,7 @@ class Invoice extends AbstractInvoice
 
 		$tmp = tempnam(CACHE_ROOT, 'cii-');
 		file_put_contents($tmp, parent::exportAs('cii'));
-		header('Content-Type: text/plain');
+		@header('Content-Type: text/plain');
 		$cmd = sprintf($cmd . ' 2>&1', $tmp);
 		echo "$cmd\n-----\n";
 		flush();

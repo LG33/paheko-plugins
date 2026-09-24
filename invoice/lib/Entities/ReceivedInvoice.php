@@ -13,7 +13,6 @@ use Paheko\Entities\Files\File;
 
 use Paheko\Plugin\Invoice\InvoiceParser;
 
-use KD2\JSONSchema;
 use KD2\Office\Money;
 use KD2\DB\Date;
 use KD2\DB\EntityManager as EM;
@@ -300,13 +299,6 @@ class ReceivedInvoice extends AbstractInvoice
 
 		$this->set('format', $format);
 		$this->importFromInvoiceJSON($data);
-	}
-
-	public function validateInvoiceSchema(stdClass $data): void
-	{
-		$schema = JSONSchema::fromFile(__DIR__ . '/../../superpdp/openapi.json');
-		$schema->setRoot('#/components/schemas/en_invoice');
-		$schema->validate($data);
 	}
 
 	public function getPerson(): stdClass
