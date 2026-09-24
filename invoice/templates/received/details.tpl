@@ -16,6 +16,28 @@
 
 <form method="post" action="">
 
+{if $session->canAccess($session::SECTION_ACCOUNTING, $session::ACCESS_WRITE)}
+	{if $invoice.status === $invoice::STATUS_NEW}
+		<div class="alert block">
+			<h3>Statut&nbsp;: nouveau</h3>
+			<p class="submit">
+				{button shape="check" name="accept" label="Accepter" type="submit" class="main"}
+				{linkbutton shape="delete" label="Refuser" href="reject.php?id=%d"|args:$invoice.id target="_dialog"}
+			</p>
+		</div>
+	{elseif $invoice.status === $invoice::STATUS_ACCEPTED}
+		<div class="alert block">
+			<h3>Statut&nbsp;: à payer</h3>
+			{*<p>{linkbutton shape="plus" label="Saisir un paiement" href="payment.php?id=%s"|args:$invoice.id target="_dialog"}</p>*}
+			<p>
+				{button shape="check" name="mark_paid" label="Marquer comme payée" type="submit"}
+				{linkbutton shape="delete" label="Refuser" href="reject.php?id=%d"|args:$invoice.id target="_dialog"}
+			</p>
+		</div>
+	{/if}
+{/if}
+
+
 {include file="../_details.tpl"}
 
 {if $invoice.provider_name}

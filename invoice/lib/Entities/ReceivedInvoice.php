@@ -50,14 +50,14 @@ class ReceivedInvoice extends AbstractInvoice
 	const STATUS_ACCEPTED = 'accepted';
 	const STATUS_PARTIAL = 'partial';
 	const STATUS_PAID = 'paid';
-	const STATUS_REFUSED = 'refused';
+	const STATUS_REJECTED = 'rejected';
 
 	const STATUSES = [
 		self::STATUS_NEW => 'Nouveau',
 		self::STATUS_ACCEPTED => 'Acceptée',
 		self::STATUS_PARTIAL => 'Paiement partiel',
 		self::STATUS_PAID => 'Réglée',
-		self::STATUS_REFUSED => 'Refusée',
+		self::STATUS_REJECTED => 'Refusée',
 	];
 
 	const STATUSES_COLORS = [
@@ -65,7 +65,7 @@ class ReceivedInvoice extends AbstractInvoice
 		self::STATUS_ACCEPTED => 'greyblue',
 		self::STATUS_PARTIAL => 'red',
 		self::STATUS_PAID => 'green',
-		self::STATUS_REFUSED => 'tan',
+		self::STATUS_REJECTED => 'tan',
 	];
 
 	const FORMAT_JSON = 'superpdp';
@@ -123,6 +123,36 @@ class ReceivedInvoice extends AbstractInvoice
 		$this->saveOnly(['total']);
 	}
 
+	public function accept(): void
+	{
+		if ($this->status !== self::STATUS_NEW) {
+			throw new \LogicException('Can only accept a new invoice');
+		}
+
+		$this->set('status', self::STATUS_ACCEPTED);
+		$this->saveOnly(['status']);
+	}
+
+	public function markAsPaid(): void
+	{
+		if ($this->status !== self::STATUS_ACCEPTED && $this->status !== self::STATUS_PARTIAL) {
+			throw new \LogicException('Cannot mark as paid');
+		}
+
+		$this->set('status', self::STATUS_PAID);
+		$this->saveOnly(['status']);
+	}
+
+	public function reject(): void
+	{
+		if (!$this->canReject()) {
+			throw new \LogicException('Cannot reject');
+		}
+
+		$this->set('status', self::STATUS_REJECTED);
+		$this->saveOnly(['status']);
+	}
+
 	public function delete(): bool
 	{
 		if ($file = $this->file()) {
@@ -165,6 +195,11 @@ class ReceivedInvoice extends AbstractInvoice
 	public function canEdit(): bool
 	{
 		return false;
+	}
+
+	public function canReject(): bool
+	{
+		return in_array($this->status, [self::STATUS_ACCEPTED, self::STATUS_NEW], true);
 	}
 
 	public function download(): void

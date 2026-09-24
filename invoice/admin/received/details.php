@@ -29,8 +29,12 @@ $title = sprintf('Facture reçue %s', $invoice->getReference());
 $csrf_key = 'edit_received_' . $invoice->id();
 
 if ($session->canAccess($session::SECTION_ACCOUNTING, $session::ACCESS_WRITE)) {
-	$form->runIf('set_status', function () use ($invoice) {
-		$invoice->validate(Form::getPostString('status') ?? '');
+	$form->runIf('mark_paid', function () use ($invoice) {
+		$invoice->markAsPaid();
+	}, $csrf_key, '!p/invoice/received/details.php?id=' . $invoice->id());
+
+	$form->runIf('accept', function () use ($invoice) {
+		$invoice->accept();
 	}, $csrf_key, '!p/invoice/received/details.php?id=' . $invoice->id());
 }
 

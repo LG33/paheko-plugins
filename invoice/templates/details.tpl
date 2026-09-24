@@ -51,7 +51,7 @@
 {/if}
 
 {if $session->canAccess($session::SECTION_ACCOUNTING, $session::ACCESS_WRITE)}
-	{if $invoice.status === 'draft' && $invoice.total}
+	{if $invoice->isDraft() && $invoice.total}
 		<div class="alert block">
 			<h3>Statut&nbsp;: brouillon</h3>
 			<p class="submit">{button shape="check" name="validate" label="Valider" type="submit" class="main"}</p>
