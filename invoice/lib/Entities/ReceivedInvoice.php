@@ -199,10 +199,10 @@ class ReceivedInvoice extends AbstractInvoice
 		try {
 			$this->importFromFile();
 		}
-		catch (\RuntimeException $e) {
+		catch (\InvalidArgumentException $e) {
 			$file->delete();
 			$this->_file = null;
-			throw $e;
+			throw new UserException($e->getMessage(), 0, $e);
 		}
 
 		return $this->_file;

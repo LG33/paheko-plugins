@@ -16,7 +16,13 @@ class InvoiceParser
 	public function __construct(string $format, string $str)
 	{
 		if ($format === 'facturx') {
-			$str = $this->extractXMLFromFacturX($str);
+			$pdf = new PDFParser($str);
+			$str = $pdf->getEmbeddedFileForType('text/xml');
+
+			if (!$str) {
+				throw new \InvalidArgumentException('Cannot find XML file in PDF');
+			}
+
 			$format = 'cii';
 		}
 
@@ -30,7 +36,7 @@ class InvoiceParser
 		$this->doc->loadXML($str);
 
 		if (false !== libxml_get_last_error()) {
-			throw new \InvalidArgumentException('Invalid XML file: ' . json_encode(libxml_get_errors(), JSON_PRETTY_PRINT));
+			$this->throwXMLError();
 		}
 
 		$this->xpath = new DOMXPath($this->doc);
@@ -49,13 +55,28 @@ class InvoiceParser
 		}
 	}
 
+	protected function throwXMLError(): void
+	{
+		$errors = libxml_get_errors();
+
+		$messages = [
+			sprintf('Invalid XML file: %d errors', count($errors)),
+		];
+
+		foreach ($errors as $e) {
+			$messages[] = sprintf('Line %d: %s', $e->line, trim($e->message));
+		}
+
+		throw new \InvalidArgumentException(implode("\n", $messages));
+	}
+
 	public function validate(): void
 	{
 		if ($this->format === 'cii') {
 			$r = $this->doc->schemaValidate(__DIR__ . '/../factur-x/Factur-X_1.09_EN16931.xsd');
 
 			if (!$r) {
-				throw new \InvalidArgumentException('Invalid XML file: ' . json_encode(libxml_get_errors(), JSON_PRETTY_PRINT));
+				$this->throwXMLError();
 			}
 
 			// Some basic checks
@@ -264,77 +285,5 @@ class InvoiceParser
 
 		unset($value);
 		return $result;
-	}
-
-	public function extractXMLFromFacturX(string $pdf): ?string
-	{
-		if (!$pdf) {
-			throw new \RuntimeException('Cannot fetch file contents');
-		}
-
-		// 1. Build objects map
-		if (!preg_match_all('/(\d+)\s+0\s+obj\b([\s\S]*?)endobj\b/m', $pdf, $matches, PREG_SET_ORDER)) {
-			throw new \RuntimeException('Failed to find object map');
-		}
-
-		$objects_map = [];
-		foreach ($matches as $m) {
-			$num  = (int)$m[1];
-			$objects_map[$num] = $m[2];
-		}
-
-		// 2. Find Filespec object that contains /Type /Filespec
-		$found = null;
-
-		foreach ($objects_map as $num => $obj) {
-			if (strpos($obj, '/Type /Filespec') !== false) {
-				$found = $num;
-				break;
-			}
-		}
-
-		if ($found === null) {
-			throw new \RuntimeException('Failed to find Filespec object');
-		}
-
-		$object = $objects_map[$found];
-
-		// Clean-up memory
-		unset($found, $pdf);
-
-		// 3. Find EmbeddedFile object referenced in /EF << /F X 0 R >>
-		if (!preg_match('/\/EF\s*<<[\s\S]*?\/F\s+(\d+)\s+0\s+R/', $object, $m)) {
-			throw new \RuntimeException('Failed to find EmbeddedFile object');
-		}
-
-		$xml_obj_num = (int)$m[1];
-
-		if (!isset($objects_map[$xml_obj_num])) {
-			return null;
-		}
-
-		$xml_obj = $objects_map[$xml_obj_num];
-
-		// 4. Extract stream
-		if (!preg_match('/stream[\r\n]+([\s\S]*?)endstream/', $xml_obj, $m)) {
-			throw new \RuntimeException('Failed to find PDF stream');
-		}
-
-		$raw = $m[1];
-
-		// 5. Uncompressed object FlateDecode, if needed
-		if (0 !== strpos($raw, '<?xml')) {
-			$xml = @gzuncompress($raw);
-
-			if ($xml === false) {
-				$xml = @gzinflate($raw);
-			}
-
-			if ($xml === false) {
-				throw new \RuntimeException('Failed to decompress PDF object');
-			}
-		}
-
-		return $xml;
 	}
 }
