@@ -2,12 +2,11 @@
 
 <nav class="tabs">
 	<aside>
-		{linkbutton shape="eye" label="Visualiser" href="?id=%d&print"|args:$invoice.id target="_dialog"}
 		{if $session->canAccess($session::SECTION_ACCOUNTING, $session::ACCESS_WRITE)
 			&& !$invoice.provider_name}
 			{linkbutton shape="delete" label="Supprimer" href="delete.php?id=%d"|args:$invoice.id target="_dialog"}
-			{linkbutton shape="edit" label="Modifier" href="edit.php?id=%d"|args:$invoice.id target="_dialog"}
 		{/if}
+		{linkbutton shape="eye" label="Visualiser" href="?id=%d&print"|args:$invoice.id target="_dialog"}
 		{linkbutton shape="download" label="Télécharger" href="?id=%d&download"|args:$invoice.id}
 	</aside>
 	{linkbutton shape="left" label="Retour à la liste" href="./"}
