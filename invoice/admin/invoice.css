@@ -147,11 +147,12 @@ main {
 }
 
 .alert {
-	border: 2px dashed #999;
+	border: 2px dashed #990;
 	padding: .5em;
 	margin-bottom: .8em;
 	font-size: .9em;
 	font-style: italic;
+	background: #ffd;
 }
 
 .info {

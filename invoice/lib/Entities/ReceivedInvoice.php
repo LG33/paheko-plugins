@@ -5,10 +5,15 @@ namespace Paheko\Plugin\Invoice\Entities;
 use Paheko\Config;
 use Paheko\DB;
 use Paheko\Plugins;
+use Paheko\UserException;
 use Paheko\Utils;
+
 use Paheko\Files\Files;
 use Paheko\Entities\Files\File;
 
+use Paheko\Plugin\Invoice\InvoiceParser;
+
+use KD2\JSONSchema;
 use KD2\Office\Money;
 use KD2\DB\Date;
 use KD2\DB\EntityManager as EM;
@@ -21,6 +26,7 @@ class ReceivedInvoice extends AbstractInvoice
 	const TABLE = 'plugin_invoice_received';
 
 	protected ?int $id = null;
+	protected ?int $id_transaction = null;
 	protected string $uuid;
 	protected int $type;
 	protected string $status = self::STATUS_NEW;
@@ -260,8 +266,10 @@ class ReceivedInvoice extends AbstractInvoice
 
 	public function importFromFile(): void
 	{
+		$str = $this->file()->fetch();
+
 		if ($this->file()->mime === 'application/json') {
-			$data = json_decode($this->file()->fetch());
+			$data = json_decode($str);
 
 			if (null === $data) {
 				throw new UserException('Format JSON corrompu.');
@@ -271,93 +279,34 @@ class ReceivedInvoice extends AbstractInvoice
 			return;
 		}
 
-		throw new UserException('Seuls les factures au format JSON (SuperPDP) sont acceptées pour le moment.');
-
 		if ($this->file()->mime === 'application/pdf') {
-			$xml = $this->extractXMLFromFacturX($this->file());
+			$format = 'facturx';
+		}
+		elseif (false !== strpos($str, 'CrossIndustryInvoice')) {
+			$format = 'cii';
+		}
+		elseif (false !== strpos($str, 'UBLVersionID')) {
+			$format = 'ubl';
 		}
 		else {
-			$xml = $this->file()->fetch();
-			// TODO: extract PDF from XML if it is supplied, and store it separately
+			throw new UserException('Format inconnu');
 		}
 
-		$data = $this->parseXML($xml);
+		$parser = new InvoiceParser($format, $str);
+		$parser->validate();
 
+		$data = $parser->parse();
+		//FIXME: extract attachments (eg. encoded PDF) from XML
+
+		$this->set('format', $format);
 		$this->importFromInvoiceJSON($data);
 	}
 
-	public function extractXMLFromFacturX(File $file): ?string
+	public function validateInvoiceSchema(stdClass $data): void
 	{
-		$pdf = $file->fetch();
-
-		if (!$pdf) {
-			throw new \RuntimeException('Cannot fetch file contents');
-		}
-
-		// 1. Build objects map
-		if (!preg_match_all('/(\d+)\s+0\s+obj\b([\s\S]*?)endobj\b/m', $pdf, $matches, PREG_SET_ORDER)) {
-			throw new \RuntimeException('Failed to find object map');
-		}
-
-		$objects_map = [];
-		foreach ($matches as $m) {
-			$num  = (int)$m[1];
-			$objects_map[$num] = $m[2];
-		}
-
-		// 2. Find Filespec object that contains /Type /Filespec
-		$found = null;
-
-		foreach ($objects_map as $num => $obj) {
-			if (strpos($obj, '/Type /Filespec') !== false) {
-				$found = $num;
-				break;
-			}
-		}
-
-		if ($found === null) {
-			throw new \RuntimeException('Failed to find Filespec object');
-		}
-
-		$object = $objects_map[$found];
-
-		// Clean-up memory
-		unset($found, $pdf);
-
-		// 3. Find EmbeddedFile object referenced in /EF << /F X 0 R >>
-		if (!preg_match('/\/EF\s*<<[\s\S]*?\/F\s+(\d+)\s+0\s+R/', $object, $m)) {
-			throw new \RuntimeException('Failed to find EmbeddedFile object');
-		}
-
-		$xml_obj_num = (int)$m[1];
-
-		if (!isset($objects_map[$xml_obj_num])) {
-			return null;
-		}
-
-		$xml_obj = $objects_map[$xml_obj_num];
-
-		// 4. Extract stream
-		if (!preg_match('/stream[\r\n]+([\s\S]*?)endstream/', $xml_obj, $m)) {
-			throw new \RuntimeException('Failed to find PDF stream');
-		}
-
-		$raw = $m[1];
-
-		// 5. Uncompressed object FlateDecode, if needed
-		if (0 !== strpos($raw, '<?xml')) {
-			$xml = @gzuncompress($raw);
-
-			if ($xml === false) {
-				$xml = @gzinflate($raw);
-			}
-
-			if ($xml === false) {
-				throw new \RuntimeException('Failed to decompress PDF object');
-			}
-		}
-
-		return $xml;
+		$schema = JSONSchema::fromFile(__DIR__ . '/../../superpdp/openapi.json');
+		$schema->setRoot('#/components/schemas/en_invoice');
+		$schema->validate($data);
 	}
 
 	public function getPerson(): stdClass

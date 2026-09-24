@@ -11,10 +11,6 @@ use Paheko\Template;
 use Paheko\Utils;
 use Paheko\UserException;
 
-use KD2\JSONSchema;
-
-use DOMDocument;
-use DOMXPath;
 use stdClass;
 
 use const Paheko\{STATIC_CACHE_ROOT, ADMIN_COLOR1, ADMIN_COLOR2};
@@ -306,48 +302,5 @@ abstract class AbstractInvoice extends Entity
 		}
 
 		return (bool) Exec::quick('which gs', 1);
-	}
-
-	public function validateInvoiceSchema(stdClass $data): void
-	{
-		$schema = JSONSchema::fromFile(__DIR__ . '/../../superpdp/openapi.json');
-		$schema->setRoot('#/components/schemas/en_invoice');
-		$schema->validate($data);
-	}
-
-	public function validateCII(string $xml): void
-	{
-		// Basic schema validation of XML file
-		libxml_use_internal_errors(true);
-		libxml_clear_errors();
-
-		$doc = new DOMDocument;
-		$doc->loadXML($xml);
-		$r = $doc->schemaValidate(__DIR__ . '/../../factur-x/Factur-X_1.09_EN16931.xsd');
-
-		if (!$r) {
-			throw new \InvalidArgumentException('Invalid XML file: ' . json_encode(libxml_get_errors(), JSON_PRETTY_PRINT));
-		}
-
-		// Some basic checks
-		$xpath = new DOMXPath($doc);
-		$xpath->registerNamespace('rsm', 'urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100');
-		$xpath->registerNamespace('ram', 'urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100');
-
-		if ($xpath->query('/rsm:CrossIndustryInvoice')->count() === 0) {
-			throw new \InvalidArgumentException('Missing root element rsm:CrossIndustryInvoice');
-		}
-
-		if ($xpath->query('//ram:IncludedSupplyChainTradeLineItem')->count() === 0) {
-			throw new \InvalidArgumentException('No line found in invoice (missing ram:IncludedSupplyChainTradeLineItem)');
-		}
-
-		if ($xpath->query('//ram:SellerTradeParty')->count() === 0) {
-			throw new \InvalidArgumentException('No seller found (BG-4)');
-		}
-
-		if ($xpath->query('//ram:BuyerTradeParty')->count() === 0) {
-			throw new \InvalidArgumentException('No buyer found (BG-7)');
-		}
 	}
 }
