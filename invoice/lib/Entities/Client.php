@@ -8,6 +8,8 @@ use Paheko\Utils;
 use Paheko\Users\DynamicFields;
 use Paheko\Users\Users;
 
+use Paheko\Plugin\Invoice\Invoices;
+
 use DateTime;
 use stdClass;
 
@@ -117,7 +119,7 @@ class Client extends Entity
 		$this->assert(!isset($this->business_number) || mb_strlen($this->business_number) <= 100, 'Le numéro d\'entreprise ne peut faire plus de 100 caractères');
 		$this->assert(!isset($this->vat_number) || mb_strlen($this->vat_number) <= 100, 'Le numéro de TVA ne peut faire plus de 100 caractères');
 
-		if ($this->country === 'FR' && isset($this->business_number)) {
+		if ($this->getInvoicingCountry() === 'FR' && isset($this->business_number)) {
 			$this->assert(strlen($this->business_number) === 14, 'Le numéro de SIRET doit faire 14 chiffres');
 			$this->assert(Utils::verifyBusinessNumber($this->country, $this->business_number), 'Le numéro de SIRET est invalide : ' . $this->business_number);
 		}
@@ -125,7 +127,7 @@ class Client extends Entity
 		if (isset($this->electronic_address)) {
 			$this->assert(preg_match('/^\d{4}:/', $this->electronic_address), 'L\'adresse de facturation électronique est invalide : elle doit commencer par 4 chiffres, suivi du caractère deux points.');
 
-			if ($this->country === 'FR') {
+			if ($this->getInvoicingCountry() === 'FR') {
 				$prefix = strtok($this->electronic_address, ':');
 				$siren = strtok('_');
 				$other = strtok('');
@@ -189,7 +191,7 @@ class Client extends Entity
 
 		$country = $source['country'] ?? $this->country;
 
-		if ($country === 'FR'
+		if (($country === 'FR' || in_array($country, self::FR_DOM_CODES, true))
 			&& isset($source['fr_business_number'])) {
 			$source['business_number'] = Utils::normalizeBusinessNumber($country, $source['fr_business_number']);
 			$source['vat_number'] = $source['fr_vat_number'] ?? null;
@@ -225,6 +227,17 @@ class Client extends Entity
 		return self::exportPersonForInvoice($this);
 	}
 
+	public function getInvoicingCountry(): string
+	{
+		$country = $this->country;
+
+		// BR-FR-MAP-14: country codes for French DOM/COM should be reported as FR
+		if (in_array($country, self::FR_DOM_CODES, true)) {
+			$country = 'FR';
+		}
+
+		return $country;
+	}
 
 	/**
 	 * Return client as an object ready for EN16931
@@ -321,7 +334,7 @@ class Client extends Entity
 			}
 		}
 
-		return (object) [
+		return Invoices::filterObject((object) [
 			'identifiers' => [$identifier],
 			'legal_registration_identifier' => $legal_registration_identifier,
 			'electronic_address' => $electronic_address,
@@ -339,6 +352,6 @@ class Client extends Entity
 				'phone_number' => $person->phone,
 			],
 			'vat_identifier' => $person->vat_number,
-		];
+		]);
 	}
 }
