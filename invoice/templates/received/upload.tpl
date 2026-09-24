@@ -8,7 +8,7 @@
 	<legend>Informations</legend>
 	<dl>
 		{input type="file" required=true name="invoice" label="Fichier de facture à importer" accept=$accepted_files}
-		<dd class="help">Formats acceptés : Factur-X (PDF), CII (XML)</dd>
+		<dd class="help">Formats acceptés : Factur-X (PDF), CII ou UBL (XML).</dd>
 	</dl>
 </fieldset>
 

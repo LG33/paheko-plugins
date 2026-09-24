@@ -152,8 +152,10 @@ class Client extends Entity
 
 		$user = Users::get($this->id_user);
 
+		// this shouldn't happen, but let's be sure
 		if (!$user) {
 			$this->set('id_user', null);
+			return;
 		}
 
 		$config = Config::getInstance();
