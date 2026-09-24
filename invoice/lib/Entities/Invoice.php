@@ -202,6 +202,10 @@ class Invoice extends AbstractInvoice
 			throw new UserException('Il n\'est pas possible de supprimer un document qui n\'est pas en brouillon');
 		}
 
+		if ($this->isCredit() && $this->id_invoice) {
+			throw new UserException('Il n\'est pas possible de supprimer un avoir lié à une facture.');
+		}
+
 		return parent::delete();
 	}
 
@@ -295,6 +299,29 @@ class Invoice extends AbstractInvoice
 	public function canEdit(): bool
 	{
 		return $this->status === self::STATUS_DRAFT;
+	}
+
+	public function canDelete(): bool
+	{
+		if (!$this->isDraft()) {
+			return false;
+		}
+
+		if ($this->id_invoice) {
+			// Il n'est pas possible de supprimer un avoir, une facture ou un devis lié à une facture.
+			return false;
+		}
+
+		return true;
+	}
+
+	public function canCancel(): bool
+	{
+		if ($this->status === self::STATUS_CANCELLED) {
+			return false;
+		}
+
+		return true;
 	}
 
 	public function canPay(): bool
@@ -567,7 +594,8 @@ class Invoice extends AbstractInvoice
 		$new->saveAsCopyOf($this);
 
 		$this->set('status', self::STATUS_ACCEPTED);
-		$this->saveOnly(['status']);
+		$this->set('id_invoice', $new->id());
+		$this->saveOnly(['status', 'id_invoice']);
 
 		$db->commit();
 

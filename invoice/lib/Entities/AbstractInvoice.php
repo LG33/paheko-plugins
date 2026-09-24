@@ -46,6 +46,8 @@ abstract class AbstractInvoice extends Entity
 	abstract public function isDraft(): bool;
 	abstract public function getExport(): stdClass;
 	abstract public function getReference(): ?string;
+	abstract public function canEdit(): bool;
+	abstract public function canDelete(): bool;
 
 	public function exportAs(string $format, ?string $parent_format = null): string
 	{

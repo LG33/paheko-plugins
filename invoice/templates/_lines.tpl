@@ -28,7 +28,7 @@
 		<td class="money">{$line.vat_information.invoiced_item_vat_rate|format_vat_rate}</td>
 		<td class="money">{$line.line_with_vat_net_amount|raw|money_int|money_currency_html:false}</td>
 		<td class="actions">
-			{if $invoice->isDraft() && $session->canAccess($session::SECTION_ACCOUNTING, $session::ACCESS_WRITE)}
+			{if $invoice->canEdit() && $session->canAccess($session::SECTION_ACCOUNTING, $session::ACCESS_WRITE)}
 				{button name="delete_line" type="submit" value=$line.identifier label="Supprimer" shape="delete"}
 				{linkbutton shape="edit" label="Modifier" href="line.php?id=%d"|args:$line.identifier}
 			{/if}

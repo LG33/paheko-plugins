@@ -97,9 +97,7 @@ else {
 	$export = $invoice->getExport();
 	$payments = $invoice->getPaymentsList();
 
-	if (!$invoice->isDraft()) {
-		$tpl->assign('facturx_enabled', $invoice->canExportAsFacturX());
-	}
+	$tpl->assign('facturx_enabled', !$invoice->isDraft() && $invoice->canExportAsFacturX());
 
 	$tpl->assign(compact('invoice', 'title', 'payments', 'csrf_key', 'export', 'client'));
 

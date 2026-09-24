@@ -20,6 +20,10 @@ if (!$invoice) {
 	throw new UserException('Unknown invoice ID');
 }
 
+if (!$invoice->canDelete()) {
+	throw new UserException('Impossible de supprimer ce document');
+}
+
 if ($invoice->isQuote()) {
 	$question = 'Supprimer le devis ?';
 }

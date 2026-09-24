@@ -10,10 +10,15 @@
 		{if $dev_mode}
 			{linkbutton shape="check" label="Validateur CII" href="?id=%d&validate"|args:$invoice.id target="_dialog"}
 		{/if}
-		{if $invoice->isDraft()}
+		{if $invoice->canDelete()}
 			{linkbutton shape="delete" label="Supprimer" href="delete.php?id=%d"|args:$invoice.id target="_dialog"}
+		{elseif $invoice->canCancel()}
+			{linkbutton shape="delete" label="Annuler" href="cancel.php?id=%d"|args:$invoice.id target="_dialog"}
+		{/if}
+		{if $invoice->canEdit()}
 			{linkbutton shape="edit" label="Modifier" href="edit.php?id=%d"|args:$invoice.id target="_dialog"}
-		{elseif $facturx_enabled}
+		{/if}
+		{if !$invoice->isDraft() && $facturx_enabled}
 			{if $invoice->isQuote()}
 				{linkbutton shape="pdf" label="Télécharger" href="?id=%d&download"|args:$invoice.id}
 			{else}
@@ -112,9 +117,9 @@
 	{/if}
 {/if}
 
-{include file="../_details.tpl"}
+{include file="./_details.tpl"}
 
-{if $invoice->isDraft()}
+{if $invoice->canEdit()}
 	<p class="actions">
 		{linkbutton shape="plus" label="Ajouter une ligne" href="line.php?id_invoice=%d"|args:$invoice.id target="_dialog"}
 	</p>

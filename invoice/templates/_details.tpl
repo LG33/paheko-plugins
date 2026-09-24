@@ -13,6 +13,14 @@
 		<dd><h2>{$invoice.label}</h2></dd>
 	{/if}
 
+	{if $invoice.id_invoice && !$invoice->isQuote() && !$invoice->isCredit()}
+		<dt>Devis lié</dt>
+		<dd>{linkbutton shape="link" href="details.php?id=%d"|args:$invoice.id_invoice label="Voir le devis lié"}
+	{elseif $invoice.id_invoice}
+		<dt>Facture liée</dt>
+		<dd>{linkbutton shape="link" href="details.php?id=%d"|args:$invoice.id_invoice label="Voir la facture liée"}
+	{/if}
+
 	<dt>Date</dt>
 	<dd>{$invoice.issue_date|date_short}</dd>
 	<dt>Date d'échéance</dt>

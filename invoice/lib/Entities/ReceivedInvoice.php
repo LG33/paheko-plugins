@@ -162,6 +162,11 @@ class ReceivedInvoice extends AbstractInvoice
 		return !isset($this->provider_name);
 	}
 
+	public function canEdit(): bool
+	{
+		return false;
+	}
+
 	public function download(): void
 	{
 		$file = $this->file();

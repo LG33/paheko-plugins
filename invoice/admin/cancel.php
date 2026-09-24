@@ -20,6 +20,10 @@ if (!$invoice) {
 	throw new UserException('Unknown invoice ID');
 }
 
+if (!$invoice->canCancel()) {
+	throw new UserException('Cannot cancel invoice');
+}
+
 $csrf_key = 'cancel_invoice_' . $invoice->id();
 
 $form->runIf('delete', function () use ($invoice) {
@@ -32,8 +36,10 @@ $form->runIf('delete', function () use ($invoice) {
 		$args = 'id=' . $invoice->id();
 	}
 
-	Utils::redirect('!p/invoice/details.php?' . $args);
+	Utils::redirectParent('!p/invoice/details.php?' . $args);
 }, $csrf_key);
+
+$details = null;
 
 if ($invoice->isQuote()) {
 	$question = 'Annuler le devis ?';
@@ -41,7 +47,10 @@ if ($invoice->isQuote()) {
 }
 else {
 	$question = 'Annuler la facture ?';
-	$details = 'Un avoir sera automatiquement créé.';
+
+	if (!$invoice->isDraft()) {
+		$details = 'Un avoir sera automatiquement créé.';
+	}
 }
 
 $tpl->assign(compact('invoice', 'csrf_key', 'question', 'details'));

@@ -1,7 +1,5 @@
 * Test PDF weasyprint (HS)
 
-* Empêcher la suppression d'un avoir lié à une facture (sinon on pourrait dé-annuler une facture)
-* Pouvoir re-créer une facture à partir d'un devis si la facture a été supprimée
 * Afficher un lien vers la facture depuis le devis quand une facture a été créée
 * Afficher un lien vers la facture depuis l'avoir
 * Afficher un lien vers l'avoir depuis la facture
@@ -10,11 +8,8 @@
 
 # Réception de facture
 
-* Afficher le nombre de factures non approuvées à côté du libellé "Reçues" dans la liste des onglets
 * Importer les événements SuperPDP à l'import d'une facture
-* Pouvoir supprimer une facture importée manuellement
 * Pouvoir envoyer l'événement 210 "refusée"
-* Pouvoir ajouter manuellement une facture avec ses lignes (libellé, montant)
 
 # Envoi de factures
 
