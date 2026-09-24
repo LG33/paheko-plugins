@@ -655,13 +655,13 @@ class Invoice extends AbstractInvoice
 			}
 
 			if (!empty($plugin->config->iban)) {
-				$out->payment_instructions->credit_transfers = (object) [
+				$out->payment_instructions->credit_transfers = [(object) [
 					'payment_service_provider_identifier' => $plugin->config->bic ?? '',
 					'payment_account_identifier' => (object) [
 						'scheme' => 'IBAN',
 						'value' => $plugin->config->iban,
 					],
-				];
+				]];
 			}
 		}
 
@@ -764,7 +764,7 @@ class Invoice extends AbstractInvoice
 			// BT-113
 			'paid_amount'              => $paid,
 			// BT-110
-			'total_vat_amount'         => $vat_total,
+			'total_vat_amount'         => (object) ['value' => $vat_total],
 		];
 
 		$out->vat_break_down = array_values($vat);

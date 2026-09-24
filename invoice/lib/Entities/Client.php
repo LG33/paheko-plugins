@@ -322,7 +322,7 @@ class Client extends Entity
 		}
 
 		return (object) [
-			'identifiers' => ['items' => [$identifier]],
+			'identifiers' => [$identifier],
 			'legal_registration_identifier' => $legal_registration_identifier,
 			'electronic_address' => $electronic_address,
 			'name' => $person->name,
