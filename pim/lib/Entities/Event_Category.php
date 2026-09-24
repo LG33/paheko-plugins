@@ -5,6 +5,8 @@ namespace Paheko\Plugin\PIM\Entities;
 use Paheko\DB;
 use Paheko\Entity;
 
+use Paheko\Plugin\PIM\Events;
+
 class Event_Category extends Entity
 {
 	const TABLE = 'plugin_pim_events_categories';
@@ -19,7 +21,7 @@ class Event_Category extends Entity
 	public function save(bool $selfcheck = true): bool
 	{
 		if (!isset($this->color)) {
-			$this->set('color', Calendar::getUniqueColor($this->title));
+			$this->set('color', Events::getUniqueColor($this->title));
 		}
 
 		return parent::save($selfcheck);
