@@ -28,7 +28,7 @@
 		{tabitem selected=$current name="invoices" href="!p/invoice/?type=380" label="Factures"}
 		{tabitem selected=$current name="quotes" href="!p/invoice/?type=231" label="Devis"}
 		{tabitem selected=$current name="credits" href="!p/invoice/?type=381" label="Avoirs"}
-		<li{if $current === 'received'} class="current"{/if}><a href="{"!p/invoice/received/"|local_url}">Reçues{if $received_count} <span style="display: inline-block; padding: .2em .4em; background: #ffc; color: #000; border-radius: .5em; font-size: .8em; font-weight: normal; border: 1px solid #ccc">{$received_count}</span>{/if}</a></li>
+		<li{if $current === 'received'} class="current"{/if}><a href="{"!p/invoice/received/"|local_url}">Reçues{if $received_count} <span style="display: inline-block; padding: .1em .4em; background: #ffc; color: #000; border-radius: .5em; font-size: .8em; font-weight: normal; border: 1px solid #ccc; line-height: 1em">{$received_count}</span>{/if}</a></li>
 		{tabitem selected=$current name="clients" href="!p/invoice/clients/" label="Clients"}
 	</ul>
 </nav>
