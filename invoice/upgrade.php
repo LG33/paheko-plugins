@@ -2,8 +2,9 @@
 
 namespace Paheko;
 
-use Paheko\Plugin\Caisse\POS;
-use Paheko\Users\DynamicFields;
+use KD2\DB\EntityManager;
+
+use Paheko\Plugin\Invoice\Entities\Invoice;
 
 $db = DB::getInstance();
 
@@ -41,7 +42,7 @@ if (version_compare($old_version, '0.1.5', '<')
 	}
 }
 
-if (version_compare($old_version, '0.2.1', '<')) {
+if (version_compare($old_version, '0.3.0', '<')) {
 	$db->exec('
 	ALTER TABLE plugin_invoice_clients ADD COLUMN chorus_buyer_ref TEXT NULL;
 
@@ -72,4 +73,12 @@ if (version_compare($old_version, '0.2.1', '<')) {
 		description TEXT NULL,
 		data TEXT NOT NULL
 	);');
+
+	// regenerate invoices
+	$em = EntityManager::getInstance(Invoice::class);
+
+	foreach ($em->iterate('SELECT * FROM @TABLE WHERE content IS NOT NULL;') as $i) {
+		$i->set('content', $i->exportForInvoice());
+		$i->save();
+	}
 }
