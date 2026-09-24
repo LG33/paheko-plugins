@@ -112,43 +112,7 @@
 	{/if}
 {/if}
 
-<dl class="describe">
-	<dt>Type</dt>
-	<dd>{$invoice->getTypeLabel()}</dd>
-	<dt>Statut</dt>
-	<dd>
-		{tag label=$invoice->getStatusLabel() status=$invoice->getStatusColor()}
-	</dd>
-	<dt>Numéro</dt>
-	<dd>{if $invoice->isDraft()}(En attente de validation){else}{$invoice->getReference()}{/if}</dd>
-	<dt>Objet</dt>
-	<dd><h2>{$invoice.label}</h2></dd>
-	<dt>Date</dt>
-	<dd>{$invoice.date_created|date_short}</dd>
-	<dt>Date d'échéance</dt>
-	<dd>{$invoice.date_expiry|date_short}</dd>
-	<dt>Client</dt>
-	<dd>
-		<strong>{$client.name}</strong>
-	</dd>
-	{if $invoice.id_user}
-	<dd>
-		{linkbutton shape="user" href="!users/details.php?id=%d"|args:$client.id_user label="Voir la fiche de membre"}
-	</dd>
-	{/if}
-	{if $invoice.operation_type}
-		<dt>Nature de la facture</dt>
-		<dd>{$invoice->getOperationTypeLabel()}</dd>
-	{/if}
-	<dt>Notes</dt>
-	<dd>{if $invoice.notes}{$invoice.notes|escape|nl2br}{else}—{/if}</dd>
-
-	{if $invoice.id_transaction}
-	<dt>Écriture comptable</dt>
-	<dd>{link class="num" href="!acc/transactions/details.php?id=%d"|args:$invoice.id_transaction label="#%d"|args:$invoice.id_transaction}</dd>
-	{/if}
-
-</dl>
+{include file="../_details.tpl"}
 
 {if $invoice->isDraft()}
 	<p class="actions">
@@ -167,30 +131,6 @@
 {csrf_field key=$csrf_key}
 </form>
 
-{*
-{if $invoice->canPay() || $payments->count()}
-	<h2 class="ruler">Paiements</h2>
-
-	{if $payments->count()}
-		{include file="common/dynamic_list_head.tpl" list=$payments disable_user_sort=true}
-		{foreach from=$payments->iterate() item="payment"}
-			<tr>
-				<td class="num">{link class="num" href="!acc/transactions/details.php?id=%d"|args:$payment.id label="#%d"|args:$payment.id}</td>
-				<td>{$payment.date|date_short}</td>
-				<td>{$payment.label}</td>
-				<td class="money">{$payment.credit|raw|money_currency_html}</td>
-			</tr>
-		{/foreach}
-		</tbody>
-		</table>
-	{/if}
-
-	{if $invoice->canPay() && $session->canAccess($session::SECTION_ACCOUNTING, $session::ACCESS_WRITE)}
-		<p class="actions-center">
-			{linkbutton shape="plus" label="Saisir un paiement" href="payment.php?id=%d"|args:$invoice.id target="_dialog"}
-		</p>
-	{/if}
-{/if}
-*}
+{include file="./_payments.tpl"}
 
 {include file="_foot.tpl"}

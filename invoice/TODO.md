@@ -1,5 +1,4 @@
 * Test PDF weasyprint (HS)
-* Test PDF chromium + gs (HS)
 
 * Empêcher la suppression d'un avoir lié à une facture (sinon on pourrait dé-annuler une facture)
 * Pouvoir re-créer une facture à partir d'un devis si la facture a été supprimée

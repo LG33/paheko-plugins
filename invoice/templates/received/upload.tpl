@@ -1,11 +1,11 @@
-{include file="_head.tpl" title="Importer une facture" current="plugin_invoice"}
+{include file="_head.tpl" title="Importer une facture électronique" current="plugin_invoice"}
 
 {form_errors}
 
 <form method="post" action="{$self_url}" data-focus="1" enctype="multipart/form-data">
 
 <fieldset>
-	<legend>Informations</legend>
+	<legend>Import de fichier de facture électronique</legend>
 	<dl>
 		{input type="file" required=true name="invoice" label="Fichier de facture à importer" accept=$accepted_files}
 		<dd class="help">Formats acceptés : Factur-X (PDF), CII ou UBL (XML).</dd>

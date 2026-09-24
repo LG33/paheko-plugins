@@ -235,7 +235,12 @@ class ReceivedInvoice extends AbstractInvoice
 
 	public function importFromInvoiceJSON(stdClass $data)
 	{
-		$this->validateInvoiceSchema($data);
+		try {
+			$this->validateInvoiceSchema($data);
+		}
+		catch (\RuntimeException $e) {
+			throw new UserException('Erreur de validation de la facture : ' . $e->getMessage(), 0, $e);
+		}
 
 		foreach ($data->lines as $line) {
 			$vat_rate = Money::calc($line->vat_information->invoiced_item_vat_rate, '*', '0.01');
@@ -314,5 +319,15 @@ class ReceivedInvoice extends AbstractInvoice
 		else {
 			return $this->content->seller;
 		}
+	}
+
+	public function getBIC(): ?string
+	{
+		return $this->content->payment_instructions->credit_transfers[0]->payment_service_provider_identifier ?? null;
+	}
+
+	public function getIBAN(): ?string
+	{
+		return $this->content->payment_instructions->credit_transfers[0]->payment_account_identifier->value ?? null;
 	}
 }
