@@ -47,14 +47,15 @@ if (version_compare($old_version, '0.2.1', '<')) {
 
 	CREATE TABLE IF NOT EXISTS plugin_invoice_received (
 		id INTEGER NOT NULL PRIMARY KEY,
+		id_transaction INTEGER NULL REFERENCES acc_transactions (id) ON DELETE SET NULL,
 		uuid TEXT NOT NULL,
 		type INTEGER NOT NULL,
 		status TEXT NOT NULL,
 		number TEXT NOT NULL,
 		total INTEGER NOT NULL,
 		amount_due INTEGER NOT NULL,
-		person_name TEXT NOT NULL,
-		person_id TEXT NOT NULL,
+		person_name TEXT NULL,
+		person_id TEXT NULL,
 		issue_date TEXT NOT NULL CHECK (issue_date = date(issue_date)),
 		due_date TEXT NULL CHECK (due_date = date(due_date)),
 		provider_name TEXT NULL,
