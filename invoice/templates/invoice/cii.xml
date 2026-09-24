@@ -55,9 +55,6 @@
 				<ram:Description>{$line.item_information.description}</ram:Description>
 			</ram:SpecifiedTradeProduct>
 			<ram:SpecifiedLineTradeAgreement>
-				<ram:BuyerOrderReferencedDocument>
-					<ram:LineID>{$line.identifier}</ram:LineID>
-				</ram:BuyerOrderReferencedDocument>
 				<ram:NetPriceProductTradePrice>
 					<ram:ChargeAmount>{$line.price_details.item_net_price}</ram:ChargeAmount><!-- Prix unitaire net (hors taxe) -->
 				</ram:NetPriceProductTradePrice>
@@ -86,7 +83,7 @@
 			{/if}
 			<!-- BG-4 - Seller -->
 			<ram:SellerTradeParty>
-				{foreach from=$invoice.seller.identifiers.items item="id"}
+				{foreach from=$invoice.seller.identifiers item="id"}
 					<!-- BT-29 seller identifier (SIRET in France) -->
 					<ram:GlobalID schemeID="{$id.scheme}">{$id.value}</ram:GlobalID>
 				{/foreach}
@@ -154,7 +151,7 @@
 			</ram:SellerTradeParty>
 			<!-- BG-7 - Buyer -->
 			<ram:BuyerTradeParty>
-				{foreach from=$invoice.seller.identifiers.items item="id"}
+				{foreach from=$invoice.buyer.identifiers item="id"}
 					<!-- BT-46 buyer identifier -->
 					<ram:GlobalID schemeID="{$id.scheme}">{$id.value}</ram:GlobalID>
 				{/foreach}
@@ -240,11 +237,11 @@
 					<ram:Information>{$invoice.payment_instructions.payment_means_text}</ram:Information>
 					<ram:PayeePartyCreditorFinancialAccount>
 						<!-- BT-84 Payment account identifier (IBAN) -->
-						<ram:IBANID>{$invoice.payment_instructions.credit_transfers.payment_account_identifier.value}</ram:IBANID>
+						<ram:IBANID>{$invoice.payment_instructions.credit_transfers.0.payment_account_identifier.value}</ram:IBANID>
 					</ram:PayeePartyCreditorFinancialAccount>
 					<ram:PayeeSpecifiedCreditorFinancialInstitution>
 						<!-- BT-86 Payment service provider identifier (BIC) -->
-						<ram:BICID>{$invoice.payment_instructions.credit_transfers.payment_service_provider_identifier}</ram:BICID>
+						<ram:BICID>{$invoice.payment_instructions.credit_transfers.0.payment_service_provider_identifier}</ram:BICID>
 					</ram:PayeeSpecifiedCreditorFinancialInstitution>
 				</ram:SpecifiedTradeSettlementPaymentMeans>
 			{/if}
@@ -295,13 +292,13 @@
 				<!-- BT-109 Invoice total amount without VAT (total HT) -->
 				<ram:TaxBasisTotalAmount>{$invoice.totals.total_without_vat}</ram:TaxBasisTotalAmount>
 				<!-- BT-110 Invoice total VAT amount (TVA) -->
-				<ram:TaxTotalAmount currencyID="{$invoice.currency_code}">{$invoice.totals.total_vat_amount}</ram:TaxTotalAmount>
+				<ram:TaxTotalAmount currencyID="{$invoice.currency_code}">{$invoice.totals.total_vat_amount.value}</ram:TaxTotalAmount>
 				<!-- BT-114 Rounding amount -->
 				<ram:RoundingAmount>0.00</ram:RoundingAmount>
 				<!-- BT-112 Invoice total amount with VAT (total TTC) -->
 				<ram:GrandTotalAmount>{$invoice.totals.total_with_vat}</ram:GrandTotalAmount>
 				<!-- BT-113 Paid amount -->
-				<ram:TotalPrepaidAmount>0.00</ram:TotalPrepaidAmount>
+				<ram:TotalPrepaidAmount>{$invoice.totals.paid_amount}</ram:TotalPrepaidAmount>
 				<!-- BT-115 Amount due for payment (reste à payer) -->
 				<ram:DuePayableAmount>{$invoice.totals.amount_due_for_payment}</ram:DuePayableAmount>
 			</ram:SpecifiedTradeSettlementHeaderMonetarySummation>

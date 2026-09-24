@@ -2,8 +2,9 @@
 
 namespace Paheko;
 
-use Paheko\Plugin\Caisse\POS;
-use Paheko\Users\DynamicFields;
+use KD2\DB\EntityManager;
+
+use Paheko\Plugin\Invoice\Entities\Invoice;
 
 $db = DB::getInstance();
 
@@ -38,5 +39,46 @@ if (version_compare($old_version, '0.1.5', '<')
 		$content = json_encode($content);
 
 		$db->update('plugin_invoice_invoices', compact('content'), 'id = ' . (int) $row->id);
+	}
+}
+
+if (version_compare($old_version, '0.3.0', '<')) {
+	$db->exec('
+	ALTER TABLE plugin_invoice_clients ADD COLUMN chorus_buyer_ref TEXT NULL;
+
+	CREATE TABLE IF NOT EXISTS plugin_invoice_received (
+		id INTEGER NOT NULL PRIMARY KEY,
+		id_transaction INTEGER NULL REFERENCES acc_transactions (id) ON DELETE SET NULL,
+		uuid TEXT NOT NULL,
+		type INTEGER NOT NULL,
+		status TEXT NOT NULL,
+		number TEXT NOT NULL,
+		total INTEGER NOT NULL,
+		amount_due INTEGER NOT NULL,
+		person_name TEXT NULL,
+		person_id TEXT NULL,
+		issue_date TEXT NOT NULL CHECK (issue_date = date(issue_date)),
+		due_date TEXT NULL CHECK (due_date = date(due_date)),
+		provider_name TEXT NULL,
+		provider_id TEXT NULL,
+		content TEXT NOT NULL,
+		format TEXT NOT NULL
+	);
+
+	CREATE TABLE IF NOT EXISTS plugin_invoice_received_events (
+		id INTEGER NOT NULL PRIMARY KEY,
+		id_invoice INTEGER NOT NULL REFERENCES plugin_invoices_received (id) ON DELETE CASCADE,
+		"datetime" DATETIME NOT NULL CHECK ("datetime" = datetime("datetime")),
+		code TEXT NULL,
+		description TEXT NULL,
+		data TEXT NOT NULL
+	);');
+
+	// regenerate invoices
+	$em = EntityManager::getInstance(Invoice::class);
+
+	foreach ($em->iterate('SELECT * FROM @TABLE WHERE content IS NOT NULL;') as $i) {
+		$i->set('content', $i->exportForInvoice());
+		$i->save();
 	}
 }

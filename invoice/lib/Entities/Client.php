@@ -8,6 +8,8 @@ use Paheko\Utils;
 use Paheko\Users\DynamicFields;
 use Paheko\Users\Users;
 
+use Paheko\Plugin\Invoice\Invoices;
+
 use DateTime;
 use stdClass;
 
@@ -40,6 +42,7 @@ class Client extends Entity
 	protected ?string $electronic_address;
 
 	protected bool $self_billing = false;
+	protected ?string $chorus_buyer_ref = null;
 
 	protected DateTime $created;
 
@@ -87,6 +90,19 @@ class Client extends Entity
 		"SE",
 	];
 
+    const FR_DOM_CODES = [
+        'GF', // Guyane française
+        'TF', // Terres australes françaises
+        'GP', // Guadeloupe
+        'GY', // Guyana (listed alongside the DOM/COM in the XP Z12-012 mapping table)
+        'MQ', // Martinique
+        'YT', // Mayotte
+        'RE', // Réunion
+        'BL', // Saint-Barthélemy
+        'MF', // Saint-Martin (partie française)
+        'PM', // Saint-Pierre-et-Miquelon
+    ];
+
 	public function selfCheck(): void
 	{
 		$this->assert(mb_strlen(trim($this->name)), 'Le nom est vide');
@@ -103,7 +119,7 @@ class Client extends Entity
 		$this->assert(!isset($this->business_number) || mb_strlen($this->business_number) <= 100, 'Le numéro d\'entreprise ne peut faire plus de 100 caractères');
 		$this->assert(!isset($this->vat_number) || mb_strlen($this->vat_number) <= 100, 'Le numéro de TVA ne peut faire plus de 100 caractères');
 
-		if ($this->country === 'FR' && isset($this->business_number)) {
+		if ($this->getInvoicingCountry() === 'FR' && isset($this->business_number)) {
 			$this->assert(strlen($this->business_number) === 14, 'Le numéro de SIRET doit faire 14 chiffres');
 			$this->assert(Utils::verifyBusinessNumber($this->country, $this->business_number), 'Le numéro de SIRET est invalide : ' . $this->business_number);
 		}
@@ -111,7 +127,7 @@ class Client extends Entity
 		if (isset($this->electronic_address)) {
 			$this->assert(preg_match('/^\d{4}:/', $this->electronic_address), 'L\'adresse de facturation électronique est invalide : elle doit commencer par 4 chiffres, suivi du caractère deux points.');
 
-			if ($this->country === 'FR') {
+			if ($this->getInvoicingCountry() === 'FR') {
 				$prefix = strtok($this->electronic_address, ':');
 				$siren = strtok('_');
 				$other = strtok('');
@@ -136,8 +152,10 @@ class Client extends Entity
 
 		$user = Users::get($this->id_user);
 
+		// this shouldn't happen, but let's be sure
 		if (!$user) {
 			$this->set('id_user', null);
+			return;
 		}
 
 		$config = Config::getInstance();
@@ -169,9 +187,13 @@ class Client extends Entity
 			$source['archived'] = !empty($source['archived']);
 		}
 
+		if (isset($source['self_billing_present'])) {
+			$source['self_billing'] = !empty($source['self_billing']);
+		}
+
 		$country = $source['country'] ?? $this->country;
 
-		if ($country === 'FR'
+		if (($country === 'FR' || in_array($country, self::FR_DOM_CODES, true))
 			&& isset($source['fr_business_number'])) {
 			$source['business_number'] = Utils::normalizeBusinessNumber($country, $source['fr_business_number']);
 			$source['vat_number'] = $source['fr_vat_number'] ?? null;
@@ -207,11 +229,16 @@ class Client extends Entity
 		return self::exportPersonForInvoice($this);
 	}
 
-	public function getScheme(string $country, string $business_number): string
+	public function getInvoicingCountry(): string
 	{
-		if ($country === 'FR') {
+		$country = $this->country;
 
+		// BR-FR-MAP-14: country codes for French DOM/COM should be reported as FR
+		if (in_array($country, self::FR_DOM_CODES, true)) {
+			$country = 'FR';
 		}
+
+		return $country;
 	}
 
 	/**
@@ -219,8 +246,15 @@ class Client extends Entity
 	 */
 	static public function exportPersonForInvoice(stdClass|Client $person): stdClass
 	{
+		$country = $person->country;
+
+		// BR-FR-MAP-14: country codes for French DOM/COM should be reported as FR
+		if (in_array($country, self::FR_DOM_CODES, true)) {
+			$country = 'FR';
+		}
+
 		$lines = explode("\n", $person->address ?? '');
-		$is_eu = in_array($person->country, self::EU_COUNTRIES);
+		$is_eu = in_array($country, self::EU_COUNTRIES);
 
 		$default = (object) ['scheme' => null, 'value' => null];
 
@@ -260,7 +294,7 @@ class Client extends Entity
 		}
 
 		if ($person->business_number) {
-			if ($person->country === 'FR') {
+			if ($country === 'FR') {
 				$siren = substr($person->business_number, 0, 9);
 
 				// Always the SIREN by default
@@ -280,12 +314,12 @@ class Client extends Entity
 					$identifier->value = $person->business_number;
 				}
 			}
-			elseif ($person->country === 'CH') {
+			elseif ($country === 'CH') {
 				// Numéro IDE
 				$default->scheme = '0183';
 				$default->value = $person->business_number;
 			}
-			elseif ($person->country === 'BE') {
+			elseif ($country === 'BE') {
 				// Numéro BCE
 				$default->scheme = '0208';
 				$default->value = $person->business_number;
@@ -302,13 +336,13 @@ class Client extends Entity
 			}
 		}
 
-		return (object) [
-			'identifiers' => ['items' => [$identifier]],
+		return Invoices::filterObject((object) [
+			'identifiers' => [$identifier],
 			'legal_registration_identifier' => $legal_registration_identifier,
 			'electronic_address' => $electronic_address,
 			'name' => $person->name,
 			'postal_address' => (object) [
-				'country_code' => $person->country,
+				'country_code' => $country,
 				'address_line1' => $lines[0] ?? '',
 				'address_line2' => $lines[1] ?? '',
 				'address_line3' => implode("\n", array_slice($lines, 2)),
@@ -320,6 +354,6 @@ class Client extends Entity
 				'phone_number' => $person->phone,
 			],
 			'vat_identifier' => $person->vat_number,
-		];
+		]);
 	}
 }

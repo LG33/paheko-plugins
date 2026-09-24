@@ -12,10 +12,16 @@ use const Paheko\PLUGIN_ROOT;
 
 Session::getInstance()->requireAccess(Session::SECTION_ACCOUNTING, Session::ACCESS_WRITE);
 
+require __DIR__ . '/_inc.php';
+
 $invoice = Invoices::get(intval($_GET['id'] ?? 0));
 
 if (!$invoice) {
 	throw new UserException('Unknown invoice ID');
+}
+
+if (!$invoice->canDelete()) {
+	throw new UserException('Impossible de supprimer ce document');
 }
 
 if ($invoice->isQuote()) {

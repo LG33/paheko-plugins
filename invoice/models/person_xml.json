@@ -1,0 +1,66 @@
+{
+	"postal_address.city": {
+		"cii": "ram:PostalTradeAddress/ram:CityName",
+		"ubl": "cac:PostalAddress/cbc:CityName"
+	},
+	"postal_address.country_code": {
+		"cii": "ram:PostalTradeAddress/ram:CountryID",
+		"ubl": "cac:PostalAddress/cac:Country/cbc:IdentificationCode"
+	},
+	"postal_address.line1": {
+		"cii": "ram:PostalTradeAddress/ram:LineOne",
+		"ubl": "(cac:PostalAddress/cac:AddressLine/cbc:Line)[1]"
+	},
+	"postal_address.line2": {
+		"cii": "ram:PostalTradeAddress/ram:LineTwo",
+		"ubl": "(cac:PostalAddress/cac:AddressLine/cbc:Line)[2]"
+	},
+	"postal_address.line3": {
+		"cii": "ram:PostalTradeAddress/ram:LineThree",
+		"ubl": "(cac:PostalAddress/cac:AddressLine/cbc:Line)[3]"
+	},
+	"postal_address.post_code": {
+		"cii": "ram:PostalTradeAddress/ram:PostcodeCode",
+		"ubl": "cac:PostalAddress/cbc:PostalZone"
+	},
+	"contact.email_address": {
+		"cii": "ram:DefinedTradeContact/ram:EmailURIUniversalCommunication/ram:URIID",
+		"ubl": "cac:Contact/cbc:ElectronicMail"
+	},
+	"contact.phone_number": {
+		"cii": "ram:DefinedTradeContact/ram:TelephoneUniversalCommunication/ram:CompleteNumber",
+		"ubl": "cac:Contact/cbc:Telephone"
+	},
+	"electronic_address.scheme": {
+		"cii": "ram:URIUniversalCommunication/ram:URIID/@schemeID",
+		"ubl": "cbc:EndpointID/@schemeID"
+	},
+	"electronic_address.value": {
+		"cii": "ram:URIUniversalCommunication/ram:URIID",
+		"ubl": "cbc:EndpointID"
+	},
+	"identifiers.0.scheme": {
+		"cii": "ram:GlobalID/@schemeID",
+		"ubl": "cac:PartyIdentification/cbc:ID/@schemeID"
+	},
+	"identifiers.0.value": {
+		"cii": "ram:GlobalID",
+		"ubl": "cac:PartyIdentification/cbc:ID"
+	},
+	"legal_registration_identifier.scheme": {
+		"cii": "ram:SpecifiedLegalOrganization/ram:ID/@schemeID",
+		"ubl": "cac:PartyLegalEntity/cbc:CompanyID/@schemeID"
+	},
+	"legal_registration_identifier.value": {
+		"cii": "ram:SpecifiedLegalOrganization/ram:ID",
+		"ubl": "cac:PartyLegalEntity/cbc:CompanyID/@schemeID"
+	},
+	"name": {
+		"cii": "ram:Name",
+		"ubl": "cac:PartyLegalEntity/cbc:RegistrationName"
+	},
+	"vat_identifier": {
+		"cii": "ram:SpecifiedTaxRegistration/ram:ID",
+		"ubl": "cac:PartyTaxScheme/cbc:CompanyID"
+	}
+}

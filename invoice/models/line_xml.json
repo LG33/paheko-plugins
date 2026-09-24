@@ -1,0 +1,42 @@
+{
+	"identifier": {
+		"cii": "ram:AssociatedDocumentLineDocument/ram:LineID",
+		"ubl": "cbc:ID"
+	},
+	"item_information.seller_identifier": {
+		"cii": "ram:SpecifiedTradeProduct/ram:SellerAssignedID",
+		"ubl": "cac:Item/cac:SellersItemIdentification/cbc:ID"
+	},
+	"item_information.name": {
+		"cii": "ram:SpecifiedTradeProduct/ram:Name",
+		"ubl": "cac:Item/cbc:Name"
+	},
+	"item_information.description": {
+		"cii": "ram:SpecifiedTradeProduct/ram:Description",
+		"ubl": "cac:Item/cbc:Description"
+	},
+	"price_details.item_net_price": {
+		"cii": "ram:SpecifiedLineTradeAgreement/ram:NetPriceProductTradePrice/ram:ChargeAmount",
+		"ubl": "cac:Price/cbc:PriceAmount"
+	},
+	"invoiced_quantity": {
+		"cii": "ram:SpecifiedLineTradeDelivery/ram:BilledQuantity",
+		"ubl": "cbc:InvoicedQuantity"
+	},
+	"invoiced_quantity_code": {
+		"cii": "ram:SpecifiedLineTradeDelivery/ram:BilledQuantity/@unitCode",
+		"ubl": "cbc:InvoicedQuantity/@unitCode"
+	},
+	"vat_information.invoiced_item_vat_category_code": {
+		"cii": "ram:SpecifiedLineTradeSettlement/ram:ApplicableTradeTax/ram:CategoryCode",
+		"ubl": "cac:Item/cac:ClassifiedTaxCategory/cbc:ID"
+	},
+	"vat_information.invoiced_item_vat_rate": {
+		"cii": "ram:SpecifiedLineTradeSettlement/ram:ApplicableTradeTax/ram:RateApplicablePercent",
+		"ubl": "cac:Item/cac:ClassifiedTaxCategory/cbc:Percent"
+	},
+	"net_amount": {
+		"cii": "ram:SpecifiedLineTradeSettlement/ram:SpecifiedTradeSettlementLineMonetarySummation/ram:LineTotalAmount",
+		"ubl": "cbc:LineExtensionAmount"
+	}
+}

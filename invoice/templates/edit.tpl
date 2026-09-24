@@ -6,6 +6,11 @@
 
 <fieldset>
 	<legend>Informations</legend>
+	{if !$invoice->exists()}
+		<p class="actions">
+			{linkbutton shape="plus" href="clients/edit.php" label="Créer un nouveau client"}
+		</p>
+	{/if}
 	<dl>
 		{if $invoice->exists() && $invoice->client()->self_billing}
 			{input type="select" required=true name="type" label="Type de facture" options=$types source=$invoice}

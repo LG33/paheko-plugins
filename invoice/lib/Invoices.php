@@ -62,6 +62,11 @@ class Invoices
 		return DB::getInstance()->count(Invoice::TABLE, 'type = ? AND status != ?', $type, Invoice::STATUS_DRAFT);
 	}
 
+	static public function iterate(): \Generator
+	{
+		return EM::getInstance(Invoice::class)->iterate('SELECT * FROM @TABLE;');
+	}
+
 	static public function getLine(int $id): ?Line
 	{
 		return EM::findOneById(Line::class, $id);
@@ -95,12 +100,12 @@ class Invoices
 				'label' => 'Client',
 				'select' => 'c.name',
 			],
-			'status' => [
-				'label' => 'Statut',
-			],
 			'total' => [
 				'label' => 'Total',
 				'class' => 'money',
+			],
+			'status' => [
+				'label' => 'Statut',
 			],
 			'year' => [],
 		];
@@ -150,5 +155,19 @@ class Invoices
 	static public function getInvoiceReference(int $type, int $year, int $number): string
 	{
 		return sprintf('%s-%d-%d', Invoice::TYPES_PREFIXES[$type], $year, $number);
+	}
+
+	static public function filterObject(\stdClass $o): \stdClass
+	{
+		foreach ($o as $key => $value) {
+			if (null === $value) {
+				unset($o->$key);
+			}
+			elseif (is_object($value)) {
+				$value = self::filterObject($value);
+			}
+		}
+
+		return $o;
 	}
 }

@@ -6,11 +6,7 @@ use Paheko\Config;
 use Paheko\DB;
 use Paheko\DynamicList;
 use Paheko\Email\Emails;
-use Paheko\Entity;
-use Paheko\Exec;
 use Paheko\Plugins;
-use Paheko\Static_Cache;
-use Paheko\Template;
 use Paheko\UserException;
 use Paheko\Utils;
 use Paheko\Files\Files;
@@ -26,9 +22,9 @@ use stdClass;
 use Paheko\Plugin\Invoice\Clients;
 use Paheko\Plugin\Invoice\Invoices;
 
-use const Paheko\{STATIC_CACHE_ROOT, ADMIN_COLOR1, ADMIN_COLOR2};
+use const Paheko\{CACHE_ROOT};
 
-class Invoice extends Entity
+class Invoice extends AbstractInvoice
 {
 	const TABLE = 'plugin_invoice_invoices';
 
@@ -86,26 +82,6 @@ class Invoice extends Entity
 
 	protected Client $_client;
 	protected ?Invoice $_invoice = null;
-
-	const TYPE_QUOTE = 231;
-	const TYPE_INVOICE = 380;
-	const TYPE_CREDIT = 381;
-	//const TYPE_CORRECTION = 384;
-	const TYPE_SELF_BILLING = 389;
-
-	/**
-	 * Factur-X (BT-3) only allows some codes, not all of them!
-	 * @see https://service.unece.org/trade/untdid/d99a/uncl/uncl1001.htm
-	 * @see https://api.agicap.com/guides/einvoicing
-	 */
-	const TYPES = [
-		self::TYPE_QUOTE => 'Devis',
-		self::TYPE_INVOICE => 'Facture',
-		self::TYPE_CREDIT => 'Avoir', // Avoir : quand la facture d'origine a déjà été payée
-		self::TYPE_SELF_BILLING => 'Auto-facturation',
-		//self::TYPE_CORRECTION => 'Facture rectificative', // rectificative : quand la facture d'origine n'a pas été payée ET qu'on ne modifie aucun montant
-		//386 => 'Facture d\'acompte',
-	];
 
 	const TYPES_PREFIXES = [
 		self::TYPE_QUOTE   => 'DEV',
@@ -216,12 +192,18 @@ class Invoice extends Entity
 			$this->assert($this->invoice()->type !== self::TYPE_SELF_BILLING, 'Impossible de créer un avoir pour une autofacturation');
 			$this->assert($this->invoice()->type === self::TYPE_INVOICE);
 		}
+
+		$this->assert(!isset($this->purchase_order_reference) || strlen($this->purchase_order_reference) <= 50, 'Le numéro de bon de commande ne peut faire plus de 50 caractères');
 	}
 
 	public function delete(): bool
 	{
 		if (!$this->isDraft()) {
 			throw new UserException('Il n\'est pas possible de supprimer un document qui n\'est pas en brouillon');
+		}
+
+		if ($this->isCredit() && $this->id_invoice) {
+			throw new UserException('Il n\'est pas possible de supprimer un avoir lié à une facture.');
 		}
 
 		return parent::delete();
@@ -269,6 +251,13 @@ class Invoice extends Entity
 			$this->set('type', self::TYPE_SELF_BILLING);
 		}
 
+		// Set buyer_ref from client
+		if (!$this->exists()
+			&& !$this->buyer_ref
+			&& $this->client()->chorus_buyer_ref) {
+			$this->set('buyer_ref', $this->client()->chorus_buyer_ref);
+		}
+
 		return parent::save($selfcheck);
 	}
 
@@ -280,6 +269,11 @@ class Invoice extends Entity
 		}
 
 		return $this->type;
+	}
+
+	public function isSellerOrg(): bool
+	{
+		return !$this->isSelfBilling();
 	}
 
 	public function isQuote(): bool
@@ -305,6 +299,29 @@ class Invoice extends Entity
 	public function canEdit(): bool
 	{
 		return $this->status === self::STATUS_DRAFT;
+	}
+
+	public function canDelete(): bool
+	{
+		if (!$this->isDraft()) {
+			return false;
+		}
+
+		if ($this->id_invoice) {
+			// Il n'est pas possible de supprimer un avoir, une facture ou un devis lié à une facture.
+			return false;
+		}
+
+		return true;
+	}
+
+	public function canCancel(): bool
+	{
+		if ($this->status === self::STATUS_CANCELLED) {
+			return false;
+		}
+
+		return true;
 	}
 
 	public function canPay(): bool
@@ -369,7 +386,7 @@ class Invoice extends Entity
 		return [$this->id_client => $this->client()->name];
 	}
 
-	public function validate(int $number = 1): void
+	public function validate(int $number = 1, bool $save = true): void
 	{
 		if (!$this->isDraft()) {
 			throw new \LogicException('Cannot validate a non-draft');
@@ -384,7 +401,12 @@ class Invoice extends Entity
 			$this->assert(!empty($config->org_city), 'La ville de votre organisation n\'est pas renseignée.');
 
 			if ($this->client()->requiresEInvoicing()) {
-				$this->assert(!empty($config->org_business_number), 'Votre organisation n\'a indiqué aucun numéro d\'entreprise (SIREN) dans la configuration générale.');
+				$this->assert(!empty($config->org_business_number), 'Votre organisation n\'a indiqué aucun numéro d\'entreprise (SIRET) dans la configuration générale.');
+
+				if ($this->client()->getInvoicingCountry() === 'FR') {
+					$this->assert(in_array($this->operation_type, self::OPERATION_TYPES));
+					$this->assert(strlen($config->org_business_number) === 14, 'Merci d\'indiquer le numéro de SIRET dans la configuration générale, sans ça les factures Chorus Pro ne pourront pas fonctionner.');
+				}
 			}
 
 			if ($db->test(Line::TABLE, 'id_invoice = ? AND vat_code = ?', $this->id(), Line::VAT_EXEMPTION_CODE)) {
@@ -406,8 +428,20 @@ class Invoice extends Entity
 		$this->set('number', $new_number);
 		$this->set('year', $year);
 		$this->set('status', self::STATUS_AWAITING_SEND);
-		$this->set('content', $this->exportForInvoice());
-		$this->saveOnly(['number', 'status', 'content', 'year']);
+
+		$export = $this->exportForInvoice();
+
+		// Validate JSON schema, just for basic sanity check
+		if ($this->client()->e_invoicing
+			&& !$this->isQuote()) {
+			$this->validateInvoiceSchema($export);
+		}
+
+		$this->set('content', $export);
+
+		if ($save) {
+			$this->saveOnly(['number', 'status', 'content', 'year']);
+		}
 	}
 
 	public function getReference(): ?string
@@ -560,7 +594,8 @@ class Invoice extends Entity
 		$new->saveAsCopyOf($this);
 
 		$this->set('status', self::STATUS_ACCEPTED);
-		$this->saveOnly(['status']);
+		$this->set('id_invoice', $new->id());
+		$this->saveOnly(['status', 'id_invoice']);
 
 		$db->commit();
 
@@ -570,6 +605,9 @@ class Invoice extends Entity
 	public function importForm(?array $source = null)
 	{
 		$source ??= $_POST;
+
+		// Don't allow user to set some properties
+		unset($source['provider_name'], $source['provider_id'], $source['date_sent'], $source['status'], $source['content']);
 
 		if (isset($source['client']) && is_array($source['client'])) {
 			$source['id_client'] = (int) key($source['client']);
@@ -661,13 +699,13 @@ class Invoice extends Entity
 			}
 
 			if (!empty($plugin->config->iban)) {
-				$out->payment_instructions->credit_transfers = (object) [
+				$out->payment_instructions->credit_transfers = [(object) [
 					'payment_service_provider_identifier' => $plugin->config->bic ?? '',
 					'payment_account_identifier' => (object) [
 						'scheme' => 'IBAN',
 						'value' => $plugin->config->iban,
 					],
-				];
+				]];
 			}
 		}
 
@@ -770,7 +808,7 @@ class Invoice extends Entity
 			// BT-113
 			'paid_amount'              => $paid,
 			// BT-110
-			'total_vat_amount'         => $vat_total,
+			'total_vat_amount'         => (object) ['value' => $vat_total],
 		];
 
 		$out->vat_break_down = array_values($vat);
@@ -786,219 +824,16 @@ class Invoice extends Entity
 			}
 		}
 
-		if ($format === 'facturx') {
-			$xml = $this->exportAs('cii', $format);
-			$html = $this->exportAs('html', $format);
-			return $this->createFacturX($xml, $html);
-		}
-
-		$template = match ($format) {
-			'cii' => 'cii.xml',
-			'ubl' => 'ubl.xml',
-			'html' => 'print.html',
-		};
-
-		$tpl = Template::getInstance();
-
-		if ($format === 'html') {
-			$config = Config::getInstance();
-
-			$tpl->assign('is_org', true);
-			$tpl->assign('is_draft', $this->isDraft());
-			$tpl->assign('status', $this->status);
-			$tpl->assign('is_quote', $this->isQuote());
-			$tpl->assign(compact('parent_format'));
-			$tpl->assign('color1', $config->color1 ?: ADMIN_COLOR1);
-			$tpl->assign('color2', $config->color2 ?: ADMIN_COLOR2);
-
-			if (isset($_GET['print'])) {
-				$tpl->assign('facturx_enabled', $this->canExportAsFacturX());
-			}
-			else {
-				$tpl->assign('css', file_get_contents(__DIR__ . '/../../admin/invoice.css'));
-				$tpl->assign('export', true);
-			}
-		}
-
-		$tpl->assign('invoice', $this->getExport());
-
-		if ($format === 'cii') {
-			$tpl->setEscapeType('xml');
-		}
-
-		$out = $tpl->fetch(__DIR__ . '/../../templates/invoice/' . $template);
-
-		if ($format === 'cii') {
-			// [PEPPOL-EN16931-R008]-Document MUST not contain empty elements. (still status warning)
-			$out = preg_replace('!<(.*)>\s*</\\1>!', '', $out);
-
-			// Remove comments
-			$out = preg_replace('/<!--.*?-->/s', '', $out);
-		}
-
-		return $out;
+		return parent::exportAs($format, $parent_format);
 	}
 
 	public function streamAs(string $format, bool $download = false): void
 	{
-		$mimetype = match ($format) {
-			'facturx' => 'application/pdf',
-			'html'    => 'text/html',
-			default   => 'text/xml',
-		};
-
 		if ($this->status === self::STATUS_DRAFT && $format !== 'html') {
 			throw new \LogicException('Cannot download a draft');
 		}
 
-		header('Content-Type: ' . $mimetype);
-
-		header(sprintf('Content-Disposition: %s; filename="%s"', $download ? 'attachment' : 'inline', $this->getFilename($format)));
-
-		echo $this->exportAs($format);
-	}
-
-	public function downloadAs(string $format): void
-	{
-		$this->streamAs($format, true);
-	}
-
-	public function getFilename(string $format): string
-	{
-		$extension = match($format) {
-			'facturx' => 'pdf',
-			'html'    => 'html',
-			default   => 'xml',
-		};
-
-		return ($this->getReference() ?? 'Brouillon') . '.' . $extension;
-	}
-
-	/**
-	 * @see https://www.ghostscript.com/blog/zugferd.html
-	 */
-	protected function createFacturX(string $xml, string $html): string
-	{
-		$signal = Plugins::fire('facturx.create', true, ['html' => $html, 'xml' => $xml], ['pdf_string' => null]);
-
-		if ($signal && $signal->isStopped()) {
-			if ($str = $signal->getOut('pdf_string')) {
-				return $str;
-			}
-			else {
-				throw new \LogicException('Signal facturx.create did not return a string');
-			}
-		}
-
-		$id = 'facturx_' . sha1(random_bytes(10));
-		$tmp_xml_dir = STATIC_CACHE_ROOT . '/' . $id;
-
-		// the file MUST be called factur-x.xml, if not Prince will use its name in the PDF
-		// and the PDF won't be valid (attached XML file must be named factur-x.xml)
-		$tmp_xml_file = $tmp_xml_dir . '/factur-x.xml';
-		$root = realpath(__DIR__ . '/../..');
-		$xmp_path = $root . '/factur-x/factur-x.xmp';
-
-		// We can't use Static_Cache class as the file MUST be called "factur-x.xml"
-		// or it won't work!
-		Utils::safe_mkdir($tmp_xml_dir, null, true);
-
-		file_put_contents($tmp_xml_file, $xml);
-
-		$cmd = Utils::getPDFCommand();
-		$exec = new Exec;
-		$exec->addBind($xmp_path);
-
-		// Prince can directly create a valid Factur-X PDF using STDIN/STDOUT,
-		// without temporary files for HTML and PDF, much better
-		if (strpos($cmd, 'prince') === 0) {
-			$cmd = Utils::getPrinceCommand('PDF/A-3a');
-			$exec->setCommand($cmd);
-			$exec->addParams([
-				//'--fail-pdf-profile-error',
-				//'--fail-pdf-tag-error',
-				'--fail-missing-resources',
-				'--fail-dropped-content',
-				sprintf('--pdf-xmp=%s', escapeshellarg($xmp_path)),
-				sprintf('--attach-data=%s',escapeshellarg($tmp_xml_file)),
-				'-o - -',
-			]);
-		}
-		// Weasyprint can also do it: https://github.com/Kozea/WeasyPrint/pull/2658
-		elseif (strpos($cmd, 'weasyprint') === 0) {
-			$exec->setCommand($cmd);
-			$exec->addParams([
-				'- -', // read from STDIN, write to STDOUT
-				sprintf('--attachment=%s', escapeshellarg($tmp_xml_file)),
-				'--attachment-relationship=Data',
-				sprintf('--xmp-metadata=%s', escapeshellarg($xmp_path)),
-				'--pdf-variant=pdf/a-3a',
-			]);
-		}
-
-		try {
-			if ($exec->hasCommand()) {
-				$exec->setStdin($html);
-				if ($exec->run() && null === $exec->getStdout() && !empty($exec->getStderr())) {
-					throw new \RuntimeException(sprintf("Error running PDF command: %s\n%s", $exec->getCommand(), $exec->getStderr()));
-				}
-
-				return $exec->getStdout();
-			}
-
-			if (!Exec::quick('which gs', 1)) {
-				throw new \LogicException('Cannot create Factur-X file: ghostscript is not installed');
-			}
-
-			// If Prince is not available, use ghostscript
-			$tmp_pdf_file = Utils::filePDF($html);
-
-			$cmd = sprintf('gs --permit-file-read=%s'
-				. ' -sDEVICE=pdfwrite'
-				. ' -dPDFA=3'
-				. ' -sColorConversionStrategy=RGB'
-				. ' -sZUGFeRDXMLFile=%s'
-				. ' -sZUGFeRDProfile=%s'
-				. ' -sZUGFeRDVersion=2p1'
-				. ' -sZUGFeRDConformanceLevel=MINIMUM'
-				. ' -dPDFACompatibilityPolicy=1'
-				. ' -o %s %s %s',
-				escapeshellarg($root . ':' . STATIC_CACHE_ROOT),
-				escapeshellarg($tmp_xml_file),
-				escapeshellarg($root . '/factur-x/rgb.icc'),
-				escapeshellarg($path ?? '-'),
-				escapeshellarg($root . '/factur-x/zugferd.ps'),
-				escapeshellarg($tmp_pdf_file)
-			);
-
-			return Exec::quick($cmd, 5);
-		}
-		finally {
-			if (isset($tmp_pdf_file)) {
-				Utils::safe_unlink($tmp_pdf_file);
-			}
-
-			Utils::safe_unlink($tmp_xml_file);
-			@rmdir($tmp_xml_dir);
-		}
-	}
-
-	public function canExportAsFacturX(): bool
-	{
-		if (Plugins::hasSignal('facturx.create')) {
-			return true;
-		}
-
-		$cmd = Utils::getPDFCommand();
-
-		if (0 === strpos($cmd, 'prince')) {
-			return true;
-		}
-		elseif (0 === strpos($cmd, 'weasyprint')) {
-			return true;
-		}
-
-		return (bool) Exec::quick('which gs', 1);
+		parent::streamAs($format, $download);
 	}
 
 	public function getPaymentsList(): DynamicList
@@ -1050,4 +885,27 @@ class Invoice extends Entity
 		return Invoices::VAT_EXEMPTIONS;
 	}
 
+	public function validateWithSchematron(): void
+	{
+		$const = 'Paheko\Plugin\Invoice\CII_VALIDATOR_COMMAND';
+
+		if (!defined($const)) {
+			return;
+		}
+
+		$cmd = constant($const);
+
+		if (!$cmd) {
+			return;
+		}
+
+		$tmp = tempnam(CACHE_ROOT, 'cii-');
+		file_put_contents($tmp, parent::exportAs('cii'));
+		@header('Content-Type: text/plain');
+		$cmd = sprintf($cmd . ' 2>&1', $tmp);
+		echo "$cmd\n-----\n";
+		flush();
+		passthru($cmd);
+		@unlink($tmp);
+	}
 }

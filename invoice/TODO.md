@@ -1,22 +1,29 @@
 * Test PDF weasyprint (HS)
-* Test PDF chromium + gs (HS)
 
-* Empêcher la suppression d'un avoir lié à une facture (sinon on pourrait dé-annuler une facture)
-* Pouvoir re-créer une facture à partir d'un devis si la facture a été supprimée
-* Afficher un lien vers la facture depuis le devis quand une facture a été créée
-* Afficher un lien vers la facture depuis l'avoir
-* Afficher un lien vers l'avoir depuis la facture
-* Pouvoir annuler une facture payée
 * Support des remises au niveau de la facture (pas par ligne)
-* Création d'écritures depuis les factures (facture, paiements, remboursements)
 
-* Secret professionnel : https://www.compta-online.com/facturation-electronique-et-secret-professionnel-ao8798
+# Réception de facture
+
+* Importer les événements SuperPDP à l'import d'une facture
+* Pouvoir envoyer l'événement 210 "refusée"
+
+# Envoi de factures
+
+* Envoi de facture
+* Envoyer l'événement 212 "encaissée" avec le montant à l'enregistrement d'un paiement
+* Gérer événements, notamment :
+	* facture refusée : la passer en annulée : https://www.dolibarr.fr/forum/t/module-officiel-e-invoicing-ex-pdpconnectfr-facture-electronique-update-v-1-2-0/51552/246?u=bohwaz
+
+# Création d'écriture de facture
+
+* Création d'écritures depuis les factures (facture, paiements, remboursements)
+* Enregistrer l'association libellé de la ligne -> numéro de compte du plan comptable, pour pouvoir pré-remplir l'écriture la prochaine fois
 
 # Clients
 
-* Pouvoir créer un client depuis le sélecteur
+* Secret professionnel : https://www.compta-online.com/facturation-electronique-et-secret-professionnel-ao8798
+* Fiche client
 * Pouvoir chercher un client
-* Rajouter un champ "notes" sur les fiches client
 
 # Plus tard
 
@@ -29,5 +36,4 @@ Se faire référencer ici : https://fnfe-mpe.org/factur-x/qui-propose-factur-x/
 # Trucs demandés, à surveiller
 
 * Recevoir une copie du mail envoyant la facture / devis
-* Pouvoir indiquer le code du service exécutant dans le client
-* Pouvoir avoir un "catalogue" de lignes qu'on peut re-ajouter aux nouveaux devis / factures
+* Pouvoir avoir un "catalogue" de lignes qu'on peut re-ajouter aux nouveaux devis / factures* Rajouter un champ "notes" sur les fiches client

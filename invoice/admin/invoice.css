@@ -146,21 +146,25 @@ main {
 	margin-top: .3cm;
 }
 
+.alert {
+	border: 2px dashed #990;
+	padding: .5em;
+	margin-bottom: .8em;
+	font-size: .9em;
+	font-style: italic;
+	background: #ffd;
+}
 
 .info {
 	display: flex;
 	flex-direction: column;
 	gap: .3em;
 	max-width: calc(9cm);
-	min-height: 3cm;
+	min-height: 3.5cm;
 }
 
 .info > * {
 	font-size: 1em;
-}
-
-.lines {
-	margin: .5cm 0;
 }
 
 .lines table {
