@@ -18,6 +18,10 @@ if (!$invoice) {
 	throw new UserException('Unknown invoice ID');
 }
 
+if (!$invoice->canDelete()) {
+	throw new UserException('Cannot delete invoice from platform');
+}
+
 $csrf_key = 'delete_invoice';
 
 $form->runIf('delete', function () use ($invoice) {
