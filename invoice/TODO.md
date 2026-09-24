@@ -1,9 +1,5 @@
 * Test PDF weasyprint (HS)
 
-* Afficher un lien vers la facture depuis le devis quand une facture a été créée
-* Afficher un lien vers la facture depuis l'avoir
-* Afficher un lien vers l'avoir depuis la facture
-* Pouvoir annuler une facture payée
 * Support des remises au niveau de la facture (pas par ligne)
 
 # Réception de facture
@@ -13,7 +9,6 @@
 
 # Envoi de factures
 
-* Validation des factures générées
 * Envoi de facture
 * Envoyer l'événement 212 "encaissée" avec le montant à l'enregistrement d'un paiement
 * Gérer événements, notamment :
@@ -28,9 +23,7 @@
 
 * Secret professionnel : https://www.compta-online.com/facturation-electronique-et-secret-professionnel-ao8798
 
-* Pouvoir créer un client depuis le sélecteur
 * Pouvoir chercher un client
-* Rajouter un champ "notes" sur les fiches client
 
 # Plus tard
 
@@ -44,3 +37,4 @@ Se faire référencer ici : https://fnfe-mpe.org/factur-x/qui-propose-factur-x/
 
 * Recevoir une copie du mail envoyant la facture / devis
 * Pouvoir avoir un "catalogue" de lignes qu'on peut re-ajouter aux nouveaux devis / factures
+* Rajouter un champ "notes" sur les fiches client
