@@ -221,7 +221,6 @@ class Invoice extends AbstractInvoice
 		$invoice->set('content', null);
 		$invoice->set('id_invoice', null);
 		$invoice->set('id_transaction', null);
-		$invoice->set('issue_date', null);
 		$invoice->set('due_date', null);
 		$invoice->set('provider_id', null);
 		$invoice->set('provider_name', null);
