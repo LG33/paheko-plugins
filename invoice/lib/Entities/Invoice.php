@@ -631,6 +631,12 @@ class Invoice extends AbstractInvoice
 
 	public function getExport(): stdClass
 	{
+		if (!$this->isDraft() && null === $this->content) {
+			// Re-generate invoice body if it's missing
+			$this->set('content', $this->exportForInvoice());
+			$this->saveOnly(['content']);
+		}
+
 		return $this->content ?? $this->exportForInvoice();
 	}
 

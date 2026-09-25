@@ -43,9 +43,11 @@ if (version_compare($old_version, '0.1.5', '<')
 }
 
 if (version_compare($old_version, '0.3.0', '<')) {
-	$db->exec('
-	ALTER TABLE plugin_invoice_clients ADD COLUMN chorus_buyer_ref TEXT NULL;
+	if (!array_key_exists('chorus_buyer_ref', $db->getTableSchema('plugin_invoice_clients')['columns'])) {
+		$db->exec('ALTER TABLE plugin_invoice_clients ADD COLUMN chorus_buyer_ref TEXT NULL;');
+	}
 
+	$db->exec('
 	CREATE TABLE IF NOT EXISTS plugin_invoice_received (
 		id INTEGER NOT NULL PRIMARY KEY,
 		id_transaction INTEGER NULL REFERENCES acc_transactions (id) ON DELETE SET NULL,
@@ -72,15 +74,11 @@ if (version_compare($old_version, '0.3.0', '<')) {
 		code TEXT NULL,
 		description TEXT NULL,
 		data TEXT NOT NULL
-	);');
+	);
 
-	// regenerate invoices
-	$em = EntityManager::getInstance(Invoice::class);
-
-	foreach ($em->iterate('SELECT * FROM @TABLE WHERE content IS NOT NULL;') as $i) {
-		$i->set('content', $i->exportForInvoice());
-		$i->save();
-	}
+	-- Mark invoices for re-generation
+	UPDATE plugin_invoice_invoices SET content = NULL;
+	');
 }
 
 if (version_compare($old_version, '0.3.1', '<')) {
