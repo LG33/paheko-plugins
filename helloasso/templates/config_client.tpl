@@ -17,7 +17,7 @@
 		</p>
 		<dl>
 			{input type="text" name="client_id" default=$client_id label="Client ID" required=true}
-			{input type="password" name="client_secret" value="1" label="Client Secret" required=true}
+			{input type="password" name="client_secret" label="Client Secret" required=true}
 			{input type="checkbox" name="sandbox" value=1 label="Utiliser l'environnement de test (sandbox)" default=$sandbox help="pour les développeurs ou pour expérimenter"}
 			<dd class="help">Note : les comptes de l'environnement de test sont complètement différents, il faut donc <a href="https://www.helloasso-sandbox.com" target="_blank">se re-créer un compte sur helloasso-sandbox.com</a>.</dd>
 		</dl>

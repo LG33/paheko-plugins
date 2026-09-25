@@ -87,7 +87,6 @@ class ReceivedInvoice extends AbstractInvoice
 		'application/pdf'  => 'pdf',
 	];
 
-
 	public function selfCheck(): void
 	{
 		parent::selfCheck();
@@ -220,6 +219,7 @@ class ReceivedInvoice extends AbstractInvoice
 
 	public function getFilePath(): string
 	{
+		$this->uuid ??= Utils::uuid();
 		return Plugins::getStorageRoot('invoice') . '/received/' . $this->uuid;
 	}
 
@@ -229,10 +229,15 @@ class ReceivedInvoice extends AbstractInvoice
 		return $this->_file;
 	}
 
+	public function storeFile(string $str): void
+	{
+		Files::createFromString($this->getFilePath(), $str);
+	}
+
 	public function upload(string $key): File
 	{
-		$this->uuid ??= Utils::uuid();
-		$file = Files::upload(Plugins::getStorageRoot('invoice') . '/received', $key, null, $this->uuid);
+		$path = $this->getFilePath();
+		$file = Files::upload(Utils::dirname($path), Utils::basename($path), null, $this->uuid);
 
 		if (!array_key_exists($file->mime, self::FILES_TYPES)) {
 			$file->delete();
@@ -275,6 +280,8 @@ class ReceivedInvoice extends AbstractInvoice
 
 	public function importFromInvoiceJSON(stdClass $data)
 	{
+		$this->uuid ??= Utils::uuid();
+
 		try {
 			$this->validateInvoiceSchema($data);
 		}

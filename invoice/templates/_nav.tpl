@@ -14,6 +14,9 @@
 				{linkbutton href="edit.php?type=380" label="Créer une facture" shape="plus"}
 			{/if}
 			{if $current === 'received'}
+				{if $provider_name}
+					{linkbutton href="refresh.php" label="Synchroniser les factures" shape="reload"}
+				{/if}
 				{linkbutton href="upload.php" label="Importer" shape="upload" target="_dialog"}
 			{/if}
 			{if $session->canAccess($session::SECTION_CONFIG, $session::ACCESS_ADMIN)}

@@ -1,8 +1,6 @@
 {include file="_head.tpl" title="Configuration" current="plugin_invoice"}
 
-<p>
-	{linkbutton shape="left" href="./" label="Retour"}
-</p>
+{include file="./_config_nav.tpl" current="config"}
 
 {if isset($_GET['ok'])}
 	<p class="block confirm">Configuration enregistrée.</p>

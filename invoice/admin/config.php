@@ -6,8 +6,6 @@ use Paheko\Users\Session;
 
 use const Paheko\PLUGIN_ROOT;
 
-require __DIR__ . '/_inc.php';
-
 Session::getInstance()->requireAccess(Session::SECTION_CONFIG, Session::ACCESS_ADMIN);
 
 require __DIR__ . '/_inc.php';

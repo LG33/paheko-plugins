@@ -1,12 +1,20 @@
 <?php
 
-namespace Paheko\Plugin\Invoice\API\Providers\SuperPDP;
+namespace Paheko\Plugin\Invoice\API\Providers;
+
+use Paheko\Plugin\Invoice\Entities\Invoice;
+use Paheko\Plugin\Invoice\Entities\ReceivedInvoice;
 
 use Paheko\Config;
 use Paheko\Utils;
 use Paheko\Security;
 
+use Paheko\Entities\Plugin;
+
 use KD2\HTTP\OAuth\Client;
+use KD2\HTTP;
+
+use stdClass;
 
 use const Paheko\SUPERPDP_CLIENT_ID;
 use const Paheko\SUPERPDP_CLIENT_SECRET;
@@ -18,9 +26,12 @@ class SuperPDP extends AbstractProvider
 	const API_URL = 'https://api.superpdp.tech/';
 	const AUTH_URL = self::API_URL . 'oauth2/authorize';
 	const TOKEN_URL = self::API_URL . 'oauth2/token';
+	const REVOKE_URL = self::API_URL . 'oauth2/revoke';
 
 	protected string $afnor_api_url = 'https://api.superpdp.tech/afnor-flow/v1/';
 
+	protected ?string $client_id = null;
+	protected ?string $client_secret = null;
 	protected ?string $access_token = null;
 	protected ?string $refresh_token = null;
 	protected ?int $expiry = null;
@@ -36,12 +47,42 @@ class SuperPDP extends AbstractProvider
 	{
 		$this->plugin = $plugin;
 		$config = $this->plugin->getConfig();
+		$this->expiry =  $config->superpdp_expiry ?? null;
 
-		if (isset($config->access_token, $config->refresh_token, $config->expiry)) {
-			$this->access_token =  Security::decryptWithPassword(null, $config->superpdp_access_token);
-			$this->refresh_token =  Security::decryptWithPassword(null, $config->superpdp_refresh_token);
-			$this->expiry =  $config->superpdp_expiry;
+		if (isset($config->superpdp_access_token)) {
+			$this->client_id = Security::decryptWithPassword(null, $config->superpdp_client_id);
+			$this->access_token = Security::decryptWithPassword(null, $config->superpdp_access_token);
 		}
+
+		if (isset($config->superpdp_refresh_token)) {
+			$this->refresh_token = Security::decryptWithPassword(null, $config->superpdp_refresh_token);
+		}
+
+		if (isset($config->superpdp_client_secret)) {
+			$this->client_secret = Security::decryptWithPassword(null, $config->superpdp_client_secret);
+		}
+	}
+
+	public function logout(): void
+	{
+		$http = new HTTP;
+		$http->headers['Authorization'] = 'Bearer ' . $this->access_token;
+
+		$token = $this->refresh_token ?? $this->access_token;
+		$http->POST(self::REVOKE_URL, ['token' => $token]);
+
+		$this->plugin->setConfigProperty('superpdp_client_id', null);
+		$this->plugin->setConfigProperty('superpdp_client_secret', null);
+		$this->plugin->setConfigProperty('superpdp_access_token', null);
+		$this->plugin->setConfigProperty('superpdp_expiry', null);
+		$this->plugin->setConfigProperty('superpdp_refresh_token', null);
+		$this->plugin->save();
+
+		$this->access_token =
+			$this->refresh_token =
+			$this->expiry =
+			$this->client_id =
+			$this->client_secret = null;
 	}
 
 	public function setClient(
@@ -50,11 +91,20 @@ class SuperPDP extends AbstractProvider
 		string $secret
 	): void
 	{
-		$oauth = new Client(self::TOKEN_URL, $id, $secret);
+		$oauth = new Client($id, $secret, self::TOKEN_URL);
 		$r = $oauth->fetchToken();
+
+		$this->plugin->setConfigProperty('superpdp_client_id', Security::encryptWithPassword(null, $id));
 		$this->plugin->setConfigProperty('superpdp_access_token', Security::encryptWithPassword(null, $r->access_token));
 		$this->plugin->setConfigProperty('superpdp_expiry', time() + ($r->expires_in ?? 3000));
-		$this->plugin->setConfigProperty('superpdp_refresh_token', Security::encryptWithPassword(null, $r->refresh_token));
+
+		if (isset($r->refresh_token)) {
+			$this->plugin->setConfigProperty('superpdp_refresh_token', Security::encryptWithPassword(null, $r->refresh_token));
+		}
+		else {
+			$this->plugin->setConfigProperty('superpdp_client_secret', Security::encryptWithPassword(null, $secret));
+		}
+
 		$this->plugin->save();
 	}
 
@@ -64,7 +114,7 @@ class SuperPDP extends AbstractProvider
 	public function startFactoryAuth(): bool
 	{
 		$url = Utils::getSelfURI();
-		$oauth = new Client(self::TOKEN_URL, SUPERPDP_CLIENT_ID, SUPERPDP_CLIENT_SECRET, self::AUTH_URL, $url);
+		$oauth = new Client(SUPERPDP_CLIENT_ID, SUPERPDP_CLIENT_SECRET, self::TOKEN_URL, self::AUTH_URL, $url);
 
 		if (isset($_GET['code'])) {
 			$session->start(true);
@@ -91,6 +141,28 @@ class SuperPDP extends AbstractProvider
 		return false;
 	}
 
+	protected function refreshToken(): void
+	{
+		if (!$this->refresh_token) {
+			if (!isset($this->client_id, $this->client_secret)) {
+				throw new \LogicException('Cannot refresh token by using client_credentials: no credentials!');
+			}
+
+			$this->setClient($this->client_id, $this->client_secret);
+			return;
+		}
+
+		$oauth = new Client($this->client_id, null, self::TOKEN_URL);
+		$r = $oauth->refreshToken($this->refresh_token);
+
+		$this->plugin->setConfigProperty('superpdp_access_token', Security::encryptWithPassword(null, $r->access_token));
+		$this->plugin->setConfigProperty('superpdp_expiry', time() + ($r->expires_in ?? 3000));
+
+		if (isset($r->refresh_token)) {
+			$this->plugin->setConfigProperty('superpdp_refresh_token', Security::encryptWithPassword(null, $r->refresh_token));
+		}
+	}
+
 	public function getCredit(): ?int
 	{
 		if (!Plugins::hasSignal('superpdp.credit.get')) {
@@ -110,11 +182,13 @@ class SuperPDP extends AbstractProvider
 		Plugins::fire('superpdp.credit.consume', false, compact('credits'));
 	}
 
-	public function API(string $method, string $url, ?string $type = null, $data = null): stdClass
+	public function api(string $method, string $url, ?string $type = null, $data = null): stdClass|string
 	{
 		if ($this->expiry <= time()) {
 			$this->refreshToken();
 		}
+
+		$url = self::API_URL . $url;
 
 		$http = new HTTP;
 		$http->headers['Authorization'] = 'Bearer ' . $this->access_token;
@@ -129,8 +203,43 @@ class SuperPDP extends AbstractProvider
 			throw new \LogicException('API error: ' . $r->status . "\n" . $r->body);
 		}
 
-		$data = json_decode($r->body);
+		if ($r->headers['content-type'] === 'application/json') {
+			$data = json_decode($r->body, false, 100, JSON_THROW_ON_ERROR);
+		}
+		else {
+			$data = $r->body;
+		}
+
 		return $data;
+	}
+
+	public function searchCompany(string $search): array
+	{
+		$search = trim($search);
+
+		if (ctype_digit($search)) {
+			$q = ['number' => substr($search, 0, 9)];
+		}
+		else {
+			$q = ['formal_name_starts_with' => $search];
+		}
+
+		$url = 'v1.beta/french_directory/companies?' . http_build_query($q);
+		$r = $this->api('GET', $url);
+
+		if (!empty($r->data)) {
+			return [];
+		}
+
+		$out = [];
+
+		foreach ($r->data as $row) {
+			$row['name'] = $row['formal_name'];
+			$row['business_number'] = $row['number'];
+			$out[] = $row;
+		}
+
+		return $out;
 	}
 
 	public function send(Invoice $invoice): void
@@ -150,16 +259,26 @@ class SuperPDP extends AbstractProvider
 		}
 	}
 
-	public function fetch(): void
+	public function refresh(): void
 	{
 		$params = [
 			'direction' => 'in',
-			'order' => 'asc',
-			'expand' => ['en_invoice'],
-			'limit' => 100,
+			'order'     => 'asc',
+			'limit'     => 100,
+			'expand'    => [
+				'en_invoice',
+				'en_invoice.lines',
+				'en_invoice.seller',
+				'en_invoice.buyer',
+				'en_invoice.notes',
+				'en_invoice.preceding_invoice_references',
+				'en_invoice.payment_instructions',
+				'en_invoice.vat_break_down',
+				'events',
+			],
 		];
 
-		if ($id = $this->plugin->getConfig('last_received_invoice_id')) {
+		if ($id = $this->plugin->getConfig('superpdp_last_received_invoice_id')) {
 			$params['starting_after_id'] = $id;
 		}
 
@@ -167,15 +286,24 @@ class SuperPDP extends AbstractProvider
 		$r = $this->api('GET', $url);
 
 		foreach ($r->data ?? [] as $data) {
-			$i = Invoices::receive($data->en_invoice);
-			$i->provider_id = $data->id;
+			$i = new ReceivedInvoice;
+			$i->provider_id = (string) $data->id;
 			$i->provider_name = self::NAME;
+			$i->importFromJSON($data);
+
+			$i->save();
+
+			// Download original file
+			$d = $this->api('GET', sprintf('v1.beta/invoices/%s?format=original', $data->id));
+			$i->storeFile($d);
 
 			$last_id = $data->id;
 		}
 
+		die('ok');
+
 		if ($last_id) {
-			$this->plugin->setConfigProperty('superpdp_last_received_invoice_id');
+			$this->plugin->setConfigProperty('superpdp_last_received_invoice_id', $last_id);
 		}
 
 		$this->fetchEvents();
@@ -190,7 +318,7 @@ class SuperPDP extends AbstractProvider
 			'limit' => 500,
 		];
 
-		if ($id = $this->plugin->getConfig('last_received_event_id')) {
+		if ($id = $this->plugin->getConfig('superpdp_last_received_event_id')) {
 			$params['starting_after_id'] = $id;
 		}
 
@@ -200,6 +328,5 @@ class SuperPDP extends AbstractProvider
 		foreach ($r->data ?? [] as $data) {
 			Invoices::receive($data->en_invoice);
 		}
-
 	}
 }
