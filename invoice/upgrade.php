@@ -95,5 +95,13 @@ if (version_compare($old_version, '0.3.1', '<')) {
 			WHERE content IS NOT NULL
 				AND operation_type is NULL;
 	');
+}
 
+if (version_compare($old_version, '0.3.2', '<')) {
+	// Fix empty business_process_type for quotes
+	$db->exec('
+		ALTER TABLE plugin_invoice_invoices RENAME COLUMN date_created TO issue_date;
+		ALTER TABLE plugin_invoice_invoices RENAME COLUMN date_expiry TO due_date;
+		ALTER TABLE plugin_invoice_invoices RENAME COLUMN date_sent TO sent_date;
+	');
 }

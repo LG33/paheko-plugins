@@ -306,7 +306,7 @@
 			<ram:InvoiceReferencedDocument> <!-- BG-3, 0..n, RÉFÉRENCE À UNE FACTURE ANTÉRIEURE -->
 				<ram:IssuerAssignedID>{$invoice.preceding_invoice_reference.reference}</ram:IssuerAssignedID>
 				<ram:FormattedIssueDateTime>
-					<qdt:DateTimeString format="102">{$invoice.preceding_invoice_reference.issue_date|date_format:'%Y%m%d'}</qdt:DateTimeString>
+					<qdt:DateTimeString format="102">{$invoice.preceding_invoice_reference.issue_date|date:'Ymd'}</qdt:DateTimeString>
 				</ram:FormattedIssueDateTime>
 			</ram:InvoiceReferencedDocument>
 			{/if}

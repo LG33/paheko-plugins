@@ -10,9 +10,9 @@
 				<td>{$doc.type_label}</td>
 			{/if}
 				<td class="num">{if !$doc.number}<em>(Brouillon)</em>{else}{$doc.number}{/if}</td>
-				<td>{$doc.date_created|date_short}</td>
-			{if $list->hasColumn('date_sent')}
-				<td>{tag status=$doc.date_sent_status label=$doc.date_sent|relative_date_count}</td>
+				<td>{$doc.issue_date|date_short}</td>
+			{if $list->hasColumn('sent_date')}
+				<td>{tag status=$doc.sent_date_status label=$doc.sent_date|relative_date_count}</td>
 			{/if}
 				<th>{$doc.label}</th>
 				<td>{$doc.client_name}</td>

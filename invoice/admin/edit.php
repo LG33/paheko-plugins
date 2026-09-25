@@ -46,7 +46,7 @@ else {
 
 	$invoice = new Invoice;
 	$invoice->type = $type;
-	$invoice->date_expiry = new \KD2\DB\Date('+1 month');
+	$invoice->due_date = new \KD2\DB\Date('+1 month');
 
 	if ($invoice->isQuote()) {
 		$title = 'Nouveau devis';

@@ -28,9 +28,9 @@ CREATE TABLE IF NOT EXISTS plugin_invoice_invoices (
 	year INTEGER NULL,
 	number INTEGER NULL,
 	label TEXT NOT NULL,
-	date_created TEXT NOT NULL CHECK (date_created = date(date_created)),
-	date_expiry TEXT NOT NULL CHECK (date_expiry = date(date_expiry)),
-	date_sent TEXT NULL CHECK (date_sent IS NULL OR date_sent = date(date_sent)), -- submittedAt in AFNOR
+	issue_date TEXT NOT NULL CHECK (issue_date = date(issue_date)),
+	due_date TEXT NOT NULL CHECK (due_date = date(due_date)),
+	sent_date TEXT NULL CHECK (sent_date IS NULL OR sent_date = date(sent_date)), -- submittedAt in AFNOR
 	status TEXT NOT NULL,
 	total INTEGER NOT NULL DEFAULT 0,
 	notes TEXT NULL,

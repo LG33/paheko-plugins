@@ -140,10 +140,10 @@ class SuperPDP extends AbstractProvider
 
 		$r = $this->api('POST', $url, 'text/xml', $export);
 
-		$invoice->set('date_sent', new \DateTime($r->created_at));
+		$invoice->set('sent_date', new \DateTime($r->created_at));
 		$invoice->set('provider_id', $r->id);
 		$invoice->set('provider_name', self::NAME);
-		$invoice->saveOnly(['date_sent', 'provider_id', 'provider_name']);
+		$invoice->saveOnly(['sent_date', 'provider_id', 'provider_name']);
 
 		foreach ($r->events ?? [] as $e) {
 			$invoice->logEvent(new \DateTime($e->created_at), $e->status_code, $e->status_text, json_encode($e));

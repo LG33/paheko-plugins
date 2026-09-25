@@ -36,9 +36,9 @@ class Invoice extends AbstractInvoice
 	protected ?int $year = null;
 	protected ?int $number = null;
 	protected string $label;
-	protected Date $date_created;
-	protected ?Date $date_expiry = null;
-	protected ?Date $date_sent = null;
+	protected Date $issue_date;
+	protected ?Date $due_date = null;
+	protected ?Date $sent_date = null;
 	protected string $status = 'draft';
 	protected int $total = 0;
 	protected ?string $notes = null;
@@ -167,14 +167,14 @@ class Invoice extends AbstractInvoice
 		$this->assert(mb_strlen(trim($this->label)) <= 500, 'Le libellé doit faire au maximum 500 caractères');
 		$this->assert(!isset($this->description) || mb_strlen(trim($this->description)) <= 10000, 'La description doit faire au maximum 10.000 caractères');
 
-		$this->assert($this->date_expiry > $this->date_created, 'La date d\'échéance doit être après la date d\'émission');
+		$this->assert($this->due_date > $this->issue_date, 'La date d\'échéance doit être après la date d\'émission');
 
 		if ($this->number && $this->exists()) {
 			$this->assert(!$db->test(self::TABLE, 'id != ? AND type = ? AND year = ? AND number = ?',
 				$this->id(), $this->type, $this->year, $this->number));
 		}
 		elseif ($this->number) {
-			$this->assert(!$db->test(self::TABLE, 'type = ? AND strftime(\'%Y\', date_created) = ? AND number = ?',
+			$this->assert(!$db->test(self::TABLE, 'type = ? AND strftime(\'%Y\', issue_date) = ? AND number = ?',
 				$this->type, $this->year, $this->number));
 		}
 
@@ -221,7 +221,8 @@ class Invoice extends AbstractInvoice
 		$invoice->set('content', null);
 		$invoice->set('id_invoice', null);
 		$invoice->set('id_transaction', null);
-		$invoice->set('date_sent', null);
+		$invoice->set('issue_date', null);
+		$invoice->set('due_date', null);
 		$invoice->set('provider_id', null);
 		$invoice->set('provider_name', null);
 
@@ -404,6 +405,7 @@ class Invoice extends AbstractInvoice
 				$this->assert(!empty($config->org_business_number), 'Votre organisation n\'a indiqué aucun numéro d\'entreprise (SIRET) dans la configuration générale.');
 
 				if ($this->client()->getInvoicingCountry() === 'FR') {
+					$this->assert(isset($this->operation_type), 'Merci d\'indiquer la nature de la facture');
 					$this->assert(in_array($this->operation_type, self::OPERATION_TYPES));
 					$this->assert(strlen($config->org_business_number) === 14, 'Merci d\'indiquer le numéro de SIRET dans la configuration générale, sans ça les factures Chorus Pro ne pourront pas fonctionner.');
 				}
@@ -415,7 +417,7 @@ class Invoice extends AbstractInvoice
 			}
 		}
 
-		$year = (int) $this->date_created->format('Y');
+		$year = (int) $this->issue_date->format('Y');
 		$new_number = (int) $db->firstColumn('SELECT MAX(number) FROM ' . self::TABLE . ' WHERE type = ? AND year = ? AND status != ?;', $this->type, $year, self::STATUS_DRAFT);
 
 		if ($new_number) {
@@ -470,8 +472,8 @@ class Invoice extends AbstractInvoice
 		}
 
 		$this->set('status', $status);
-		$this->set('date_sent', new Date);
-		$this->saveOnly(['status', 'date_sent']);
+		$this->set('sent_date', new Date);
+		$this->saveOnly(['status', 'sent_date']);
 	}
 
 	public function sendEmail(): void
@@ -563,7 +565,7 @@ class Invoice extends AbstractInvoice
 			&& in_array($this->status, [self::STATUS_AWAITING_PAYMENT, self::STATUS_PAID], true)) {
 			$new = $this->duplicate();
 			$new->set('type', self::TYPE_CREDIT);
-			$new->set('date_created', new Date);
+			$new->set('issue_date', new Date);
 			$new->set('label', 'Avoir pour la facture ' . $this->getReference());
 			$new->set('id_invoice', $this->id());
 			$new->saveAsCopyOf($this, true);
@@ -589,7 +591,7 @@ class Invoice extends AbstractInvoice
 
 		$new = $this->duplicate();
 		$new->set('type', self::TYPE_INVOICE);
-		$new->set('date_created', new Date);
+		$new->set('issue_date', new Date);
 		$new->set('id_invoice', $this->id());
 		$new->saveAsCopyOf($this);
 
@@ -607,7 +609,7 @@ class Invoice extends AbstractInvoice
 		$source ??= $_POST;
 
 		// Don't allow user to set some properties
-		unset($source['provider_name'], $source['provider_id'], $source['date_sent'], $source['status'], $source['content']);
+		unset($source['provider_name'], $source['provider_id'], $source['issue_date'], $source['sent_date'], $source['status'], $source['content']);
 
 		if (isset($source['client']) && is_array($source['client'])) {
 			$source['id_client'] = (int) key($source['client']);
@@ -664,13 +666,13 @@ class Invoice extends AbstractInvoice
 			// BT-1
 			'number' => $this->getReference() ?? 'Brouillon',
 			// BT-2
-			'issue_date' => $this->date_created->format('Y-m-d'),
+			'issue_date' => $this->issue_date->format('Y-m-d'),
 			// BT-3
 			'type_code' => $this->type,
 			// BT-5
 			'currency_code' => $config->currency,
 			// BT-9
-			'payment_due_date' => $this->date_expiry ? $this->date_expiry->format('Y-m-d') : null,
+			'payment_due_date' => $this->due_date ? $this->due_date->format('Y-m-d') : null,
 			'lines' => [],
 			'process_control' => (object) [
 				'specification_identifier' => 'urn:cen.eu:en16931:2017', // BT-24
@@ -689,7 +691,7 @@ class Invoice extends AbstractInvoice
 		];
 
 		// Force Peppol values for countries outside of France (BT-23/BT-24), or if document is not a regular invoice
-		if ($seller->country !== 'FR'
+		if ($seller->postal_address->country_code !== 'FR'
 			|| !$out->process_control->business_process_type) {
 			$out->process_control->specification_identifier = 'urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0';
 			$out->process_control->business_process_type = 'urn:fdc:peppol.eu:2017:poacc:billing:01:1.0';
@@ -721,7 +723,7 @@ class Invoice extends AbstractInvoice
 			&& in_array($this->type, [self::TYPE_QUOTE, self::TYPE_CREDIT], true)) {
 			$out->preceding_invoice_reference = (object) [
 				'reference' => $this->invoice()->getReference(),
-				'issue_date' => $this->invoice()->date_created->format('Y-m-d'),
+				'issue_date' => $this->invoice()->issue_date->format('Y-m-d'),
 			];
 		}
 

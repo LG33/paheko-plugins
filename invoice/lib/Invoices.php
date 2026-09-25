@@ -82,16 +82,16 @@ class Invoices
 			'number' => [
 				'label' => 'Numéro',
 			],
-			'date_created' => [
+			'issue_date' => [
 				'label' => 'Date',
-				'order' => 'date_created %s, id %1$s',
+				'order' => 'issue_date %s, id %1$s',
 			],
-			'date_sent' => [
+			'sent_date' => [
 				'label' => 'Envoyé depuis…',
-				'order' => 'date_sent %s, id %1$s',
+				'order' => 'sent_date %s, id %1$s',
 			],
-			'date_sent_days' => [
-				'select' => 'julianday(\'now\') - julianday(date_sent)'
+			'sent_date_days' => [
+				'select' => 'julianday(\'now\') - julianday(sent_date)'
 			],
 			'label' => [
 				'label' => 'Objet',
@@ -128,14 +128,14 @@ class Invoices
 
 		if (!$type
 			|| !in_array($status, [Invoice::STATUS_AWAITING_PAYMENT, Invoice::STATUS_AWAITING_REFUND, Invoice::STATUS_AWAITING_VALIDATION])) {
-			unset($columns['date_sent']);
-			unset($columns['date_sent_days']);
+			unset($columns['sent_date']);
+			unset($columns['sent_date_days']);
 		}
 
 		$tables = sprintf('%s AS i INNER JOIN %s AS c ON c.id = i.id_client', Invoice::TABLE, Client::TABLE);
 
 		$list = new DynamicList($columns, $tables, $conditions);
-		$list->orderBy('date_created', true);
+		$list->orderBy('issue_date', true);
 		$list->setParameters($params);
 
 		$list->setModifier(function (&$row) use ($type, $status) {
@@ -144,8 +144,8 @@ class Invoices
 			$row->status_color = Invoice::STATUSES_COLORS[$row->status ?? $status];
 			$row->number = isset($row->type, $row->number, $row->year) ? self::getInvoiceReference($row->type, $row->year, $row->number) : null;
 
-			if (isset($row->date_sent)) {
-				$row->date_sent_status = $row->date_sent_days >= 90 ? 'red' : ($row->date_sent_days >= 30 ? 'orange' : 'green');
+			if (isset($row->sent_date)) {
+				$row->sent_date_status = $row->sent_date_days >= 90 ? 'red' : ($row->sent_date_days >= 30 ? 'orange' : 'green');
 			}
 		});
 
