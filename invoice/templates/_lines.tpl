@@ -60,5 +60,19 @@
 		<td class="money">{$export.totals.total_with_vat|raw|money_int|money_currency_html:false}</td>
 		<td></td>
 	</tr>
+	{if $export.totals.amount_due_for_payment >= 0}
+		{if $export.totals.paid_amount}
+			<tr>
+				<th scope="row" colspan="5" class="total">Payé</th>
+				<td class="money">{$export.totals.paid_amount|raw|money_int|money_currency_html:false}</td>
+				<td></td>
+			</tr>
+		{/if}
+		<tr>
+			<th scope="row" colspan="5" class="total">Rester à payer</th>
+			<td class="money">{$export.totals.amount_due_for_payment|raw|money_int|money_currency_html:false}</td>
+			<td></td>
+		</tr>
+	{/if}
 </tfoot>
 </table>

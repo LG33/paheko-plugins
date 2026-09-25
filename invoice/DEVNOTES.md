@@ -8,6 +8,10 @@ Quand une facture ou un devis est en statut `draft` (brouillon), le champ "conte
 
 Une fois que la facture est validée, la sérialisation est stockée dans le champ "content", et ne peut plus être modifiée.
 
+## Stockage des montants
+
+Les factures autorisant des prix de produit et des quantités sur plus de deux décimales, les montants sont stockés sous forme de chaînes de caractère du type `42.002`. Les calculs sont ensuite réalisés de manière "safe" par la classe `KD2\Office\Money`. C'est différent de la pratique habituelle de Paheko de stocker les montants sous forme d'entiers avec 2 décimales inclues.
+
 # Export des factures
 
 Les factures sérialisées en JSON peuvent être converties en HTML et CII. Le HTML peut produire un PDF, comme d'habitude (ou presque) dans Paheko.

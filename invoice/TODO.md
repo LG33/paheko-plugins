@@ -9,6 +9,7 @@
 
 # Envoi de factures
 
+* Pouvoir indiquer
 * Envoi de facture
 * Envoyer l'événement 212 "encaissée" avec le montant à l'enregistrement d'un paiement
 * Gérer événements, notamment :
@@ -30,8 +31,7 @@
 * Pouvoir voir toutes les factures d'un client
 * Pouvoir associer un code de compte à un client (s'il n'existe pas dans le plan comptable cible, le créer)
 * Pouvoir créer un avoir manuellement (dans ce cas il faudra indiquer numéro de l'ancienne facture + date d'émission, obligatoire pour Factur-X)
-
-Se faire référencer ici : https://fnfe-mpe.org/factur-x/qui-propose-factur-x/
+* Support des factures d'acomptes (type 386) ? 
 
 # Trucs demandés, à surveiller
 

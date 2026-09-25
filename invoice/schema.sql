@@ -33,6 +33,7 @@ CREATE TABLE IF NOT EXISTS plugin_invoice_invoices (
 	sent_date TEXT NULL CHECK (sent_date IS NULL OR sent_date = date(sent_date)), -- submittedAt in AFNOR
 	status TEXT NOT NULL,
 	total INTEGER NOT NULL DEFAULT 0,
+	paid_total INTEGER NOT NULL DEFAULT 0,
 	notes TEXT NULL,
 	vat_exemption_code TEXT NULL,
 	vat_exemption_text TEXT NULL,

@@ -41,6 +41,7 @@ class Invoice extends AbstractInvoice
 	protected ?Date $sent_date = null;
 	protected string $status = 'draft';
 	protected int $total = 0;
+	protected int $paid_total = 0;
 	protected ?string $notes = null;
 
 	/**
@@ -158,6 +159,10 @@ class Invoice extends AbstractInvoice
 		],
 	];
 
+	const PAYMENTS_JOIN = 'acc_transactions t
+		INNER JOIN plugin_invoice_payments p ON p.id_transaction = t.id
+		INNER JOIN acc_transactions_lines l ON l.id_transaction = t.id';
+
 	public function selfCheck(): void
 	{
 		parent::selfCheck();
@@ -182,9 +187,13 @@ class Invoice extends AbstractInvoice
 			$this->assert(array_key_exists($this->operation_type, self::OPERATION_TYPES));
 		}
 
+		// We can't handle this case for now
+		if ($this->isQuote() || $this->isCredit()) {
+			$this->assert($this->paid_total === 0);
+		}
+
 		$this->assert(array_key_exists($this->type, self::TYPES));
 		$this->assert(array_key_exists($this->status, self::STATUSES[$this->type]));
-
 		$this->assert(!isset($this->vat_exemption_code) || array_key_exists($this->vat_exemption_code, Invoices::VAT_EXEMPTIONS));
 
 		if ($this->type === self::TYPE_CREDIT) {
@@ -221,9 +230,11 @@ class Invoice extends AbstractInvoice
 		$invoice->set('content', null);
 		$invoice->set('id_invoice', null);
 		$invoice->set('id_transaction', null);
-		$invoice->set('due_date', null);
+		$invoice->set('paid_total', 0);
 		$invoice->set('provider_id', null);
 		$invoice->set('provider_name', null);
+		$invoice->set('issue_date', new \KD2\DB\Date);
+		$invoice->set('due_date', new \KD2\DB\Date('+1 month'));
 
 		return $invoice;
 	}
@@ -362,6 +373,14 @@ class Invoice extends AbstractInvoice
 		return self::STATUSES_COLORS[$this->status];
 	}
 
+	public function getDueAmount(): int
+	{
+		$due_at_issue = $this->total - $this->paid_total;
+		// FIXME $paid_after = $this->getPaymentsTotal();
+		// $total = $due_at_issue - $paid_after;
+		return $due_at_issue;
+	}
+
 	/**
 	 * Return previous references invoice (eg. for a quote, or for a credit note)
 	 */
@@ -399,6 +418,8 @@ class Invoice extends AbstractInvoice
 			$this->assert(!empty($config->org_address), 'L\'adresse de votre organisation n\'est pas renseignée.');
 			$this->assert(!empty($config->org_post_code), 'Le code postal de votre organisation n\'est pas renseigné.');
 			$this->assert(!empty($config->org_city), 'La ville de votre organisation n\'est pas renseignée.');
+
+			$this->assert($this->paid_total <= $this->total, 'Le montant déjà payé doit être inférieur ou égal au total de la facture. Merci de corriger le montant déjà payé en modifiant la facture.');
 
 			if ($this->client()->requiresEInvoicing()) {
 				$this->assert(!empty($config->org_business_number), 'Votre organisation n\'a indiqué aucun numéro d\'entreprise (SIRET) dans la configuration générale.');
@@ -565,6 +586,7 @@ class Invoice extends AbstractInvoice
 			$new = $this->duplicate();
 			$new->set('type', self::TYPE_CREDIT);
 			$new->set('issue_date', new Date);
+			$new->set('paid_total', 0);
 			$new->set('label', 'Avoir pour la facture ' . $this->getReference());
 			$new->set('id_invoice', $this->id());
 			$new->saveAsCopyOf($this, true);
@@ -607,10 +629,8 @@ class Invoice extends AbstractInvoice
 	{
 		$source ??= $_POST;
 
-		// Don't allow user to set some properties
-		unset($source['provider_name'], $source['provider_id'], $source['sent_date'], $source['status'], $source['content']);
-
 		if (!$this->isDraft()) {
+			throw new UserException('Impossible de modifier une facture ou un devis validé.');
 			unset($source['issue_date']);
 		}
 
@@ -618,9 +638,14 @@ class Invoice extends AbstractInvoice
 			$source['id_client'] = (int) key($source['client']);
 		}
 
+		if (isset($source['paid_total'])) {
+			$source['paid_total'] = Utils::moneyToInteger($source['paid_total']);
+		}
+
 		// Some values cannot be set by the user
 		unset($source['type'], $source['status'], $source['client'], $source['id_invoice'],
-			$source['number'], $source['total'], $source['content'],
+			$source['number'], $source['total'],
+			$source['sent_date'], $source['content'],
 			$source['provider_name'], $source['provider_id']);
 
 		return parent::importForm($source);
@@ -812,7 +837,7 @@ class Invoice extends AbstractInvoice
 			$vat[$vat_code]->vat_category_taxable_amount = Money::calc($vat[$vat_code]->vat_category_taxable_amount, '+', $e->net_amount);
 		}
 
-		$paid = '0.00'; // TODO
+		$paid = Money::fromInteger($this->paid_total, 2);
 
 		$out->totals = (object) [
 			// BT-115
@@ -854,6 +879,11 @@ class Invoice extends AbstractInvoice
 		parent::streamAs($format, $download);
 	}
 
+	public function getPaymentsTotal(): int
+	{
+		return $db->firstColumn(sprintf('SELECT SUM(l.credit) FROM %s WHERE p.id_invoice = ?;', self::PAYMENTS_JOIN), $this->id());
+	}
+
 	public function getPaymentsList(): DynamicList
 	{
 		$columns = [
@@ -875,10 +905,7 @@ class Invoice extends AbstractInvoice
 			],
 		];
 
-		$tables = 'acc_transactions t
-			INNER JOIN plugin_invoice_payments p ON p.id_transaction = t.id
-			INNER JOIN acc_transactions_lines l ON l.id_transaction = t.id';
-
+		$tables = self::PAYMENTS_JOIN;
 
 		$list = new DynamicList($columns, $tables, 'p.id_invoice = ' . (int)$this->id());
 		$list->orderBy('date', false);

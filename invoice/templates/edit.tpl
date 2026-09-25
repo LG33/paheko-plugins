@@ -26,6 +26,9 @@
 				{input required=true type="select" name="operation_type" label="Nature de la facture" source=$invoice options=$invoice::OPERATION_TYPES default_empty="— Sélectionner —"}
 			{/if}
 		{/if}
+		{if !$invoice->isQuote() && !$invoice->isCredit()}
+			{input required=false name="paid_total" type="money" label="Montant déjà payé" source=$invoice help="Par exemple si un acompte a déjà été versé, ou si la facture a déjà été réglée."}
+		{/if}
 		{if $config.country === 'FR'}
 			<?php $default = $invoice->exists() ? null : ($plugin_config->exemption_code ?? null); ?>
 			{input type="select" name="vat_exemption_code" required=false label="Raison d'exemption de TVA" source=$invoice options=$invoice->getVATExemptionOptions() default=$default default_empty="— Aucune —" source=$invoice}

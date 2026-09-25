@@ -27,6 +27,9 @@
 	<dd>{$invoice.due_date|date_short}</dd>
 
 	{if isset($client)}
+		<dt>Rester à payer</dt>
+		<dd>{$invoice->getDueAmount()|money_currency:true|raw}</dd>
+
 		<dt>Client</dt>
 		<dd>
 			<strong>{$client.name}</strong>

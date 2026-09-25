@@ -103,3 +103,9 @@ if (version_compare($old_version, '0.3.2', '<')) {
 		ALTER TABLE plugin_invoice_invoices RENAME COLUMN date_sent TO sent_date;
 	');
 }
+
+if (version_compare($old_version, '0.3.3', '<')) {
+	if (!array_key_exists('paid_total', $db->getTableSchema('plugin_invoice_invoices')['columns'])) {
+		$db->exec('ALTER TABLE plugin_invoice_invoices ADD COLUMN paid_total INTEGER NOT NULL DEFAULT 0;');
+	}
+}
