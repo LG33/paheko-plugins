@@ -24,7 +24,7 @@
 		<ram:IssueDateTime>
 			<!-- BT-2 Invoice issue date -->
 			<!-- format 102 = YYYYMMDD -->
-			<udt:DateTimeString format="102">{$invoice.issue_date|date_format:'%Y%m%d'}</udt:DateTimeString>
+			<udt:DateTimeString format="102">{$invoice.issue_date|date:'Ymd'}</udt:DateTimeString>
 		</ram:IssueDateTime>
 		{foreach from=$invoice.notes item="note"}
 			<ram:IncludedNote>
@@ -282,7 +282,7 @@
 			<ram:SpecifiedTradePaymentTerms>
 				<ram:DueDateDateTime>
 					<!-- BT-9 Payment due date -->
-					<udt:DateTimeString format="102">{$invoice.payment_due_date|date_format:'%Y%m%d'}</udt:DateTimeString>
+					<udt:DateTimeString format="102">{$invoice.payment_due_date|date:'Ymd'}</udt:DateTimeString>
 				</ram:DueDateDateTime>
 			</ram:SpecifiedTradePaymentTerms>
 			<!-- BG-22 - Document totals -->

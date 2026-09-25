@@ -82,3 +82,18 @@ if (version_compare($old_version, '0.3.0', '<')) {
 		$i->save();
 	}
 }
+
+if (version_compare($old_version, '0.3.1', '<')) {
+	// Fix empty business_process_type for quotes
+	$db->exec('
+		UPDATE plugin_invoice_invoices SET content = json_set(
+			json_set(content,
+				\'$.process_control.business_process_type\',
+				\'urn:fdc:peppol.eu:2017:poacc:billing:01:1.0\'),
+			\'$.process_control.specification_identifier\',
+			\'urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0\')
+			WHERE content IS NOT NULL
+				AND operation_type is NULL;
+	');
+
+}

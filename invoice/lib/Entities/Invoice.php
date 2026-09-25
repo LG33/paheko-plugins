@@ -688,6 +688,13 @@ class Invoice extends AbstractInvoice
 			],
 		];
 
+		// Force Peppol values for countries outside of France (BT-23/BT-24), or if document is not a regular invoice
+		if ($seller->country !== 'FR'
+			|| !$out->process_control->business_process_type) {
+			$out->process_control->specification_identifier = 'urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0';
+			$out->process_control->business_process_type = 'urn:fdc:peppol.eu:2017:poacc:billing:01:1.0';
+		}
+
 		if (!$this->isSelfBilling()
 			&& (!empty($plugin->config->iban) || !empty($plugin->config->payment_instructions))) {
 			$out->payment_instructions = (object) [
