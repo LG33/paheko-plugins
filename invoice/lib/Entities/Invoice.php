@@ -608,7 +608,11 @@ class Invoice extends AbstractInvoice
 		$source ??= $_POST;
 
 		// Don't allow user to set some properties
-		unset($source['provider_name'], $source['provider_id'], $source['issue_date'], $source['sent_date'], $source['status'], $source['content']);
+		unset($source['provider_name'], $source['provider_id'], $source['sent_date'], $source['status'], $source['content']);
+
+		if (!$this->isDraft()) {
+			unset($source['issue_date']);
+		}
 
 		if (isset($source['client']) && is_array($source['client'])) {
 			$source['id_client'] = (int) key($source['client']);
