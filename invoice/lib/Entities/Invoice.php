@@ -640,7 +640,7 @@ class Invoice extends AbstractInvoice
 	public function exportForInvoice(): stdClass
 	{
 		$config = Config::getInstance();
-		$plugin = Plugins::getCurrent();
+		$plugin = Plugins::get('invoice');
 
 		if (strlen($config->currency) !== mb_strlen($config->currency)
 			|| strlen($config->currency) !== 3) {
