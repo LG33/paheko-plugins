@@ -21,7 +21,7 @@ $date = Form::getQueryString('date');
 if ($id = Form::getQueryInt('id')) {
 	$entry = Tracking::get($id);
 
-	if ($entry->id_user !== $session::getUserId()) {
+	if ($entry->user_id !== $session::getUserId()) {
 		throw new UserException('Vous n\'avez pas accès à cette entrée', 403);
 	}
 }
