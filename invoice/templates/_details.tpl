@@ -26,6 +26,11 @@
 	<dt>Date d'échéance</dt>
 	<dd>{$invoice.due_date|date_short}</dd>
 
+	{if $invoice.provider_name}
+		<dt>Plateforme de facturation</dt>
+		<dd>{$invoice.provider_name} (référence&nbsp;: {$invoice.provider_id})</dd>
+	{/if}
+
 	{if isset($client)}
 		<dt>Rester à payer</dt>
 		<dd>{$invoice->getDueAmount()|money_currency:true|raw}</dd>

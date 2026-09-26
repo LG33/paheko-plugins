@@ -6,6 +6,9 @@
 			&& $invoice->canDelete()}
 			{linkbutton shape="delete" label="Supprimer" href="delete.php?id=%d"|args:$invoice.id target="_dialog"}
 		{/if}
+		{if $invoice.provider_id}
+			{linkbutton shape="history" label="Voir les événements" href="../events.php?provider=%s&invoice_id=%s"|args:$invoice.provider_name:$invoice.provider_id target="_dialog"}
+		{/if}
 		{linkbutton shape="eye" label="Visualiser" href="?id=%d&print"|args:$invoice.id target="_dialog"}
 		{linkbutton shape="download" label="Télécharger" href="?id=%d&download"|args:$invoice.id}
 	</aside>

@@ -4,6 +4,7 @@ namespace Paheko\Plugin\Invoice;
 
 use Paheko\Utils;
 use Paheko\Users\Session;
+use Paheko\UserException;
 
 use Paheko\Plugin\Invoice\Entities\ReceivedInvoice;
 

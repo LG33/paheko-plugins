@@ -2,6 +2,7 @@
 
 namespace Paheko\Plugin\Invoice\API\Providers;
 
+use Paheko\Plugin\Invoice\Entities\Event;
 use Paheko\Plugin\Invoice\Entities\Invoice;
 use Paheko\Plugin\Invoice\Entities\ReceivedInvoice;
 
@@ -337,7 +338,6 @@ class SuperPDP extends AbstractProvider
 			$event->created = new \DateTime($data->created_at);
 			$event->code = $data->status_code;
 			$event->description = $data->status_text;
-			$event->reason = $data->data->reason ?? null;
 			$event->data = $data;
 			$event->save();
 			$last_id = $data->id;
