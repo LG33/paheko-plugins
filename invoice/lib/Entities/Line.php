@@ -153,7 +153,7 @@ class Line extends Entity
 		return Money::round2(Money::calc($this->getNetTotal(), '+', $this->getVATAmount()));
 	}
 
-	public function save(bool $selfcheck = true): bool
+	public function save(bool $selfcheck = true, bool $ignore = false): bool
 	{
 		if (!$this->vat_rate) {
 			$this->set('vat_code', self::VAT_EXEMPTION_CODE);
@@ -169,7 +169,7 @@ class Line extends Entity
 			$this->set('number', $number);
 		}
 
-		return parent::save($selfcheck);
+		return parent::save($selfcheck, $ignore);
 	}
 
 	public function delete(): bool

@@ -1,4 +1,20 @@
 * Test PDF weasyprint (HS)
+* Fix datetime timezone from superpdp (returned as UTC)
+* Créer des méthodes Entity::preSave(): mixed et ::postSave(mixed $data) et preDelete/postDelete
+
+save() {
+...
+$data = preSave();
+savefor_real();
+postSave($data);
+
+beforeSave()
+
+afterSave()
+
+* lier les événements avec les id factures
+* ajouter les envois de mail comme événements dans events
+* ajouter un bouton pour récupérer les derniers événements, depuis la liste des événements d'une facture émise
 
 * Support des remises au niveau de la facture (pas par ligne)
 
@@ -28,6 +44,7 @@
 
 # Plus tard
 
+* Récupération d'anciennes factures émises depuis la PA
 * Pouvoir voir toutes les factures d'un client
 * Pouvoir associer un code de compte à un client (s'il n'existe pas dans le plan comptable cible, le créer)
 * Pouvoir créer un avoir manuellement (dans ce cas il faudra indiquer numéro de l'ancienne facture + date d'émission, obligatoire pour Factur-X)

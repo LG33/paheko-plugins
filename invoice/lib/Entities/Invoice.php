@@ -255,7 +255,7 @@ class Invoice extends AbstractInvoice
 		$db->commit();
 	}
 
-	public function save(bool $selfcheck = true): bool
+	public function save(bool $selfcheck = true, bool $ignore = false): bool
 	{
 		if (!$this->exists()
 			&& $this->client()->self_billing
@@ -270,7 +270,7 @@ class Invoice extends AbstractInvoice
 			$this->set('buyer_ref', $this->client()->chorus_buyer_ref);
 		}
 
-		return parent::save($selfcheck);
+		return parent::save($selfcheck, $ignore);
 	}
 
 	public function getCountType(): int
@@ -534,9 +534,9 @@ class Invoice extends AbstractInvoice
 		$data = $p->send($this);
 		$this->setSentStatus();
 		$this->set('provider_id', $data->id);
-		$this->set('provider_name', $p::NAME);
+		$this->set('provider_name', Provider::name());
 		$this->set('sent_date', $data->date);
-		$this->saveOnly(['status', 'sent_date', 'provider_id', 'provider_napme']);
+		$this->saveOnly(['status', 'sent_date', 'provider_id', 'provider_name']);
 	}
 
 	public function sendEmail(): void
