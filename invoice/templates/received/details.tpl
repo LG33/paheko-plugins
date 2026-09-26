@@ -22,7 +22,7 @@
 			<h3>Statut&nbsp;: nouveau</h3>
 			<p class="submit">
 				{button shape="check" name="accept" label="Accepter" type="submit" class="main"}
-				{linkbutton shape="delete" label="Refuser" href="reject.php?id=%d"|args:$invoice.id target="_dialog"}
+				{linkbutton shape="delete" label="Refuser" href="reject.php?id=%d"|args:$invoice.id}
 			</p>
 		</div>
 	{elseif $invoice.status === $invoice::STATUS_ACCEPTED}
@@ -31,7 +31,7 @@
 			{*<p>{linkbutton shape="plus" label="Saisir un paiement" href="payment.php?id=%s"|args:$invoice.id target="_dialog"}</p>*}
 			<p>
 				{button shape="check" name="mark_paid" label="Marquer comme payée" type="submit"}
-				{linkbutton shape="delete" label="Refuser" href="reject.php?id=%d"|args:$invoice.id target="_dialog"}
+				{linkbutton shape="delete" label="Refuser" href="reject.php?id=%d"|args:$invoice.id}
 			</p>
 		</div>
 	{/if}

@@ -197,10 +197,14 @@ class SuperPDP extends AbstractProvider
 			$http->headers['Content-Type'] = $type;
 		}
 
+		if ($type === 'application/json') {
+			$data = json_encode($data);
+		}
+
 		$r = $http->request($method, $url, $data);
 
 		if ($r->status !== 200) {
-			throw new \LogicException('API error: ' . $r->status . "\n" . $r->body);
+			throw new \RuntimeException(sprintf("API error on %s %s: %d\n%s", $method, $url, $r->status, $r->body), $r->status);
 		}
 
 		if ($r->headers['content-type'] === 'application/json') {
@@ -284,6 +288,7 @@ class SuperPDP extends AbstractProvider
 
 		$url = sprintf('v1.beta/invoices?%s', http_build_query($params));
 		$r = $this->api('GET', $url);
+		$last_id = null;
 
 		foreach ($r->data ?? [] as $data) {
 			$i = new ReceivedInvoice;
@@ -300,8 +305,6 @@ class SuperPDP extends AbstractProvider
 			$last_id = $data->id;
 		}
 
-		die('ok');
-
 		if ($last_id) {
 			$this->plugin->setConfigProperty('superpdp_last_received_invoice_id', $last_id);
 		}
@@ -311,7 +314,7 @@ class SuperPDP extends AbstractProvider
 		$this->plugin->save();
 	}
 
-	public function fetchEvents(): void
+	protected function fetchEvents(): void
 	{
 		$params = [
 			'order' => 'asc',
@@ -322,11 +325,39 @@ class SuperPDP extends AbstractProvider
 			$params['starting_after_id'] = $id;
 		}
 
-		$url = sprintf('v1.beta/invoices_events?%s', http_build_query($params));
+		$url = sprintf('v1.beta/invoice_events?%s', http_build_query($params));
 		$r = $this->api('GET', $url);
+		$last_id = null;
 
 		foreach ($r->data ?? [] as $data) {
-			Invoices::receive($data->en_invoice);
+			$event = new Event;
+			$event->provider_name = self::NAME;
+			$event->provider_id = (string)$data->id;
+			$event->provider_invoice_id = (string)$data->invoice_id;
+			$event->created = new \DateTime($data->created_at);
+			$event->code = $data->status_code;
+			$event->description = $data->status_text;
+			$event->reason = $data->data->reason ?? null;
+			$event->data = $data;
+			$event->save();
+			$last_id = $data->id;
 		}
+
+		if ($last_id) {
+			$this->plugin->setConfigProperty('superpdp_last_received_event_id', $last_id);
+		}
+	}
+
+	public function reject(string $id, string $code): void
+	{
+		$params = [
+			'invoice_id'  => (int)$id,
+			'status_code' => 'fr:210',
+			'details'     => [['reason' => $code]],
+		];
+
+		$url = 'v1.beta/invoice_events';
+
+		$this->api('POST', $url, 'application/json', $params);
 	}
 }

@@ -14,4 +14,5 @@ abstract class AbstractProvider
 
 	abstract public function send(Invoice $invoice): void;
 	abstract public function refresh(): void;
+	abstract public function reject(string $id, string $code): void;
 }

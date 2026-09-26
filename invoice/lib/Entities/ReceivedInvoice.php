@@ -12,6 +12,7 @@ use Paheko\Files\Files;
 use Paheko\Entities\Files\File;
 
 use Paheko\Plugin\Invoice\InvoiceParser;
+use Paheko\Plugin\Invoice\Provider;
 
 use KD2\Office\Money;
 use KD2\DB\Date;
@@ -29,6 +30,7 @@ class ReceivedInvoice extends AbstractInvoice
 	protected string $uuid;
 	protected int $type;
 	protected string $status = self::STATUS_NEW;
+	protected ?string $reject_code = null;
 	protected string $number;
 	protected int $total;
 	protected ?int $amount_due = null;
@@ -94,6 +96,10 @@ class ReceivedInvoice extends AbstractInvoice
 
 		$this->assert(strlen($this->number), 'Le numéro est vide');
 		$this->assert(array_key_exists($this->format, self::FORMATS), 'Format inconnu');
+
+		if ($this->reject_code) {
+			$this->assert(in_array($this->reject_code, self::REJECT_CODES));
+		}
 	}
 
 	public function getTypeLabel(): string
@@ -142,14 +148,34 @@ class ReceivedInvoice extends AbstractInvoice
 		$this->saveOnly(['status']);
 	}
 
-	public function reject(): void
+	public function reject(?string $code): void
 	{
 		if (!$this->canReject()) {
 			throw new \LogicException('Cannot reject');
 		}
 
 		$this->set('status', self::STATUS_REJECTED);
-		$this->saveOnly(['status']);
+		$this->set('reject_code', $code);
+
+		if ($this->provider_id) {
+			if (!$code || !in_array($code, self::REJECT_CODES, true)) {
+				throw new UserException('La raison est obligatoire');
+			}
+
+			$p = Provider::get();
+
+			if (!$p) {
+				throw new UserException('Aucune plateforme configurée, mais cette facture est liée à une plateforme');
+			}
+
+			if ($p::NAME !== $this->provider_name) {
+				//throw new \LogicException('The configured provider doesn\'t match the invoice provider');
+			}
+
+			$p->reject($this->provider_id, $code);
+		}
+
+		$this->saveOnly(['status', 'reject_code']);
 	}
 
 	public function delete(): bool
@@ -268,7 +294,6 @@ class ReceivedInvoice extends AbstractInvoice
 			throw new \LogicException('Cannot import emitted invoice as received.');
 		}
 
-		$this->set('provider_name', 'superpdp');
 		$this->set('person_id', (string) $data->company_id);
 
 		// TODO: import events

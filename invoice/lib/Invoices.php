@@ -3,6 +3,7 @@
 namespace Paheko\Plugin\Invoice;
 
 use Paheko\Config;
+use Paheko\CSV;
 use Paheko\DB;
 use Paheko\DynamicList;
 use Paheko\Plugin\Invoice\Entities\Client;
@@ -169,5 +170,26 @@ class Invoices
 		}
 
 		return $o;
+	}
+
+	static public function getRejectReasons(): array
+	{
+		$out = [];
+		$csv = CSV::readAsArray(__DIR__ . '/../models/afnor_reasons.csv');
+
+		$reasons = [];
+
+		foreach ($csv as $row) {
+			$row = array_map('trim', $row);
+			$row = ['code' => $row[0], 'label' => $row[1], 'help' => $row[2]];
+			$reasons[$row['code']] = $row;
+		}
+
+		// Make reasons appear in the order we chose
+		foreach (Invoice::REJECT_CODES as $code) {
+			$out[] = $reasons[$code];
+		}
+
+		return $out;
 	}
 }

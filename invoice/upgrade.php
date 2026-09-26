@@ -109,3 +109,30 @@ if (version_compare($old_version, '0.3.3', '<')) {
 		$db->exec('ALTER TABLE plugin_invoice_invoices ADD COLUMN paid_total INTEGER NOT NULL DEFAULT 0;');
 	}
 }
+
+if (version_compare($old_version, '0.3.5', '<')) {
+	if (!array_key_exists('reject_code', $db->getTableSchema('plugin_invoice_received')['columns'])) {
+		$db->exec('ALTER TABLE plugin_invoice_received ADD COLUMN reject_code TEXT NULL;');
+	}
+}
+
+if (version_compare($old_version, '0.3.6', '<')) {
+	$db->exec('
+		DROP TABLE plugin_invoice_received_events;
+		DROP TABLE plugin_invoice_events;
+
+		CREATE TABLE IF NOT EXISTS plugin_invoices_events (
+			id INTEGER NOT NULL PRIMARY KEY,
+			provider_name TEXT NOT NULL,
+			provider_id TEXT NOT NULL,
+			provider_invoice_id TEXT NOT NULL,
+			created DATETIME NOT NULL CHECK (created = datetime(created)),
+			code TEXT NULL,
+			description TEXT NULL,
+			reason TEXT NULL,
+			data TEXT NOT NULL
+		);
+
+		CREATE UNIQUE INDEX plugin_invoice_events_id ON plugin_invoices_events(provider_name, provider_id);
+	');
+}

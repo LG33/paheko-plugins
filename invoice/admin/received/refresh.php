@@ -13,10 +13,12 @@ require __DIR__ . '/../_inc.php';
 
 Session::getInstance()->requireAccess(Session::SECTION_ACCOUNTING, Session::ACCESS_WRITE);
 
-$p = Providers::get($plugin);
+$p = Provider::get();
 
 if (!$p) {
 	throw new UserException('Aucune plateforme configurée');
 }
 
 $p->refresh();
+
+Utils::redirect('./');

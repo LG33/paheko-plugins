@@ -41,6 +41,22 @@ abstract class AbstractInvoice extends Entity
 		//386 => 'Facture d\'acompte',
 	];
 
+	const REJECT_CODES = [
+		'TX_TVA_ERR',
+		'MONTANTTOTAL_ERR',
+		'CALCUL_ERR',
+		'NON_CONFORME',
+		'DOUBLON',
+		'DEST_ERR',
+		'TRANSAC_INC',
+		'EMMET_INC',
+		'CONTRAT_TERM',
+		'DOUBLE_FACT',
+		'CMD_ERR',
+		'ADR_ERR',
+		'REF_CT_ABSENT',
+	];
+
 	abstract public function isSellerOrg(): bool;
 	abstract public function isQuote(): bool;
 	abstract public function isDraft(): bool;

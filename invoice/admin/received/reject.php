@@ -6,6 +6,8 @@ use Paheko\UserException;
 use Paheko\Utils;
 use Paheko\Users\Session;
 
+use KD2\Form;
+
 use const Paheko\PLUGIN_ROOT;
 
 Session::getInstance()->requireAccess(Session::SECTION_ACCOUNTING, Session::ACCESS_WRITE);
@@ -24,10 +26,12 @@ if (!$invoice->canReject()) {
 
 $csrf_key = 'reject_invoice';
 
-$form->runIf('delete', function () use ($invoice) {
-	$invoice->reject();
+$form->runIf('reject', function () use ($invoice) {
+	$invoice->reject(Form::getPostString('reason'));
 }, $csrf_key, '!p/invoice/received/details.php?id=' . $invoice->id());
 
-$tpl->assign(compact('invoice', 'csrf_key'));
+$reasons = Invoices::getRejectReasons();
+
+$tpl->assign(compact('invoice', 'csrf_key', 'reasons'));
 
 $tpl->display(PLUGIN_ROOT . '/templates/received/reject.tpl');

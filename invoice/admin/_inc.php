@@ -27,4 +27,6 @@ $tpl->assign('received_count', ReceivedInvoices::countNew());
 $dev_mode = defined('Paheko\Plugin\Invoice\DEV_MODE') && constant('Paheko\Plugin\Invoice\DEV_MODE');
 $tpl->assign(compact('plugin_config', 'dev_mode'));
 
-$tpl->assign('provider_name', Providers::getName($plugin));
+Provider::set($plugin);
+
+$tpl->assign('provider_name', Provider::name());
