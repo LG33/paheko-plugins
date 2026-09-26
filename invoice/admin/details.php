@@ -66,6 +66,10 @@ else {
 			$invoice->sendEmail();
 		}, $csrf_key, '!p/invoice/details.php?id=' . $invoice->id());
 
+		$form->runIf('send_provider', function () use ($invoice) {
+			$invoice->sendToProvider();
+		}, $csrf_key, '!p/invoice/details.php?id=' . $invoice->id());
+
 		$form->runIf('mark_paid', function () use ($invoice) {
 			$invoice->markAsPaid();
 		}, $csrf_key, '!p/invoice/details.php?id=' . $invoice->id());

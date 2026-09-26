@@ -8,6 +8,7 @@ use Paheko\Plugin\Invoice\Entities\ReceivedInvoice;
 
 use Paheko\Config;
 use Paheko\Utils;
+use Paheko\UserException;
 use Paheko\Security;
 
 use Paheko\Entities\Plugin;
@@ -205,7 +206,14 @@ class SuperPDP extends AbstractProvider
 		$r = $http->request($method, $url, $data);
 
 		if ($r->status !== 200) {
-			throw new \RuntimeException(sprintf("API error on %s %s: %d\n%s", $method, $url, $r->status, $r->body), $r->status);
+			$e = new \RuntimeException(sprintf("API error on %s %s: %d\n%s", $method, $url, $r->status, $r->body), $r->status);
+			$data = json_decode($r->body);
+
+			if (isset($data->http_status_code, $data->message)) {
+				throw new UserException(sprintf("Erreur SuperPDP (%d) :\n%s", $data->http_status_code, $data->message));
+			}
+
+			throw $e;
 		}
 
 		if ($r->headers['content-type'] === 'application/json') {
@@ -247,21 +255,21 @@ class SuperPDP extends AbstractProvider
 		return $out;
 	}
 
-	public function send(Invoice $invoice): void
+	public function send(Invoice $invoice): stdClass
 	{
 		$export = $invoice->exportAs('cii');
 		$url = sprintf('v1.beta/invoices?external_id=%d', $invoice->id);
 
 		$r = $this->api('POST', $url, 'text/xml', $export);
 
-		$invoice->set('sent_date', new \DateTime($r->created_at));
-		$invoice->set('provider_id', $r->id);
-		$invoice->set('provider_name', self::NAME);
-		$invoice->saveOnly(['sent_date', 'provider_id', 'provider_name']);
-
 		foreach ($r->events ?? [] as $e) {
-			$invoice->logEvent(new \DateTime($e->created_at), $e->status_code, $e->status_text, json_encode($e));
+			$this->addEvent($e);
 		}
+
+		return [
+			'date' => new \DateTime($r->created_at),
+			'id'   => (string) $r->id,
+		];
 	}
 
 	public function refresh(): void
@@ -331,21 +339,26 @@ class SuperPDP extends AbstractProvider
 		$last_id = null;
 
 		foreach ($r->data ?? [] as $data) {
-			$event = new Event;
-			$event->provider_name = self::NAME;
-			$event->provider_id = (string)$data->id;
-			$event->provider_invoice_id = (string)$data->invoice_id;
-			$event->created = new \DateTime($data->created_at);
-			$event->code = $data->status_code;
-			$event->description = $data->status_text;
-			$event->data = $data;
-			$event->save();
+			$this->addEvent($data);
 			$last_id = $data->id;
 		}
 
 		if ($last_id) {
 			$this->plugin->setConfigProperty('superpdp_last_received_event_id', $last_id);
 		}
+	}
+
+	protected function addEvent(stdClass $data): void
+	{
+		$event = new Event;
+		$event->provider_name = self::NAME;
+		$event->provider_id = (string)$data->id;
+		$event->provider_invoice_id = (string)$data->invoice_id;
+		$event->created = new \DateTime($data->created_at);
+		$event->code = $data->status_code;
+		$event->description = $data->status_text;
+		$event->data = $data;
+		$event->save();
 	}
 
 	public function reject(string $id, string $code): void

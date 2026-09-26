@@ -2,7 +2,7 @@
 
 Les factures sont sérialisées en interne dans un format JSON proche du standard EN 16931. Le format est identique à la sérialisation effectuée par SuperPDP dans son modèle `en_invoice`: <https://www.superpdp.tech/openapi/#superpdp/model/en_invoice>
 
-Les devis sont stockés de la même manière mais avec le type 231 (Quotation). Ils ne peuvent alors être envoyés aux plateformes PDP/Peppol qui ne les supportent pas.
+Les devis sont stockés de la même manière mais avec le type 231 (Quotation). Ils ne peuvent alors être envoyés aux plateformes PDP/Peppol qui ne les supportent pas, mais c'est plus simple d'avoir le même format pour tous les documents.
 
 Quand une facture ou un devis est en statut `draft` (brouillon), le champ "content" est NULL et la facture est séralisée en JSON à la volée.
 

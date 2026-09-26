@@ -21,6 +21,7 @@ use stdClass;
 
 use Paheko\Plugin\Invoice\Clients;
 use Paheko\Plugin\Invoice\Invoices;
+use Paheko\Plugin\Invoice\Provider;
 
 use const Paheko\{CACHE_ROOT};
 
@@ -426,7 +427,7 @@ class Invoice extends AbstractInvoice
 
 				if ($this->client()->getInvoicingCountry() === 'FR') {
 					$this->assert(isset($this->operation_type), 'Merci d\'indiquer la nature de la facture');
-					$this->assert(in_array($this->operation_type, self::OPERATION_TYPES));
+					$this->assert(array_key_exists($this->operation_type, self::OPERATION_TYPES), 'Nature de la facture invalide : ' . $this->operation_type);
 					$this->assert(strlen($config->org_business_number) === 14, 'Merci d\'indiquer le numéro de SIRET dans la configuration générale, sans ça les factures Chorus Pro ne pourront pas fonctionner.');
 				}
 			}
@@ -477,6 +478,26 @@ class Invoice extends AbstractInvoice
 
 	public function markAsSent(): void
 	{
+		$this->setSentStatus();
+		$this->set('sent_date', new Date);
+		$this->saveOnly(['status', 'sent_date']);
+	}
+
+	/**
+	 * Return TRUE if invoice can be manually marked as sent
+	 */
+	public function canMarkAsSent(): bool
+	{
+		if (!$this->isQuote()
+			&& $this->client()->requiresEInvoicing()) {
+			return false;
+		}
+
+		return $this->status === self::STATUS_AWAITING_SEND;
+	}
+
+	protected function setSentStatus(): void
+	{
 		if ($this->status !== self::STATUS_AWAITING_SEND) {
 			throw new \LogicException('Cannot mark as sent: ' . $this->status);
 		}
@@ -492,8 +513,30 @@ class Invoice extends AbstractInvoice
 		}
 
 		$this->set('status', $status);
-		$this->set('sent_date', new Date);
-		$this->saveOnly(['status', 'sent_date']);
+	}
+
+	public function sendToProvider(): void
+	{
+		if ($this->isQuote()) {
+			throw new \LogicException('Cannot send quotes');
+		}
+
+		if ($this->status !== self::STATUS_AWAITING_SEND) {
+			throw new \LogicException('Cannot mark as sent: ' . $this->status);
+		}
+
+		$p = Provider::get();
+
+		if (!$p) {
+			throw new \LogicException('No provider is configured');
+		}
+
+		$data = $p->send($this);
+		$this->setSentStatus();
+		$this->set('provider_id', $data->id);
+		$this->set('provider_name', $p::NAME);
+		$this->set('sent_date', $data->date);
+		$this->saveOnly(['status', 'sent_date', 'provider_id', 'provider_napme']);
 	}
 
 	public function sendEmail(): void
@@ -521,7 +564,7 @@ class Invoice extends AbstractInvoice
 			'content_html' => $html,
 		]);
 
-		if ($this->status === self::STATUS_AWAITING_SEND) {
+		if ($this->canMarkAsSent()) {
 			$this->markAsSent();
 		}
 	}
