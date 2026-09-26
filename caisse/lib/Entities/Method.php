@@ -69,7 +69,7 @@ class Method extends Entity
 		$this->assert(array_key_exists($this->type, self::TYPES_LABELS));
 	}
 
-	public function save(bool $selfcheck = true): bool
+	public function save(bool $selfcheck = true, bool $ignore = false): bool
 	{
 		$default_modified = $this->isModified('is_default');
 		$r = parent::save($selfcheck);

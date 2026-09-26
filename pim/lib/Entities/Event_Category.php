@@ -18,7 +18,7 @@ class Event_Category extends Entity
 	protected ?int $color;
 	protected bool $is_default = false;
 
-	public function save(bool $selfcheck = true): bool
+	public function save(bool $selfcheck = true, bool $ignore = false): bool
 	{
 		if (!isset($this->color)) {
 			$this->set('color', Events::getUniqueColor($this->title));

@@ -78,7 +78,7 @@ class Shortcut extends Entity
 		return Plugins::getStorageRoot('shortcuts') . '/' . $this->id();
 	}
 
-	public function save(bool $selfcheck = true): bool
+	public function save(bool $selfcheck = true, bool $ignore = false): bool
 	{
 		if (!$this->isModified()) {
 			return true;

@@ -65,7 +65,7 @@ class TabItem extends Entity
 		}
 	}
 
-	public function save(bool $selfcheck = true): bool
+	public function save(bool $selfcheck = true, bool $ignore = false): bool
 	{
 		if (!$this->exists()
 			|| $this->isModified('qty')

@@ -72,7 +72,7 @@ class Event extends Entity
 		parent::__clone();
 	}
 
-	public function save(bool $selfcheck = true): bool
+	public function save(bool $selfcheck = true, bool $ignore = false): bool
 	{
 		$exists = $this->exists();
 

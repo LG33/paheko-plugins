@@ -51,7 +51,7 @@ class Contact extends Entity
 		$this->assert(!isset($this->last_name) || mb_strlen(trim($this->first_name)), 'Le nom est vide');
 	}
 
-	public function save(bool $selfcheck = true): bool
+	public function save(bool $selfcheck = true, bool $ignore = false): bool
 	{
 		$exists = $this->exists();
 
