@@ -96,9 +96,14 @@ class SuperPDP extends AbstractProvider
 		$oauth = new Client($id, $secret, self::TOKEN_URL);
 		$r = $oauth->fetchToken();
 
+		$this->access_token= $r->access_token;
+		$this->expiry = time() + ($r->expires_in ?? 3000);
+
+		$this->verifyBusinessNumber();
+
 		$this->plugin->setConfigProperty('superpdp_client_id', Security::encryptWithPassword(null, $id));
 		$this->plugin->setConfigProperty('superpdp_access_token', Security::encryptWithPassword(null, $r->access_token));
-		$this->plugin->setConfigProperty('superpdp_expiry', time() + ($r->expires_in ?? 3000));
+		$this->plugin->setConfigProperty('superpdp_expiry', $this->expiry);
 
 		if (isset($r->refresh_token)) {
 			$this->plugin->setConfigProperty('superpdp_refresh_token', Security::encryptWithPassword(null, $r->refresh_token));
@@ -122,6 +127,11 @@ class SuperPDP extends AbstractProvider
 			$session->start(true);
 			$r = $oauth->handleResponse($_SESSION);
 			$session->close();
+
+			$this->access_token= $r->access_token;
+			$this->expiry = time() + ($r->expires_in ?? 3000);
+
+			$this->verifyBusinessNumber();
 
 			$this->plugin->setConfigProperty('superpdp_access_token', Security::encryptWithPassword(null, $r->access_token));
 			$this->plugin->setConfigProperty('superpdp_expiry', time() + ($r->expires_in ?? 3000));
@@ -226,6 +236,30 @@ class SuperPDP extends AbstractProvider
 		return $data;
 	}
 
+	public function verifyBusinessNumber(): void
+	{
+		$config = Config::getInstance();
+		$local_number = $config->org_business_number;
+
+		$r = $this->api('GET', 'v1.beta/companies/me');
+
+		if ($r->number_scheme === 'fr_siren' || $r->number_scheme === 'sandbox') {
+			$local_number = substr($local_number ?? '', 0, 9);
+
+			if ($local_number !== $r->number) {
+				throw new UserException(sprintf('Le numéro de SIREN dans SuperPDP (%s) ne correspond pas à celui renseigné dans la configuration (%s).', $r->number, $local_number));
+			}
+		}
+		elseif ($r->number_scheme === 'be_numero_entreprise') {
+			if ($r->number !== $local_number) {
+				throw new UserException(sprintf('Le numéro d\'entreprise dans SuperPDP (%s) ne correspond pas à celui renseigné dans la configuration (%s).', $r->number, $local_number));
+			}
+		}
+		else {
+			throw new UserException('Type d\'entreprise inconnu : ' . $r->number_scheme);
+		}
+	}
+
 	public function searchCompany(string $search): array
 	{
 		$search = trim($search);
@@ -264,9 +298,10 @@ class SuperPDP extends AbstractProvider
 
 		foreach ($r->events ?? [] as $e) {
 			$this->addEvent($e);
+			$last_id = $e->id;
 		}
 
-		return [
+		return (object) [
 			'date' => new \DateTime($r->created_at),
 			'id'   => (string) $r->id,
 		];
@@ -358,7 +393,7 @@ class SuperPDP extends AbstractProvider
 		$event->code = $data->status_code;
 		$event->description = $data->status_text;
 		$event->data = $data;
-		$event->save();
+		$event->save(true, true);
 	}
 
 	public function reject(string $id, string $code): void
