@@ -18,7 +18,7 @@ class Event_Category extends Entity
 	protected ?int $color;
 	protected bool $is_default = false;
 
-	protected function beforeSave(array $modified): void
+	protected function beforeSelfCheck(): void
 	{
 		if (!isset($this->color)) {
 			$this->set('color', Events::getUniqueColor($this->title));

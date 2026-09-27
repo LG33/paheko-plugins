@@ -253,7 +253,7 @@ class Invoice extends AbstractInvoice
 		$db->commit();
 	}
 
-	protected function beforeSave(array $modified): void
+	protected function beforeSelfCheck(): void
 	{
 		if (!$this->exists()
 			&& $this->client()->self_billing

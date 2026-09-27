@@ -72,7 +72,7 @@ class Event extends Entity
 		parent::__clone();
 	}
 
-	protected function beforeSave(array $modified): void
+	protected function beforeSelfCheck(): void
 	{
 		if (!$tgis->exists() && !isset($this->uri)) {
 			$this->set('uri', md5(random_bytes(16)));
@@ -89,11 +89,19 @@ class Event extends Entity
 
 		// Si la catégorie change on déplace de calendrier en fait, affectons un nouvel URI
 		if ($this->isModified('id_category') && $this->exists()) {
-			ChangesTracker::record($this->id_user, 'event', $this->uri, ChangesTracker::DELETED);
 			$this->set('uri', md5(random_bytes(16)));
 		}
 
 		$this->set('updated', new \DateTime);
+	}
+
+	protected function beforeSave(array $modified): void
+	{
+		// Old URI was deleted
+		if ($this->isModified('id_category') && $this->exists()) {
+			ChangesTracker::record($this->id_user, 'event', $this->getModifiedProperty('uri'), ChangesTracker::DELETED);
+		}
+
 	}
 
 	protected function afterSave(array $modified): void

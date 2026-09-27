@@ -153,7 +153,7 @@ class Line extends Entity
 		return Money::round2(Money::calc($this->getNetTotal(), '+', $this->getVATAmount()));
 	}
 
-	protected function beforeSave(array $modified): void
+	protected function beforeSelfCheck(): void
 	{
 		if (!$this->vat_rate) {
 			$this->set('vat_code', self::VAT_EXEMPTION_CODE);

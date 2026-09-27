@@ -65,7 +65,7 @@ class TabItem extends Entity
 		}
 	}
 
-	protected function beforeSave(array $modified): void
+	protected function beforeSelfCheck(): void
 	{
 		if (!$this->exists()
 			|| $this->isModified('qty')

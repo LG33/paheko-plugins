@@ -83,7 +83,10 @@ class Shortcut extends Entity
 		if (!$this->icon && $this->isModified('icon')) {
 			$this->deleteIcon();
 		}
+	}
 
+	protected function beforeSelfCheck(): void
+	{
 		$this->set('modified', new \DateTime);
 	}
 
