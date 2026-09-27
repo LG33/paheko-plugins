@@ -51,20 +51,17 @@ class Contact extends Entity
 		$this->assert(!isset($this->last_name) || mb_strlen(trim($this->first_name)), 'Le nom est vide');
 	}
 
-	public function save(bool $selfcheck = true, bool $ignore = false): bool
+	protected function beforeSave(array $modified): void
 	{
-		$exists = $this->exists();
-
-		if (!$exists && !isset($this->uri)) {
+		if (!$this->exists() && !isset($this->uri)) {
 			$this->set('uri', md5(random_bytes(16)));
 		}
 
-		if ($this->isModified() || $this->_photo) {
-			$this->set('updated', new \DateTime);
-		}
+		$this->set('updated', new \DateTime);
+	}
 
-		$r = parent::save($selfcheck);
-
+	protected function afterSave(array $modified): void
+	{
 		if ($this->_photo) {
 			$db = DB::getInstance();
 			$db->preparedQuery('REPLACE INTO plugin_pim_contacts_photos (id, photo) VALUES (?, zeroblob(?));', $this->id(), strlen($this->_photo));
@@ -76,16 +73,12 @@ class Contact extends Entity
 			$this->_photo = null;
 		}
 
-		ChangesTracker::record($this->id_user, 'contact', $this->uri, $exists ? ChangesTracker::MODIFIED : ChangesTracker::ADDED);
-		return $r;
+		ChangesTracker::record($this->id_user, 'contact', $this->uri, $this->exists() ? ChangesTracker::MODIFIED : ChangesTracker::ADDED);
 	}
 
-	public function delete(): bool
+	protected function afterDelete(): void
 	{
-		$id = $this->id();
-		$r = parent::delete();
 		ChangesTracker::record($this->id_user, 'contact', $this->uri, ChangesTracker::DELETED);
-		return $r;
 	}
 
 	public function deletePhoto(): void

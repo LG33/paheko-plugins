@@ -69,28 +69,23 @@ class Method extends Entity
 		$this->assert(array_key_exists($this->type, self::TYPES_LABELS));
 	}
 
-	public function save(bool $selfcheck = true, bool $ignore = false): bool
+	protected function afterSave(array $modified): void
 	{
-		$default_modified = $this->isModified('is_default');
-		$r = parent::save($selfcheck);
+		$default_modified = in_array('is_default', $modified);
 
-		if ($r && $default_modified) {
+		if ($default_modified) {
 			$db = EntityManager::getInstance(static::class)->DB();
 			$db->update(self::TABLE, ['is_default' => 0], 'id != ' . $this->id());
 		}
-
-		return $r;
 	}
 
-	public function delete(): bool
+	protected function beforeDelete(): bool
 	{
 		$db = EntityManager::getInstance(static::class)->DB();
 
 		if ($db->test(POS::TABLES_PREFIX . 'tabs_payments', 'method = ?', $this->id)) {
 			throw new ValidationException('Ce moyen de paiement ne peut être supprimé car il est utilisé dans des notes de caisse. Il est par contre possible de le désactiver.');
 		}
-
-		return parent::delete();
 	}
 
 	public function listProducts(): array

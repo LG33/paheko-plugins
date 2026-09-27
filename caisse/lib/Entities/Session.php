@@ -394,13 +394,11 @@ class Session extends Entity
 		return EntityManager::findOne(Transaction::class, 'SELECT * FROM @TABLE WHERE reference = ?;', 'POS-SESSION-' . $this->id());
 	}
 
-	public function delete(): bool
+	protected function beforeDelete(): void
 	{
 		if ($this->isSynced()) {
 			throw new UserException('Il n\'est pas possible de supprimer une session de caisse synchronisée avec la comptabilité.');
 		}
-
-		return parent::delete();
 	}
 
 	public function findOpenTabByUser(int $id): ?Tab

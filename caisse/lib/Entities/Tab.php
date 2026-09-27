@@ -532,13 +532,13 @@ class Tab extends Entity
 		return DB::getInstance()->preparedQuery(POS::sql('UPDATE @PREFIX_tabs SET closed = NULL WHERE id = ?;'), [$this->id]);
 	}
 
-	public function delete(): bool {
+	protected function beforeDelete(): void
+	{
 		$db = DB::getInstance();
-		if ($db->count(POS::tbl('tabs_items'), 'tab = ?', $this->id) && $db->test(POS::tbl('tabs'), 'closed IS NULL AND id = ?', $this->id)) {
+		if ($db->count(POS::tbl('tabs_items'), 'tab = ?', $this->id)
+			&& $db->test(POS::tbl('tabs'), 'closed IS NULL AND id = ?', $this->id)) {
 			throw new UserException('Impossible de supprimer une note qui n\'est pas close');
 		}
-
-		return parent::delete();
 	}
 
 	public function getUserCredit(?int $id_method = null): int

@@ -65,7 +65,7 @@ class TabItem extends Entity
 		}
 	}
 
-	public function save(bool $selfcheck = true, bool $ignore = false): bool
+	protected function beforeSave(array $modified): void
 	{
 		if (!$this->exists()
 			|| $this->isModified('qty')
@@ -73,8 +73,6 @@ class TabItem extends Entity
 			|| $this->isModified('weight')) {
 			$this->recaculateTotal();
 		}
-
-		return parent::save($selfcheck);
 	}
 
 	public function product(): ?Product

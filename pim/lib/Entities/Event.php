@@ -72,11 +72,9 @@ class Event extends Entity
 		parent::__clone();
 	}
 
-	public function save(bool $selfcheck = true, bool $ignore = false): bool
+	protected function beforeSave(array $modified): void
 	{
-		$exists = $this->exists();
-
-		if (!$exists && !isset($this->uri)) {
+		if (!$tgis->exists() && !isset($this->uri)) {
 			$this->set('uri', md5(random_bytes(16)));
 		}
 
@@ -90,28 +88,23 @@ class Event extends Entity
 		}
 
 		// Si la catégorie change on déplace de calendrier en fait, affectons un nouvel URI
-		if ($this->isModified('id_category') && $exists) {
+		if ($this->isModified('id_category') && $this->exists()) {
 			ChangesTracker::record($this->id_user, 'event', $this->uri, ChangesTracker::DELETED);
 			$this->set('uri', md5(random_bytes(16)));
-			$exists = false;
 		}
 
-		if ($this->isModified()) {
-			$this->set('updated', new \DateTime);
-		}
-
-		$r = parent::save($selfcheck);
-
-		ChangesTracker::record($this->id_user, 'event', $this->uri, $exists ? ChangesTracker::MODIFIED : ChangesTracker::ADDED);
-		return $r;
+		$this->set('updated', new \DateTime);
 	}
 
-	public function delete(): bool
+	protected function afterSave(array $modified): void
 	{
-		$id = $this->id();
-		$r = parent::delete();
+		$added = !$this->exists() || $this->isModified('id_category');
+		ChangesTracker::record($this->id_user, 'event', $this->uri, $added ? ChangesTracker::ADDED : ChangesTracker::MODIFIED);
+	}
+
+	protected function afterDelete(): void
+	{
 		ChangesTracker::record($this->id_user, 'event', $this->uri, ChangesTracker::DELETED);
-		return $r;
 	}
 
 	public function isRunning(): bool

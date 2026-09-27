@@ -111,7 +111,7 @@ class StockEvent extends Entity
 		return (object)$total;
 	}
 
-	public function delete(): bool
+	protected function beforeDelete(): void
 	{
 		// Reverse stock change
 		if ($this->applied) {
@@ -122,8 +122,6 @@ class StockEvent extends Entity
 
 			$db->exec($sql);
 		}
-
-		return parent::delete();
 	}
 
 	public function addProduct(int $id, int $qty = 0): ProductStockHistory

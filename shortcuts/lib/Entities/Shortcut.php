@@ -78,25 +78,18 @@ class Shortcut extends Entity
 		return Plugins::getStorageRoot('shortcuts') . '/' . $this->id();
 	}
 
-	public function save(bool $selfcheck = true, bool $ignore = false): bool
+	protected function beforeSave(array $modified): void
 	{
-		if (!$this->isModified()) {
-			return true;
-		}
-
 		if (!$this->icon && $this->isModified('icon')) {
 			$this->deleteIcon();
 		}
 
 		$this->set('modified', new \DateTime);
-
-		return parent::save($selfcheck);
 	}
 
-	public function delete(): bool
+	protected function afterDelete(): void
 	{
 		$this->deleteIcon();
-		return parent::delete();
 	}
 
 	public function deleteIcon(): void
