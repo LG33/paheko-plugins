@@ -178,13 +178,11 @@ class ReceivedInvoice extends AbstractInvoice
 		$this->saveOnly(['status', 'reject_code']);
 	}
 
-	public function delete(): bool
+	protected function beforeDelete(): void
 	{
 		if ($file = $this->file()) {
 			$file->delete();
 		}
-
-		return parent::delete();
 	}
 
 	public function isQuote(): bool

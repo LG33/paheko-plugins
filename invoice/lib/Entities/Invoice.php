@@ -206,7 +206,7 @@ class Invoice extends AbstractInvoice
 		$this->assert(!isset($this->purchase_order_reference) || strlen($this->purchase_order_reference) <= 50, 'Le numéro de bon de commande ne peut faire plus de 50 caractères');
 	}
 
-	public function delete(): bool
+	protected function beforeDelete(): void
 	{
 		if (!$this->isDraft()) {
 			throw new UserException('Il n\'est pas possible de supprimer un document qui n\'est pas en brouillon');
@@ -215,8 +215,6 @@ class Invoice extends AbstractInvoice
 		if ($this->isCredit() && $this->id_invoice) {
 			throw new UserException('Il n\'est pas possible de supprimer un avoir lié à une facture.');
 		}
-
-		return parent::delete();
 	}
 
 	public function duplicate(): Invoice
@@ -255,7 +253,7 @@ class Invoice extends AbstractInvoice
 		$db->commit();
 	}
 
-	public function save(bool $selfcheck = true, bool $ignore = false): bool
+	protected function beforeSave(array $modified): void
 	{
 		if (!$this->exists()
 			&& $this->client()->self_billing
@@ -269,8 +267,6 @@ class Invoice extends AbstractInvoice
 			&& $this->client()->chorus_buyer_ref) {
 			$this->set('buyer_ref', $this->client()->chorus_buyer_ref);
 		}
-
-		return parent::save($selfcheck, $ignore);
 	}
 
 	public function getCountType(): int
