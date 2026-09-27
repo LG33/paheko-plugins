@@ -484,8 +484,11 @@ class Invoice extends AbstractInvoice
 	 */
 	public function canMarkAsSent(): bool
 	{
+		// Invoice cannot be marked as sent, if it requires e-invoicing
+		// and we have a configured provider
 		if (!$this->isQuote()
-			&& $this->client()->requiresEInvoicing()) {
+			&& $this->client()->requiresEInvoicing()
+			&& Provider::name()) {
 			return false;
 		}
 
