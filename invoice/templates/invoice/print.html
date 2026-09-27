@@ -150,6 +150,14 @@ $title = Invoices::getTypeLabel($invoice->type_code) . ' ' . $invoice->number;
 					<th scope="row" colspan="6" class="total">Total TTC</th>
 					<td class="money">{$invoice.totals.total_with_vat|raw|money_int|money_html:false} {$invoice.currency_code}</td>
 				</tr>
+				<tr>
+					<th scope="row" colspan="6" class="total">Déjà payé</th>
+					<td class="money">{$invoice.totals.paid_amount|raw|money_int|money_html:false} {$invoice.currency_code}</td>
+				</tr>
+				<tr>
+					<th scope="row" colspan="6" class="total">Reste à payer</th>
+					<td class="money">{$invoice.totals.amount_due_for_payment|raw|money_int|money_html:false} {$invoice.currency_code}</td>
+				</tr>
 			</tfoot>
 		</table>
 	</section>
