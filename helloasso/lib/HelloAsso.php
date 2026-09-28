@@ -268,7 +268,7 @@ class HelloAsso
 				$params[] = $last_name;
 			}
 			else {
-				$where = sprintf('us.%s = ? AND us.%s = ? COLLATE U_NOCASE',
+				$where = sprintf('us.%s = ? AND us.%s = ?',
 					$db->quoteIdentifier($map['firstName']),
 					$db->quoteIdentifier($map['lastName'])
 				);
