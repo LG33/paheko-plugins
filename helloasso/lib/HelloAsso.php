@@ -345,7 +345,7 @@ class HelloAsso
 		$out = [];
 
 		foreach ($fields as $field) {
-			$out[$field->name] = $field->answer ?? null;
+			$out[trim($field->name)] = isset($field->answer) ? trim($field->answer) : null;
 		}
 
 		return $out;
