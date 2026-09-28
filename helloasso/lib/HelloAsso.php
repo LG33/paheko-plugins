@@ -249,8 +249,8 @@ class HelloAsso
 			$map = (array) ($this->config->fields_map ?? []);
 			$df = DynamicFields::getInstance();
 			$order = $this->config->merge_names_order ?? self::MERGE_NAMES_FIRST_LAST;
-			$first_name = Utils::unicodeTransliterate($data->firstName);
-			$last_name = Utils::unicodeTransliterate($data->lastName);
+			$first_name = Utils::unicodeTransliterate(trim($data->firstName));
+			$last_name = Utils::unicodeTransliterate(trim($data->lastName));
 
 			// Make sure the mapped field exists in the fields list
 			if (!isset($map['firstName'], $map['lastName'])
