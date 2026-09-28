@@ -776,7 +776,7 @@ class Invoice extends AbstractInvoice
 		if (!$this->isSelfBilling()
 			&& (!empty($plugin->config->iban) || !empty($plugin->config->payment_instructions))) {
 			$out->payment_instructions = (object) [
-				'payment_means_type_code' => !empty($plugin->config->iban) ? 30 : 1, // 30 = Credit transfer, 1 = other
+				'payment_means_type_code' => !empty($plugin->config->iban) ? '30' : '1', // 30 = Credit transfer, 1 = other
 			];
 
 			if (!empty($plugin->config->payment_instructions)) {
