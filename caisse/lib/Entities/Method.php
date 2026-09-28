@@ -79,7 +79,7 @@ class Method extends Entity
 		}
 	}
 
-	protected function beforeDelete(): bool
+	protected function beforeDelete(): void
 	{
 		$db = EntityManager::getInstance(static::class)->DB();
 
