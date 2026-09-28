@@ -73,7 +73,7 @@ CREATE TABLE IF NOT EXISTS plugin_invoice_received (
 	uuid TEXT NOT NULL,
 	type INTEGER NOT NULL,
 	status TEXT NOT NULL,
-	reject_code TEXT NULL
+	reject_code TEXT NULL,
 	number TEXT NOT NULL,
 	total INTEGER NOT NULL,
 	amount_due INTEGER NOT NULL,

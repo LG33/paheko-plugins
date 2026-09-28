@@ -1,20 +1,10 @@
+
 * Test PDF weasyprint (HS)
-* Fix datetime timezone from superpdp (returned as UTC)
-* Créer des méthodes Entity::preSave(): mixed et ::postSave(mixed $data) et preDelete/postDelete
-
-save() {
-...
-$data = preSave();
-savefor_real();
-postSave($data);
-
-beforeSave()
-
-afterSave()
-
-* lier les événements avec les id factures
 * ajouter les envois de mail comme événements dans events
-* ajouter un bouton pour récupérer les derniers événements, depuis la liste des événements d'une facture émise
+	* pouvoir renvoyer une facture par mail
+* Fix datetime timezone from superpdp (returned as UTC)
+* lier les événements avec les id factures dans la synchro SuperPDP
+* ajouter un bouton pour refresh les derniers événements, depuis la liste des événements d'une facture émise
 
 * Support des remises au niveau de la facture (pas par ligne)
 
