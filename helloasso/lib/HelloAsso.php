@@ -336,7 +336,6 @@ class HelloAsso
 		return self::PER_PAGE;
 	}
 
-
 	static public function normalizeCustomFields(?array $fields): ?array
 	{
 		if ($fields === null) {
@@ -346,7 +345,7 @@ class HelloAsso
 		$out = [];
 
 		foreach ($fields as $field) {
-			$out[$field->label] = $field->answer ?? null;
+			$out[$field->name] = $field->answer ?? null;
 		}
 
 		return $out;
