@@ -87,7 +87,7 @@ CREATE TABLE IF NOT EXISTS plugin_invoice_received (
 	format TEXT NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS plugin_invoices_events (
+CREATE TABLE IF NOT EXISTS plugin_invoice_events (
 	id INTEGER NOT NULL PRIMARY KEY,
 	id_invoice INTEGER NULL REFERENCES plugin_invoice_invoices (id) ON DELETE CASCADE,
 	id_received_invoice INTEGER NULL REFERENCES plugin_invoice_received (id) ON DELETE CASCADE,
@@ -102,6 +102,6 @@ CREATE TABLE IF NOT EXISTS plugin_invoices_events (
 	CHECK (id_invoice IS NOT NULL OR id_received_invoice IS NOT NULL)
 );
 
-CREATE UNIQUE INDEX IF NOT EXISTS plugin_invoice_events_provider ON plugin_invoices_events(provider_name, provider_id);
-CREATE INDEX IF NOT EXISTS plugin_invoice_events_id_invoice ON plugin_invoices_events(id_invoice);
-CREATE INDEX IF NOT EXISTS plugin_invoice_events_id_received_invoice ON plugin_invoices_events(id_received_invoice);
+CREATE UNIQUE INDEX IF NOT EXISTS plugin_invoice_events_provider ON plugin_invoice_events(provider_name, provider_id);
+CREATE INDEX IF NOT EXISTS plugin_invoice_events_id_invoice ON plugin_invoice_events(id_invoice);
+CREATE INDEX IF NOT EXISTS plugin_invoice_events_id_received_invoice ON plugin_invoice_events(id_received_invoice);
