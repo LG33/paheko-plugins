@@ -74,7 +74,7 @@ class Event extends Entity
 
 	protected function beforeSelfCheck(): void
 	{
-		if (!$tgis->exists() && !isset($this->uri)) {
+		if (!$this->exists() && !isset($this->uri)) {
 			$this->set('uri', md5(random_bytes(16)));
 		}
 
