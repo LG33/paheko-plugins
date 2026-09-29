@@ -106,8 +106,8 @@ abstract class AbstractInvoice extends Entity
 		// Special rules for Chorus Pro portal
 		if ($format === 'cii' && $parent_format === 'choruspro') {
 			// Force SIRET number in SIREN field (yes…)
-			$export->buyer->legal_registration_identifier->value = $export->buyer->identifiers->items[0]->value;
-			$export->seller->legal_registration_identifier->value = $export->seller->identifiers->items[0]->value;
+			$export->buyer->legal_registration_identifier->value = $export->buyer->identifiers[0]->value;
+			$export->seller->legal_registration_identifier->value = $export->seller->identifiers[0]->value;
 
 			if (strlen($export->seller->legal_registration_identifier->value) !== 14) {
 				throw new UserException("Chorus Pro exige le SIRET du fournisseur, mais vous n'avez indiqué que le SIREN.\nMerci d'indiquer le SIRET dans la configuration générale et de re-créer une facture.");
