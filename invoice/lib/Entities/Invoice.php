@@ -615,6 +615,10 @@ class Invoice extends AbstractInvoice
 	 */
 	public function cancel(): ?Invoice
 	{
+		if (!$this->canCancel()) {
+			throw new \LogicException('Cannot cancel this invoice');
+		}
+
 		$new = null;
 		$db = DB::getInstance();
 		$db->begin();
