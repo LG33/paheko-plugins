@@ -668,7 +668,11 @@ class Invoice extends AbstractInvoice
 	public function accept(): ?Invoice
 	{
 		if (!$this->isQuote()) {
-			throw new \LogicException('Cannot accept an invoice');
+			throw new \LogicException('Cannot accept an non-quote');
+		}
+
+		if ($this->status !== self::STATUS_AWAITING_VALIDATION) {
+			throw new \LogicException('Cannot accept a non-awaiting quote');
 		}
 
 		$db = DB::getInstance();
