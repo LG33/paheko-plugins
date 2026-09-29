@@ -615,23 +615,12 @@ class Invoice extends AbstractInvoice
 	 */
 	public function cancel(): ?Invoice
 	{
-		if ($this->type === self::TYPE_CREDIT) {
-			throw new \LogicException('Cannot cancel a credit note');
-		}
-
 		$new = null;
 		$db = DB::getInstance();
 		$db->begin();
 
-		if ($this->type === self::TYPE_INVOICE
-			&& in_array($this->status, [self::STATUS_AWAITING_PAYMENT, self::STATUS_PAID], true)) {
-			$new = $this->duplicate();
-			$new->set('type', self::TYPE_CREDIT);
-			$new->set('issue_date', new Date);
-			$new->set('paid_total', 0);
-			$new->set('label', 'Avoir pour la facture ' . $this->getReference());
-			$new->set('id_invoice', $this->id());
-			$new->saveAsCopyOf($this, true);
+		if ($this->canCreateCredit()) {
+			$new = $this->createCredit();
 		}
 
 		$this->set('status', self::STATUS_CANCELLED);
@@ -639,6 +628,40 @@ class Invoice extends AbstractInvoice
 
 		$db->commit();
 
+		return $new;
+	}
+
+	public function canCreateCredit(): bool
+	{
+		if (!$this->type === self::TYPE_INVOICE) {
+			return false;
+		}
+
+		if (!in_array($this->status, [self::STATUS_AWAITING_PAYMENT, self::STATUS_PAID], true)) {
+			return false;
+		}
+
+		// Cannot create credit if there is already one
+		if ($db->test(self::TABLE, 'id_invoice = ? AND status != ? AND type = ?', $this->id(), self::STATUS_CANCELLED, self::TYPE_CREDIT)) {
+			return false;
+		}
+
+		return true;
+	}
+
+	public function createCredit(): Invoice
+	{
+		if (!$this->canCreateCredit()) {
+			throw new \LogicException('Cannot create a credit for this document');
+		}
+
+		$new = $this->duplicate();
+		$new->set('type', self::TYPE_CREDIT);
+		$new->set('issue_date', new Date);
+		$new->set('paid_total', 0);
+		$new->set('label', 'Avoir pour la facture ' . $this->getReference());
+		$new->set('id_invoice', $this->id());
+		$new->saveAsCopyOf($this, true);
 		return $new;
 	}
 

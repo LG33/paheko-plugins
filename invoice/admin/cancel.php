@@ -45,6 +45,9 @@ if ($invoice->isQuote()) {
 	$question = 'Annuler le devis ?';
 	$details = 'Il ne sera plus possible de transformer le devis en facture.';
 }
+elseif ($invoice->isCredit()) {
+	$question = 'Annuler l\'avoir ?';
+}
 else {
 	$question = 'Annuler la facture ?';
 
