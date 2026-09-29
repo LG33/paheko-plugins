@@ -159,6 +159,8 @@ class Contact extends Entity
 	{
 		$source ??= $_POST;
 
+		unset($source['id_user'], $source['updated'], $source['raw']);
+
 		if (isset($source['archived_present'])) {
 			$source['archived'] = !empty($source['archived']);
 		}

@@ -18,6 +18,15 @@ class Event_Category extends Entity
 	protected ?int $color;
 	protected bool $is_default = false;
 
+	public function importForm(?array $source = null)
+	{
+		$source ??= $_POST;
+
+		unset($source['id_user']);
+
+		return parent::importForm($source);
+	}
+
 	protected function beforeSelfCheck(): void
 	{
 		if (!isset($this->color)) {

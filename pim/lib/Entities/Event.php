@@ -51,6 +51,8 @@ class Event extends Entity
 	{
 		$source ??= $_POST;
 
+		unset($source['id_user'], $source['updated'], $source['raw']);
+
 		if (isset($source['start']) && isset($source['start_time'])) {
 			$source['start'] = $source['start'] . ' ' . $source['start_time'];
 		}
