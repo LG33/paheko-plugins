@@ -69,7 +69,7 @@ class Payment extends Entity
 		return $names;
 	}
 
-	static public function getPayerInfos(\stdClass $payer)
+	static public function getPayerInfos(\stdClass $payer, ?DateTime $payment_date = null)
 	{
 		$data = [];
 
@@ -80,8 +80,14 @@ class Payment extends Entity
 
 			$value = $payer->$key;
 
-			if ($key == 'dateOfBirth') {
+			if ($key === 'dateOfBirth') {
 				$value = new \DateTime($value);
+
+				// In some cases, helloasso fills the dateOfBirth with the date of the payment
+				if (null !== $payment_date
+					&& $value->format('Ymd') === $payment_date->format('Ymd')) {
+					continue;
+				}
 			}
 
 			$data[$name] = $value;

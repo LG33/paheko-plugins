@@ -101,7 +101,7 @@ class Order extends Entity
 
 	public function getPayerInfos(): array
 	{
-		return Payment::getPayerInfos($this->getRawPayerData());
+		return Payment::getPayerInfos($this->getRawPayerData(), $this->date);
 	}
 
 	public function getRawPayerData(): ?stdClass
