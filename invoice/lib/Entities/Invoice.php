@@ -659,6 +659,8 @@ class Invoice extends AbstractInvoice
 			return false;
 		}
 
+		$db = DB::getInstance();
+
 		// Cannot create credit if there is already one
 		if ($db->test(self::TABLE, 'id_invoice = ? AND status != ? AND type = ?', $this->id(), self::STATUS_CANCELLED, self::TYPE_CREDIT)) {
 			return false;
