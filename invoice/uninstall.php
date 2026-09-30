@@ -7,8 +7,10 @@ use Paheko\DB;
 $db = DB::getInstance();
 
 $db->exec('
-	DROP TABLE plugin_invoice_lines;
-	DROP TABLE plugin_invoice_payments;
-	DROP TABLE plugin_invoice_invoices;
-	DROP TABLE plugin_invoice_clients;
+	DROP TABLE IF EXISTS plugin_invoice_events;
+	DROP TABLE IF EXISTS plugin_invoice_lines;
+	DROP TABLE IF EXISTS plugin_invoice_payments;
+	DROP TABLE IF EXISTS plugin_invoice_invoices;
+	DROP TABLE IF EXISTS plugin_invoice_clients;
+	DROP TABLE IF EXISTS plugin_invoice_received;
 ');
