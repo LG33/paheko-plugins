@@ -37,6 +37,20 @@ class Contact extends Entity
 	protected DateTime $updated;
 	protected bool $archived = false;
 
+	const FORM_PROPERTIES = [
+		'first_name',
+		'last_name',
+		'title',
+		'mobile_phone',
+		'phone',
+		'address',
+		'email',
+		'web',
+		'notes',
+		'birthday',
+		'archived',
+	];
+
 	protected ?string $_photo = null;
 	protected bool $_has_photo;
 
@@ -153,19 +167,6 @@ class Contact extends Entity
 		}
 
 		return 'data:image/webp;base64,' . base64_encode($photo);
-	}
-
-	public function importForm(?array $source = null)
-	{
-		$source ??= $_POST;
-
-		unset($source['id_user'], $source['updated'], $source['raw']);
-
-		if (isset($source['archived_present'])) {
-			$source['archived'] = !empty($source['archived']);
-		}
-
-		parent::importForm($source);
 	}
 
 	public function getFullName(): string

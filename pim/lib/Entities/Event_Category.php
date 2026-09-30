@@ -18,14 +18,12 @@ class Event_Category extends Entity
 	protected ?int $color;
 	protected bool $is_default = false;
 
-	public function importForm(?array $source = null)
-	{
-		$source ??= $_POST;
-
-		unset($source['id_user']);
-
-		return parent::importForm($source);
-	}
+	const FORM_PROPERTIES = [
+		'title',
+		'default_reminder',
+		'color',
+		'is_default',
+	];
 
 	protected function beforeSelfCheck(): void
 	{

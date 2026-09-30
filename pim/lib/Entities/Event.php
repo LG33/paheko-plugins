@@ -30,6 +30,18 @@ class Event extends Entity
 	protected ?string $raw = null;
 	protected DateTime $updated;
 
+	const FORM_PROPERTIES = [
+		'id_category',
+		'title',
+		'start',
+		'end',
+		'all_day',
+		'timezone',
+		'desc',
+		'location',
+		'reminder',
+	];
+
 	const TITLE_REPLACE = ['->' => '→', '<-' => '←'];
 
 	const SL_TEXT = '75%, 30%';
@@ -38,16 +50,23 @@ class Event extends Entity
 
 	public function selfCheck(): void
 	{
-		parent::selfCheck();
+		$db = DB::getInstance();
 
 		$this->assert(isset($this->title) && strlen(trim($this->title)), 'Le titre doit être renseigné.');
 		$this->assert($this->end >= $this->start, 'La date de fin ne peut se situer avant la date de début');
 		$this->assert(strlen($this->uri) && strlen($this->uri) < 255, 'Invalid URI');
 		$this->assert(is_null($this->raw) || strlen($this->raw) <= 1024*50, 'Raw event data is too large');
 		$this->assert($this->reminder >= 0, 'Reminder cannot be negative');
+
+		if ($this->isModified('id_category')) {
+			// Check that the category belongs to this user
+			$this->assert($db->test(Event_Category::TABLE, 'id = ? AND id_user = ?', $this->id_category, $this->id_user));
+		}
+
+		parent::selfCheck();
 	}
 
-	public function importForm(?array $source = null)
+	public function importForm(?array $source = null): void
 	{
 		$source ??= $_POST;
 
@@ -59,10 +78,6 @@ class Event extends Entity
 
 		if (isset($source['end']) && isset($source['end_time'])) {
 			$source['end'] = $source['end'] . ' ' . $source['end_time'];
-		}
-
-		if (isset($source['all_day_present'])) {
-			$source['all_day'] = !empty($source['all_day']);
 		}
 
 		parent::importForm($source);

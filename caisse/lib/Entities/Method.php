@@ -37,7 +37,7 @@ class Method extends Entity
 		self::TYPE_CREDIT  => 'Porte-monnaie',
 	];
 
-	public function importForm(?array $source = null)
+	public function importForm(?array $source = null): void
 	{
 		$source ??= $_POST;
 
@@ -53,10 +53,6 @@ class Method extends Entity
 
 		if (isset($source['account'])) {
 			$source['account'] = Form::getSelectorValue($source['account']);
-		}
-
-		if (isset($source['is_default_present'])) {
-			$source['is_default'] = !empty($source['is_default']);
 		}
 
 		parent::importForm($source);

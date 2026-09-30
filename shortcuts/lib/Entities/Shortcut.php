@@ -29,6 +29,17 @@ class Shortcut extends Entity
 	protected bool $iframe = false;
 	protected DateTime $modified;
 
+	const FORM_PROPERTIES = [
+		'label',
+		'url',
+		'shape',
+		'restrict_section',
+		'restrict_level',
+		'home',
+		'menu',
+		'iframe',
+	];
+
 	public function selfCheck(): void
 	{
 		$this->assert(mb_strlen($this->label), 'Le libellé doit être renseigné');
@@ -50,27 +61,15 @@ class Shortcut extends Entity
 	}
 
 
-	public function importForm(?array $source = null)
+	public function importForm(?array $source = null): void
 	{
 		$source ??= $_POST;
-
-		if (isset($source['home_present'])) {
-			$source['home'] = !empty($source['home']);
-		}
-
-		if (isset($source['menu_present'])) {
-			$source['menu'] = !empty($source['menu']);
-		}
-
-		if (isset($source['iframe_present'])) {
-			$source['iframe'] = !empty($source['iframe']);
-		}
 
 		if (!empty($source['delete_icon'])) {
 			$source['icon'] = '0';
 		}
 
-		return parent::importForm($source);
+		parent::importForm($source);
 	}
 
 	public function getIconPath(): ?string

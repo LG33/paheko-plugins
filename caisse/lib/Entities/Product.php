@@ -60,7 +60,7 @@ class Product extends Entity
 		return EM::getInstance(Method::class)->DB()->get($sql, $this->exists() ? $this->id() : null);
 	}
 
-	public function importForm(?array $source = null)
+	public function importForm(?array $source = null): void
 	{
 		$source ??= $_POST;
 
@@ -90,10 +90,6 @@ class Product extends Entity
 			}
 
 			$source['code'] = $code->get();
-		}
-
-		if (isset($source['archived_present'])) {
-			$source['archived'] = boolval($source['archived'] ?? false);
 		}
 
 		parent::importForm($source);

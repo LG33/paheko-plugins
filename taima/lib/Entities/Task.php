@@ -18,7 +18,7 @@ class Task extends Entity
 	protected ?string $account;
 	protected ?int $id_project;
 
-	public function importForm(?array $source = null)
+	public function importForm(?array $source = null): void
 	{
 		$source ??= $_POST;
 
@@ -30,12 +30,13 @@ class Task extends Entity
 			$source['account'] = Form::getSelectorValue($source['account']);
 		}
 
-		return parent::importForm($source);
+		parent::importForm($source);
 	}
 
 	public function selfCheck(): void
 	{
-		$this->assert(strlen(trim($this->label)), 'Le libellé ne peut être laissé vide.');
+		$this->assert(isset($this->label) && mb_strlen(trim($this->label)), 'Le libellé ne peut être laissé vide.');
+		$this->assert(mb_strlen(trim($this->label)) <= 200, 'Le libellé ne peut faire plus de 200 caractères.');
 		$this->assert(isset($this->value, $this->account)
 			|| (!isset($this->value) && !isset($this->account)),
 			'Il faut spécifier à la fois le compte et la valorisation, ou aucun des deux.');

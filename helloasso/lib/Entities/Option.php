@@ -43,7 +43,7 @@ class Option extends Entity
 		return $this->_form;
 	}
 
-	public function importForm(?array $source = null)
+	public function importForm(?array $source = null): void
 	{
 		$source ??= $_POST;
 

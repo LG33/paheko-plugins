@@ -118,7 +118,7 @@ class Line extends Entity
 		$this->assert(array_key_exists($this->unit, self::UNITS), 'Unité inconnue : ' . $this->unit);
 	}
 
-	public function importForm(?array $source = null)
+	public function importForm(?array $source = null): void
 	{
 		$source ??= $_POST;
 
@@ -130,7 +130,7 @@ class Line extends Entity
 			}
 		}
 
-		return parent::importForm($source);
+		parent::importForm($source);
 	}
 
 	public function getVATAmount(): string

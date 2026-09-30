@@ -179,17 +179,9 @@ class Client extends Entity
 		$this->importForm($data);
 	}
 
-	public function importForm(?array $source = null)
+	public function importForm(?array $source = null): void
 	{
 		$source ??= $_POST;
-
-		if (isset($source['archived_present'])) {
-			$source['archived'] = !empty($source['archived']);
-		}
-
-		if (isset($source['self_billing_present'])) {
-			$source['self_billing'] = !empty($source['self_billing']);
-		}
 
 		$country = $source['country'] ?? $this->country;
 
@@ -210,8 +202,7 @@ class Client extends Entity
 			$source['electronic_address'] = $address;
 		}
 
-
-		return parent::importForm($source);
+		parent::importForm($source);
 	}
 
 	public function isBusiness(): bool

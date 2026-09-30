@@ -82,6 +82,20 @@ class Invoice extends AbstractInvoice
 	protected ?string $provider_name = null;
 	protected ?string $provider_id = null;
 
+	const FORM_PROPERTIES = [
+		'id_client',
+		'type',
+		'label',
+		'issue_date',
+		'due_date',
+		'notes',
+		'vat_exemption_code',
+		'vat_exemption_text',
+		'buyer_ref',
+		'purchase_order_reference',
+		'operation_type',
+	];
+
 	protected Client $_client;
 	protected ?Invoice $_invoice = null;
 
@@ -698,7 +712,7 @@ class Invoice extends AbstractInvoice
 		return $new;
 	}
 
-	public function importForm(?array $source = null)
+	public function importForm(?array $source = null): void
 	{
 		$source ??= $_POST;
 
@@ -715,13 +729,7 @@ class Invoice extends AbstractInvoice
 			$source['paid_total'] = Utils::moneyToInteger($source['paid_total']);
 		}
 
-		// Some values cannot be set by the user
-		unset($source['type'], $source['status'], $source['client'], $source['id_invoice'],
-			$source['number'], $source['total'],
-			$source['sent_date'], $source['content'],
-			$source['provider_name'], $source['provider_id']);
-
-		return parent::importForm($source);
+		parent::importForm($source);
 	}
 
 	public function updateTotal(): void

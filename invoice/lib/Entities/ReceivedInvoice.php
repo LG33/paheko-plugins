@@ -117,7 +117,7 @@ class ReceivedInvoice extends AbstractInvoice
 		return self::STATUSES_COLORS[$this->status];
 	}
 
-	public function importForm(?array $source = null)
+	public function importForm(?array $source = null): void
 	{
 		throw new \LogicException('Cannot edit a received invoice');
 	}

@@ -536,7 +536,8 @@ class Tracking
 			throw new UserException('Le compte 875 n\'existe pas au plan comptable, merci de le créer');
 		}
 
-		$t = Transactions::create([
+		$t = Transactions::create();
+		$t->import([
 			'date' => $date,
 			'label' => 'Valorisation du bénévolat',
 			'notes' => 'Écriture créée par l\'extension de suivi du temps',
