@@ -94,6 +94,7 @@ class Invoice extends AbstractInvoice
 		'buyer_ref',
 		'purchase_order_reference',
 		'operation_type',
+		'paid_total',
 	];
 
 	protected Client $_client;
