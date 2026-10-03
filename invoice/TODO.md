@@ -1,10 +1,13 @@
 
 * Test PDF weasyprint (HS)
 
+# Émission de factures
+
 * Support des remises au niveau de la facture (pas par ligne)
 
 # Création d'écriture de facture
 
+* {transaction_form }
 * Création d'écritures depuis les factures (facture, paiements, remboursements)
 * Enregistrer l'association libellé de la ligne -> numéro de compte du plan comptable, pour pouvoir pré-remplir l'écriture la prochaine fois
 
@@ -16,6 +19,7 @@
 
 # Plus tard
 
+* E-reporting
 * Récupération d'anciennes factures émises depuis la PA
 * Pouvoir voir toutes les factures d'un client
 * Pouvoir associer un code de compte à un client (s'il n'existe pas dans le plan comptable cible, le créer)

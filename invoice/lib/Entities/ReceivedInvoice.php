@@ -65,7 +65,7 @@ class ReceivedInvoice extends AbstractInvoice
 	const STATUSES_COLORS = [
 		self::STATUS_NEW => 'orange',
 		self::STATUS_ACCEPTED => 'greyblue',
-		self::STATUS_PARTIAL => 'red',
+		self::STATUS_PARTIAL => 'purple',
 		self::STATUS_PAID => 'green',
 		self::STATUS_REJECTED => 'tan',
 	];

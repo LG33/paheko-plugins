@@ -8,7 +8,10 @@ use Paheko\Plugin\Invoice\API\Providers\SuperPDP;
 
 use KD2\Form;
 
-use const Paheko\PLUGIN_ROOT;
+use const Paheko\{
+	HELP_PATTERN_URL,
+	PLUGIN_ROOT
+};
 
 Session::getInstance()->requireAccess(Session::SECTION_CONFIG, Session::ACCESS_ADMIN);
 
@@ -26,6 +29,8 @@ $form->runIf('logout', function () use ($provider) {
 	$provider->logout();
 }, $csrf_key, './config_provider.php');
 
-$tpl->assign(compact('csrf_key'));
+$url_help = sprintf(HELP_PATTERN_URL, 'facturation-electronique');
+
+$tpl->assign(compact('csrf_key', 'url_help'));
 
 $tpl->display(PLUGIN_ROOT . '/templates/config_provider.tpl');

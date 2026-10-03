@@ -4,7 +4,13 @@
 
 {form_errors}
 
+
 <form method="post" action="">
+
+<div class="help block">
+	<p>La connexion à SuperPDP permet de recevoir et transmettre des factures électroniques via cette plateforme agréée.</p>
+	<p>{linkbutton shape="help" label="Aide sur la facturation électronique" href=$url_help target="_dialog"}</p>
+</div>
 
 {if $plugin_config.superpdp_client_id}
 	<p class="confirm block">Vous êtes connecté à SuperPDP.</p>
