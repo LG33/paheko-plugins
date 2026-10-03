@@ -119,10 +119,6 @@ class Invoice extends AbstractInvoice
 		'S1' => 'Prestations de service',
 	];
 
-	/**
-	 * Quote state life: draft, awaiting_send, awaiting_validation, then 'accepted' or 'cancelled'
-	 * Invoice: draft, awaiting_send, awaiting_payment, paid
-	 */
 	const STATUS_DRAFT = 'draft';
 	const STATUS_AWAITING_SEND = 'awaiting_send';
 	const STATUS_AWAITING_VALIDATION = 'awaiting_validation';
@@ -131,6 +127,7 @@ class Invoice extends AbstractInvoice
 	const STATUS_PAID = 'paid';
 	const STATUS_REFUNDED = 'refunded';
 	const STATUS_CANCELLED = 'cancelled';
+	const STATUS_ERROR = 'error';
 	const STATUS_ACCEPTED = 'accepted';
 
 	const STATUSES_COLORS = [
@@ -142,16 +139,18 @@ class Invoice extends AbstractInvoice
 		self::STATUS_PAID => 'green',
 		self::STATUS_REFUNDED => 'green',
 		self::STATUS_CANCELLED => 'grey',
+		self::STATUS_ERROR => 'yellow',
 		self::STATUS_ACCEPTED => 'green',
 	];
 
-	// Invoice state life: draft, awaiting_send, awaiting_payment / cancelled, paid
+	// Invoice state life: draft, awaiting_send, awaiting_payment / cancelled / error, paid
 	const STATUSES_INVOICE = [
 		self::STATUS_DRAFT => 'Brouillon',
 		self::STATUS_AWAITING_SEND => 'À envoyer',
 		self::STATUS_AWAITING_PAYMENT => 'En attente de paiement',
 		self::STATUS_PAID => 'Payée',
 		self::STATUS_CANCELLED => 'Annulée',
+		self::STATUS_ERROR => 'Erreur',
 	];
 
 	const STATUSES = [
@@ -165,13 +164,14 @@ class Invoice extends AbstractInvoice
 		],
 		self::TYPE_INVOICE => self::STATUSES_INVOICE,
 		self::TYPE_SELF_BILLING => self::STATUSES_INVOICE,
-		// Credit (avoir) state life: draft, awaiting_send, awaiting_refund, refunded / cancelled
+		// Credit (avoir) state life: draft, awaiting_send, awaiting_refund, refunded / cancelled / error
 		self::TYPE_CREDIT => [
 			self::STATUS_DRAFT => 'Brouillon',
 			self::STATUS_AWAITING_SEND => 'À envoyer',
 			self::STATUS_AWAITING_REFUND => 'À rembourser',
 			self::STATUS_REFUNDED => 'Remboursé',
 			self::STATUS_CANCELLED => 'Annulé',
+			self::STATUS_ERROR => 'Erreur',
 		],
 	];
 
@@ -341,6 +341,10 @@ class Invoice extends AbstractInvoice
 	public function canCancel(): bool
 	{
 		if ($this->status === self::STATUS_CANCELLED) {
+			return false;
+		}
+
+		if ($this->status === self::STATUS_ERROR) {
 			return false;
 		}
 
@@ -685,7 +689,7 @@ class Invoice extends AbstractInvoice
 		$db = DB::getInstance();
 
 		// Cannot create credit if there is already one
-		if ($db->test(self::TABLE, 'id_invoice = ? AND status != ? AND type = ?', $this->id(), self::STATUS_CANCELLED, self::TYPE_CREDIT)) {
+		if ($db->test(self::TABLE, 'id_invoice = ? AND status != ? AND status != ? AND type = ?', $this->id(), self::STATUS_CANCELLED, self::STATUS_ERROR, self::TYPE_CREDIT)) {
 			return false;
 		}
 
@@ -1031,7 +1035,6 @@ class Invoice extends AbstractInvoice
 	{
 		return EM::getInstance(Line::class)->iterate('SELECT * FROM @TABLE WHERE id_invoice = ? ORDER BY number;', $this->id());
 	}
-
 
 	public function getVATExemptionOptions(): array
 	{

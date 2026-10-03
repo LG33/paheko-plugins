@@ -1,20 +1,10 @@
 
 * Test PDF weasyprint (HS)
 
-* lier les événements avec les id factures dans la synchro SuperPDP
-* ajouter un bouton pour refresh les derniers événements, depuis la liste des événements d'une facture émise
-
 * Support des remises au niveau de la facture (pas par ligne)
-
-# Réception de facture
-
-* Importer les événements SuperPDP à l'import d'une facture
-* Pouvoir envoyer l'événement 210 "refusée"
 
 # Envoi de factures
 
-* Pouvoir indiquer
-* Envoi de facture
 * Envoyer l'événement 212 "encaissée" avec le montant à l'enregistrement d'un paiement
 * Gérer événements, notamment :
 	* facture refusée : la passer en annulée : https://www.dolibarr.fr/forum/t/module-officiel-e-invoicing-ex-pdpconnectfr-facture-electronique-update-v-1-2-0/51552/246?u=bohwaz

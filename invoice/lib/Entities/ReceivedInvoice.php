@@ -169,7 +169,7 @@ class ReceivedInvoice extends AbstractInvoice
 			}
 
 			if ($p::NAME !== $this->provider_name) {
-				//throw new \LogicException('The configured provider doesn\'t match the invoice provider');
+				throw new \LogicException('The configured provider doesn\'t match the invoice provider');
 			}
 
 			$p->reject($this->provider_id, $code);
@@ -293,8 +293,6 @@ class ReceivedInvoice extends AbstractInvoice
 		}
 
 		$this->set('person_id', (string) $data->company_id);
-
-		// TODO: import events
 
 		$this->set('format', self::FORMAT_JSON);
 

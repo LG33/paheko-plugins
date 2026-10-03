@@ -6,6 +6,9 @@ use Paheko\Plugin\Invoice\Entities\Event;
 use Paheko\Plugin\Invoice\Entities\Invoice;
 use Paheko\Plugin\Invoice\Entities\ReceivedInvoice;
 
+use Paheko\Plugin\Invoice\Invoices;
+use Paheko\Plugin\Invoice\ReceivedInvoices;
+
 use Paheko\Config;
 use Paheko\DB;
 use Paheko\Utils;
@@ -40,6 +43,15 @@ class SuperPDP extends AbstractProvider
 	protected ?int $expiry = null;
 
 	protected Plugin $plugin;
+
+	/**
+	 * @see https://github.com/Dolibarr/dolibarr-community-modules/blob/main/einvoicing/doc/LIFECYCLE-STATUSES.md
+	 */
+	const FINAL_ERROR_CODES = [
+		'fr:210', // refusé par destinataire
+		'fr:213', // rejeté par PA
+		'fr:501', // irrecevable
+	];
 
 	static public function hasFactorySettings(): bool
 	{
@@ -79,6 +91,8 @@ class SuperPDP extends AbstractProvider
 		$this->plugin->setConfigProperty('superpdp_access_token', null);
 		$this->plugin->setConfigProperty('superpdp_expiry', null);
 		$this->plugin->setConfigProperty('superpdp_refresh_token', null);
+		$this->plugin->setConfigProperty('superpdp_last_invoice_id', null);
+		$this->plugin->setConfigProperty('superpdp_last_event_id', null);
 		$this->plugin->save();
 
 		$this->access_token =
@@ -327,7 +341,7 @@ class SuperPDP extends AbstractProvider
 			],
 		];
 
-		if ($id = $this->plugin->getConfig('superpdp_last_received_invoice_id')) {
+		if ($id = $this->plugin->getConfig('superpdp_last_invoice_id')) {
 			$params['starting_after_id'] = $id;
 		}
 
@@ -351,7 +365,7 @@ class SuperPDP extends AbstractProvider
 		}
 
 		if ($last_id) {
-			$this->plugin->setConfigProperty('superpdp_last_received_invoice_id', $last_id);
+			$this->plugin->setConfigProperty('superpdp_last_invoice_id', $last_id);
 		}
 
 		$this->fetchEvents();
@@ -366,7 +380,7 @@ class SuperPDP extends AbstractProvider
 			'limit' => 500,
 		];
 
-		if ($id = $this->plugin->getConfig('superpdp_last_received_event_id')) {
+		if ($id = $this->plugin->getConfig('superpdp_received_event_id')) {
 			$params['starting_after_id'] = $id;
 		}
 
@@ -380,7 +394,21 @@ class SuperPDP extends AbstractProvider
 		}
 
 		if ($last_id) {
-			$this->plugin->setConfigProperty('superpdp_last_received_event_id', $last_id);
+			$this->plugin->setConfigProperty('superpdp_received_event_id', $last_id);
+		}
+	}
+
+	public function refreshInvoiceEvents(string $id): void
+	{
+		$params = [
+			'invoice_id' => $id,
+		];
+
+		$url = sprintf('v1.beta/invoice_events?%s', http_build_query($params));
+		$r = $this->api('GET', $url);
+
+		foreach ($r->data ?? [] as $data) {
+			$this->addEvent($data);
 		}
 	}
 
@@ -413,6 +441,26 @@ class SuperPDP extends AbstractProvider
 		$event->description = $data->status_text;
 		$event->data = $data;
 		$event->save(true, true);
+
+		// Mark received invoice as rejected
+		if ($event->id_received_invoice
+			&& $data->status_code === 'fr:210') {
+			$i = ReceivedInvoices::get($event->id_received_invoice);
+
+			if ($i->status !== $i::STATUS_REJECTED) {
+				$i->set('status', $i::STATUS_REJECTED);
+				$i->saveOnly(['status']);
+			}
+		}
+		elseif ($event->id_invoice
+			&& in_array($data->status_code, self::FINAL_ERROR_CODES)) {
+			$i = Invoices::get($event->id_invoice);
+
+			if ($i->status !== $i::STATUS_ERROR) {
+				$i->set('status', $i::STATUS_ERROR);
+				$i->saveOnly(['status']);
+			}
+		}
 	}
 
 	public function reject(string $id, string $code): void

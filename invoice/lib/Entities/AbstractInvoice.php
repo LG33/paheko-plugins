@@ -12,6 +12,7 @@ use Paheko\Utils;
 use Paheko\UserException;
 
 use Paheko\Plugin\Invoice\InvoiceParser;
+use Paheko\Plugin\Invoice\Provider;
 
 use KD2\JSONSchema;
 
@@ -64,6 +65,25 @@ abstract class AbstractInvoice extends Entity
 	abstract public function getReference(): ?string;
 	abstract public function canEdit(): bool;
 	abstract public function canDelete(): bool;
+
+	public function refreshEvents(): void
+	{
+		if (!$this->provider_id) {
+			throw new \LogicException('This invoice has no provider_id');
+		}
+
+		$p = Provider::get();
+
+		if (!$p && $this->provider_id) {
+			throw new UserException('Aucune plateforme configurée, mais cette facture est liée à une plateforme');
+		}
+
+		if ($p::NAME !== $this->provider_name) {
+			throw new \LogicException('The configured provider doesn\'t match the invoice provider');
+		}
+
+		$p->refreshInvoiceEvents($this->provider_id);
+	}
 
 	public function exportAs(string $format, ?string $parent_format = null): string
 	{
