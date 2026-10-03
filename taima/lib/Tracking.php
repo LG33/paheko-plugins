@@ -544,7 +544,7 @@ class Tracking
 			'type'       => Transaction::TYPE_ADVANCED,
 			'id_year'    => $year->id(),
 			'reference'  => 'VALORISATION-TAIMA',
-			'id_creator' => $id_creatir,
+			'id_creator' => $id_creator,
 		]);
 
 		$report = self::getFinancialReport($year, $start, $end);
