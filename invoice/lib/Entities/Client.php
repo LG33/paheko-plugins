@@ -185,7 +185,7 @@ class Client extends Entity
 
 		$country = $source['country'] ?? $this->country;
 
-		if (($country === 'FR' || in_array($country, self::FR_DOM_CODES, true))
+		if ($this->getInvoicingCountry() === 'FR'
 			&& isset($source['fr_business_number'])) {
 			$source['business_number'] = Utils::normalizeBusinessNumber($country, $source['fr_business_number']);
 			$source['vat_number'] = $source['fr_vat_number'] ?? null;
@@ -208,6 +208,11 @@ class Client extends Entity
 	public function isBusiness(): bool
 	{
 		return isset($this->business_number) || isset($this->vat_number);
+	}
+
+	public function canChorusPro(): bool
+	{
+		return isset($this->business_number) && $this->getInvoicingCountry() === 'FR';
 	}
 
 	public function requiresEInvoicing(): bool
