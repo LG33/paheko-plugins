@@ -240,6 +240,7 @@
 						<!-- BT-84 Payment account identifier (IBAN) -->
 						<ram:IBANID>{$invoice.payment_instructions.credit_transfers.0.payment_account_identifier.value}</ram:IBANID>
 					</ram:PayeePartyCreditorFinancialAccount>
+					{/if}
 					{if $invoice.payment_instructions.credit_transfers.0.payment_service_provider_identifier}
 					<ram:PayeeSpecifiedCreditorFinancialInstitution>
 						<!-- BT-86 Payment service provider identifier (BIC) -->
