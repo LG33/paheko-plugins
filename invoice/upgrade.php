@@ -107,7 +107,7 @@ if (version_compare($old_version, '0.3.5', '<')) {
 	}
 }
 
-if (version_compare($old_version, '0.3.6', '<')) {
+if (version_compare($old_version, '0.3.7', '<')) {
 	$db->exec('
 		DROP TABLE IF EXISTS plugin_invoice_received_events;
 		DROP TABLE IF EXISTS plugin_invoice_events;
