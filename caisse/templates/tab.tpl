@@ -73,7 +73,7 @@
 			{/if}
 
 			<div class="actions">
-					<span class="id">Note #{$current_tab.id}</span>
+					<span class="id">Note n°{$current_tab.id}</span>
 					{linkbutton title="Reçu" label=null shape="print" target="_dialog" href="./receipt.php?tab=%d"|args:$current_tab.id}
 				{if $current_tab.user_id}
 					{linkbutton href="!users/details.php?id=%d"|args:$current_tab.user_id label="" shape="user" target="_blank" title="Ouvrir la fiche membre"}

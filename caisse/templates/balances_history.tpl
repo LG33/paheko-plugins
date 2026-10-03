@@ -30,7 +30,7 @@
 					{/if}
 				</td>
 				<th>{$row.date|date_short}</th>
-				<td class="num">{link href="tab.php?id=%d"|args:$row.id label="#%d"|args:$row.id target="_top"}</td>
+				<td class="num">{link href="tab.php?id=%d"|args:$row.id label=$row.id target="_top"}</td>
 				<td>{$row.name}</td>
 				<td class="money">{$row.amount|money_currency_html:true:true|raw}</td>
 				<td>{$row.method}</td>

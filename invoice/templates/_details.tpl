@@ -106,6 +106,6 @@
 
 	{if $invoice.id_transaction}
 	<dt>Écriture comptable</dt>
-	<dd>{link class="num" href="!acc/transactions/details.php?id=%d"|args:$invoice.id_transaction label="#%d"|args:$invoice.id_transaction}</dd>
+	<dd>{link class="num" href="!acc/transactions/details.php?id=%d"|args:$invoice.id_transaction label=$invoice.id_transaction}</dd>
 	{/if}
 </dl>

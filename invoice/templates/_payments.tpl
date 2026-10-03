@@ -6,7 +6,7 @@
 		{include file="common/dynamic_list_head.tpl" list=$payments disable_user_sort=true}
 		{foreach from=$payments->iterate() item="payment"}
 			<tr>
-				<td class="num">{link class="num" href="!acc/transactions/details.php?id=%d"|args:$payment.id label="#%d"|args:$payment.id}</td>
+				<td class="num">{link class="num" href="!acc/transactions/details.php?id=%d"|args:$payment.id label=$payment.id}</td>
 				<td>{$payment.date|date_short}</td>
 				<td>{$payment.label}</td>
 				<td class="money">{$payment.credit|raw|money_currency_html}</td>

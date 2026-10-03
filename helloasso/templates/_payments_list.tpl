@@ -12,7 +12,7 @@
 			<td>{$row.transferred}</td>
 			<td>{if $row.id_user}{linkbutton shape="user" label="Fiche membre" href="!users/details.php?id=%d"|args:$row.id_user}{/if}</td>
 			{if $list->hasColumn('id_transaction')}
-				<td>{if $row.id_transaction}{link class="num" label="#%d"|args:$row.id_transaction href="!acc/transactions/details.php?id=%d"|args:$row.id_transaction}{/if}</td>
+				<td>{if $row.id_transaction}{link class="num" label=$row.id_transaction href="!acc/transactions/details.php?id=%d"|args:$row.id_transaction}{/if}</td>
 			{/if}
 			<td class="actions">
 				{if $row.receipt_url}

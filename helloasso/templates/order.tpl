@@ -53,7 +53,7 @@
 			<p class="alert block"><strong>Paiement incomplet</strong><br />Il n'est pas possible de créer une écriture pour cette commande.</p>
 		{elseif $order.id_transaction}
 			<p class="status">
-				{link class="num" href="!acc/transactions/details.php?id=%d"|args:$order.id_transaction label="#%d"|args:$order.id_transaction}
+				{link class="num" href="!acc/transactions/details.php?id=%d"|args:$order.id_transaction label=$order.id_transaction}
 			</p>
 		{else}
 			<form method="post" action="">
