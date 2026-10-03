@@ -2,6 +2,10 @@
 
 {include file="../_nav.tpl" current="received"}
 
+{if $_GET.msg === 'SYNCED'}
+	<p class="confirm block">La sychronisation a été effectuée.</p>
+{/if}
+
 {if $list->count()}
 	{include file="common/dynamic_list_head.tpl"}
 	{foreach from=$list->iterate() item="doc"}

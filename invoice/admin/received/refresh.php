@@ -22,4 +22,4 @@ if (!$p) {
 
 $p->refresh();
 
-Utils::redirect('./');
+Utils::redirect('./?msg=SYNCED');
