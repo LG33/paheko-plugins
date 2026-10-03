@@ -185,7 +185,11 @@ class Client extends Entity
 
 		$country = $source['country'] ?? $this->country;
 
-		if ($this->getInvoicingCountry() === 'FR'
+		if (in_array($country, self::FR_DOM_CODES)) {
+			$country = 'FR';
+		}
+
+		if ($country === 'FR'
 			&& isset($source['fr_business_number'])) {
 			$source['business_number'] = Utils::normalizeBusinessNumber($country, $source['fr_business_number']);
 			$source['vat_number'] = $source['fr_vat_number'] ?? null;
@@ -282,7 +286,7 @@ class Client extends Entity
 
 		// See https://docs.peppol.eu/poacc/billing/3.0/codelist/ICD/ for scheme list
 		if (isset($person->electronic_address)) {
-			$default->scheme = strtok(':');
+			$default->scheme = strtok($person->electronic_address, ':');
 			$default->value = strtok('');
 
 			// Different object

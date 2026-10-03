@@ -3,12 +3,6 @@
 
 * Support des remises au niveau de la facture (pas par ligne)
 
-# Envoi de factures
-
-* Envoyer l'événement 212 "encaissée" avec le montant à l'enregistrement d'un paiement
-* Gérer événements, notamment :
-	* facture refusée : la passer en annulée : https://www.dolibarr.fr/forum/t/module-officiel-e-invoicing-ex-pdpconnectfr-facture-electronique-update-v-1-2-0/51552/246?u=bohwaz
-
 # Création d'écriture de facture
 
 * Création d'écritures depuis les factures (facture, paiements, remboursements)
@@ -28,6 +22,7 @@
 * Pouvoir créer un avoir manuellement (dans ce cas il faudra OBLIGATOIREMENT indiquer le numéro de l'ancienne facture + date d'émission, obligatoire pour Factur-X)
 * Support des factures d'acomptes (type 386) ? 
 * Pouvoir créer un nouvel avoir à partir de la facture, si l'avoir a été annulé
+* Envoyer l'événement 212 "encaissée" avec le montant à l'enregistrement d'un paiement
 
 # Trucs demandés, à surveiller
 

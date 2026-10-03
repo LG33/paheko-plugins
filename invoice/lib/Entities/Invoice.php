@@ -132,14 +132,14 @@ class Invoice extends AbstractInvoice
 
 	const STATUSES_COLORS = [
 		self::STATUS_DRAFT => 'tan',
-		self::STATUS_AWAITING_SEND => 'purple',
-		self::STATUS_AWAITING_VALIDATION => 'orange',
-		self::STATUS_AWAITING_PAYMENT => 'red',
-		self::STATUS_AWAITING_REFUND => 'red',
+		self::STATUS_AWAITING_SEND => 'greyblue',
+		self::STATUS_AWAITING_VALIDATION => 'purple',
+		self::STATUS_AWAITING_PAYMENT => 'purple',
+		self::STATUS_AWAITING_REFUND => 'purple',
 		self::STATUS_PAID => 'green',
 		self::STATUS_REFUNDED => 'green',
 		self::STATUS_CANCELLED => 'grey',
-		self::STATUS_ERROR => 'yellow',
+		self::STATUS_ERROR => 'red',
 		self::STATUS_ACCEPTED => 'green',
 	];
 
