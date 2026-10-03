@@ -4,8 +4,8 @@
 	{if $session->canAccess($session::SECTION_ACCOUNTING, $session::ACCESS_WRITE)}
 	<aside>
 		{linkbutton shape="eye" label="Visualiser" href="?id=%d&print"|args:$invoice.id target="_dialog"}
-		{if $invoice.provider_id}
-			{linkbutton shape="history" label="Voir les événements" href="events.php?provider=%s&invoice_id=%s"|args:$invoice.provider_name:$invoice.provider_id target="_dialog"}
+		{if $invoice.provider_id || $invoice.status !== $invoice::STATUS_DRAFT}
+			{linkbutton shape="history" label="Voir les événements" href="events.php?id=%d"|args:$invoice.id target="_dialog"}
 		{/if}
 
 		{if $invoice->type !== $invoice::TYPE_CREDIT}
@@ -124,6 +124,12 @@
 			</div>
 		{/if}
 	{/if}
+{/if}
+
+{if $invoice.sent_date}
+<p class="actions">
+	{button shape="mail" name="send_email" label="Renvoyer par e-mail" type="submit"}
+</p>
 {/if}
 
 {include file="./_details.tpl"}

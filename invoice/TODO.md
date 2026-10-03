@@ -1,8 +1,6 @@
 
 * Test PDF weasyprint (HS)
-* ajouter les envois de mail comme événements dans events
-	* pouvoir renvoyer une facture par mail
-* Fix datetime timezone from superpdp (returned as UTC)
+
 * lier les événements avec les id factures dans la synchro SuperPDP
 * ajouter un bouton pour refresh les derniers événements, depuis la liste des événements d'une facture émise
 

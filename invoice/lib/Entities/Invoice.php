@@ -476,6 +476,7 @@ class Invoice extends AbstractInvoice
 
 		if ($save) {
 			$this->saveOnly(['number', 'status', 'content', 'year']);
+			$this->addEventMessage('Validation');
 		}
 	}
 
@@ -493,6 +494,8 @@ class Invoice extends AbstractInvoice
 		$this->setSentStatus();
 		$this->set('sent_date', new Date);
 		$this->saveOnly(['status', 'sent_date']);
+
+		$this->addEventMessage('Marqué comme envoyé');
 	}
 
 	/**
@@ -552,6 +555,8 @@ class Invoice extends AbstractInvoice
 		$this->set('provider_name', Provider::name());
 		$this->set('sent_date', $data->date);
 		$this->saveOnly(['status', 'sent_date', 'provider_id', 'provider_name']);
+
+		$this->addEventMessage('Facture envoyée à ' . Provider::name());
 	}
 
 	public function sendEmail(): void
@@ -579,9 +584,21 @@ class Invoice extends AbstractInvoice
 			'content_html' => $html,
 		]);
 
+		$this->addEventMessage('Facture envoyée au client par e-mail');
+
 		if ($this->canMarkAsSent()) {
 			$this->markAsSent();
 		}
+	}
+
+	public function addEventMessage(string $message)
+	{
+		$event = new Event;
+		$event->id_invoice = $this->id();
+		$event->created = new \DateTime();
+		$event->code = null;
+		$event->description = $message;
+		$event->save();
 	}
 
 	public function markAsPaid(): void
@@ -596,6 +613,7 @@ class Invoice extends AbstractInvoice
 
 		$this->set('status', self::STATUS_PAID);
 		$this->saveOnly(['status']);
+		$this->addEventMessage('Facture marquée comme payée');
 	}
 
 	public function markAsUnpaid(): void
@@ -610,6 +628,7 @@ class Invoice extends AbstractInvoice
 
 		$this->set('status', self::STATUS_AWAITING_PAYMENT);
 		$this->saveOnly(['status']);
+		$this->addEventMessage('Facture marquée comme à payer');
 	}
 
 	public function markAsRefunded(): void
@@ -624,6 +643,7 @@ class Invoice extends AbstractInvoice
 
 		$this->set('status', self::STATUS_REFUNDED);
 		$this->saveOnly(['status']);
+		$this->addEventMessage('Avoir marqué comme remboursé');
 	}
 
 	/**
@@ -645,6 +665,7 @@ class Invoice extends AbstractInvoice
 
 		$this->set('status', self::STATUS_CANCELLED);
 		$this->saveOnly(['status']);
+		$this->addEventMessage('Annulation');
 
 		$db->commit();
 
@@ -684,6 +705,7 @@ class Invoice extends AbstractInvoice
 		$new->set('label', 'Avoir pour la facture ' . $this->getReference());
 		$new->set('id_invoice', $this->id());
 		$new->saveAsCopyOf($this, true);
+		$new->addEventMessage('Création comme avoir');
 		return $new;
 	}
 
@@ -710,6 +732,7 @@ class Invoice extends AbstractInvoice
 		$this->set('status', self::STATUS_ACCEPTED);
 		$this->set('id_invoice', $new->id());
 		$this->saveOnly(['status', 'id_invoice']);
+		$this->addEventMessage('Devis accepté');
 
 		$db->commit();
 

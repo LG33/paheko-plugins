@@ -31,6 +31,11 @@
 		<dd>{$invoice.provider_name} (référence&nbsp;: {$invoice.provider_id})</dd>
 	{/if}
 
+	{if $invoice.sent_date}
+		<dt>Date d'envoi</dt>
+		<dd>{$invoice.sent_date|date_short}</dd>
+	{/if}
+
 	{if isset($client)}
 		<dt>Rester à payer</dt>
 		<dd>{$invoice->getDueAmount()|money_currency:true|raw}</dd>
