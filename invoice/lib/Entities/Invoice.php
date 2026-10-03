@@ -426,14 +426,15 @@ class Invoice extends AbstractInvoice
 
 		if (!$this->isQuote()) {
 			$config = Config::getInstance();
-			$this->assert(!empty($config->org_address), 'L\'adresse de votre organisation n\'est pas renseignée.');
-			$this->assert(!empty($config->org_post_code), 'Le code postal de votre organisation n\'est pas renseigné.');
-			$this->assert(!empty($config->org_city), 'La ville de votre organisation n\'est pas renseignée.');
+			$help_suffix = ' Vous pouvez l\'indiquer dans le menu Configuration.';
+			$this->assert(!empty($config->org_address), 'L\'adresse de votre organisation n\'est pas renseignée.' . $help_suffix);
+			$this->assert(!empty($config->org_post_code), 'Le code postal de votre organisation n\'est pas renseigné.' . $help_suffix);
+			$this->assert(!empty($config->org_city), 'La ville de votre organisation n\'est pas renseignée.' . $help_suffix);
 
 			$this->assert($this->paid_total <= $this->total, 'Le montant déjà payé doit être inférieur ou égal au total de la facture. Merci de corriger le montant déjà payé en modifiant la facture.');
 
 			if ($this->client()->requiresEInvoicing()) {
-				$this->assert(!empty($config->org_business_number), 'Votre organisation n\'a indiqué aucun numéro d\'entreprise (SIRET) dans la configuration générale.');
+				$this->assert(!empty($config->org_business_number), 'Votre organisation n\'a pas de numéro d\'entreprise (SIRET).' . $help_suffix);
 
 				if ($this->client()->getInvoicingCountry() === 'FR') {
 					$this->assert(isset($this->operation_type), 'Merci d\'indiquer la nature de la facture');
