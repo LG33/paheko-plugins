@@ -37,7 +37,7 @@
 * Récupération d'anciennes factures émises depuis la PA
 * Pouvoir voir toutes les factures d'un client
 * Pouvoir associer un code de compte à un client (s'il n'existe pas dans le plan comptable cible, le créer)
-* Pouvoir créer un avoir manuellement (dans ce cas il faudra indiquer numéro de l'ancienne facture + date d'émission, obligatoire pour Factur-X)
+* Pouvoir créer un avoir manuellement (dans ce cas il faudra OBLIGATOIREMENT indiquer le numéro de l'ancienne facture + date d'émission, obligatoire pour Factur-X)
 * Support des factures d'acomptes (type 386) ? 
 * Pouvoir créer un nouvel avoir à partir de la facture, si l'avoir a été annulé
 

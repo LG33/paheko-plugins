@@ -73,7 +73,6 @@
 				<h3>Statut&nbsp;: à envoyer au client</h3>
 				<p>
 					{button shape="mail" name="send_email" label="Envoyer par e-mail" type="submit" class="main"}
-					{linkbutton shape="download" label="Télécharger" href="?id=%d&download"|args:$invoice.id}
 					{button shape="check" name="mark_sent" label="Marquer comme envoyé" type="submit"}
 				</p>
 			</div>
@@ -99,7 +98,6 @@
 						{button shape="mail" name="send_email" label="Envoyer par e-mail" type="submit"}
 					{else}
 						{button shape="mail" name="send_email" label="Envoyer par e-mail" type="submit" class="main"}
-						{linkbutton shape="download" label="Télécharger" href="?id=%d&download"|args:$invoice.id}
 						{button shape="check" name="mark_sent" label="Marquer comme envoyée" type="submit"}
 					{/if}
 				</p>
