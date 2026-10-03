@@ -7,6 +7,7 @@ use Paheko\Plugin\Invoice\Entities\Invoice;
 use Paheko\Plugin\Invoice\Entities\ReceivedInvoice;
 
 use Paheko\Config;
+use Paheko\DB;
 use Paheko\Utils;
 use Paheko\UserException;
 use Paheko\Security;
@@ -385,11 +386,29 @@ class SuperPDP extends AbstractProvider
 
 	protected function addEvent(stdClass $data): void
 	{
+		static $invoices = [];
+		static $received_invoices = [];
+
+		$db = DB::getInstance();
+
+		// Try to find matching invoice
+		$invoices[$data->invoice_id] ??= $db->firstColumn('SELECT id FROM plugin_invoice_invoices WHERE provider_name = ? AND provider_id = ?;', $this::NAME, (string)$data->invoice_id) ?: null;
+
+		if (null === $invoices[$data->invoice_id]) {
+			$received_invoices[$data->invoice_id] ??= $db->firstColumn('SELECT id FROM plugin_invoice_received WHERE provider_name = ? AND provider_id = ?;', $this::NAME, (string)$data->invoice_id) ?: null;
+		}
+
+		$config = Config::getInstance();
+		$date = new \DateTime($data->created_at);
+		$date->setTimeZone(new \DateTimeZone($config->timezone));
+
 		$event = new Event;
+		$event->id_invoice = $invoices[$data->invoice_id];
+		$event->id_received_invoice = $received_invoices[$data->invoice_id] ?? null;
 		$event->provider_name = self::NAME;
 		$event->provider_id = (string)$data->id;
 		$event->provider_invoice_id = (string)$data->invoice_id;
-		$event->created = new \DateTime($data->created_at);
+		$event->created = $date;
 		$event->code = $data->status_code;
 		$event->description = $data->status_text;
 		$event->data = $data;
