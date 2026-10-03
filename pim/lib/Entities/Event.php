@@ -4,6 +4,7 @@ namespace Paheko\Plugin\PIM\Entities;
 
 use Paheko\Plugin\PIM\ChangesTracker;
 use Paheko\Plugin\PIM\Events;
+use Paheko\DB;
 use Paheko\Entity;
 use Paheko\UserException;
 use Paheko\Utils;
