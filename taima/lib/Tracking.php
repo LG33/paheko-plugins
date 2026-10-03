@@ -519,7 +519,7 @@ class Tracking
 		return $list;
 	}
 
-	static public function createReport(Year $year, Date $start, Date $end, int $id_creator): Transaction
+	static public function createReport(Year $year, Date $start, Date $end, ?int $id_creator): Transaction
 	{
 		$date = new Date;
 
@@ -538,15 +538,14 @@ class Tracking
 
 		$t = Transactions::create();
 		$t->import([
-			'date' => $date,
-			'label' => 'Valorisation du bénévolat',
-			'notes' => 'Écriture créée par l\'extension de suivi du temps',
-			'type' => Transaction::TYPE_ADVANCED,
-			'id_year' => $year->id(),
-			'reference' => 'VALORISATION-TAIMA',
+			'date'       => $date,
+			'label'      => 'Valorisation du bénévolat',
+			'notes'      => 'Écriture créée par l\'extension de suivi du temps',
+			'type'       => Transaction::TYPE_ADVANCED,
+			'id_year'    => $year->id(),
+			'reference'  => 'VALORISATION-TAIMA',
+			'id_creator' => $id_creatir,
 		]);
-
-		$t->id_creator = $id_creator;
 
 		$report = self::getFinancialReport($year, $start, $end);
 
