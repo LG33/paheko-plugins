@@ -109,7 +109,13 @@ class SuperPDP extends AbstractProvider
 	): void
 	{
 		$oauth = new Client($id, $secret, self::TOKEN_URL);
-		$r = $oauth->fetchToken();
+
+		try {
+			$r = $oauth->fetchToken();
+		}
+		catch (\RuntimeException $e) {
+			throw new UserException('Erreur de connexion : ' . $e->getMessage(), 0, $e);
+		}
 
 		$this->access_token= $r->access_token;
 		$this->expiry = time() + ($r->expires_in ?? 3000);
