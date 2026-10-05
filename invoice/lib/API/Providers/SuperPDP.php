@@ -13,6 +13,7 @@ use Paheko\Config;
 use Paheko\DB;
 use Paheko\Utils;
 use Paheko\UserException;
+use Paheko\Users\Session;
 use Paheko\Security;
 
 use Paheko\Entities\Plugin;
@@ -22,8 +23,10 @@ use KD2\HTTP;
 
 use stdClass;
 
-use const Paheko\SUPERPDP_CLIENT_ID;
-use const Paheko\SUPERPDP_CLIENT_SECRET;
+use const Paheko\Plugin\Invoice\{
+	SUPERPDP_CLIENT_ID,
+	SUPERPDP_CLIENT_SECRET
+};
 
 class SuperPDP extends AbstractProvider
 {
@@ -53,9 +56,9 @@ class SuperPDP extends AbstractProvider
 		'fr:501', // irrecevable
 	];
 
-	static public function hasFactorySettings(): bool
+	static public function hasFactoryCredentials(): bool
 	{
-		return defined('Paheko\SUPERPDP_CLIENT_SECRET') && defined('Paheko\SUPERPDP_CLIENT_ID');
+		return defined('Paheko\Plugin\Invoice\SUPERPDP_CLIENT_SECRET') && defined('Paheko\Plugin\Invoice\SUPERPDP_CLIENT_ID');
 	}
 
 	public function __construct(Plugin $plugin)
@@ -65,12 +68,15 @@ class SuperPDP extends AbstractProvider
 		$this->expiry =  $config->superpdp_expiry ?? null;
 
 		if (isset($config->superpdp_access_token)) {
-			$this->client_id = Security::decryptWithPassword(null, $config->superpdp_client_id);
 			$this->access_token = Security::decryptWithPassword(null, $config->superpdp_access_token);
 		}
 
 		if (isset($config->superpdp_refresh_token)) {
 			$this->refresh_token = Security::decryptWithPassword(null, $config->superpdp_refresh_token);
+		}
+
+		if (isset($config->superpdp_client_id)) {
+			$this->client_id = Security::decryptWithPassword(null, $config->superpdp_client_id);
 		}
 
 		if (isset($config->superpdp_client_secret)) {
@@ -139,36 +145,55 @@ class SuperPDP extends AbstractProvider
 	/**
 	 * Return TRUE is auth was done, or FALSE if user is redirected, and script execution should stop
 	 */
-	public function startFactoryAuth(): bool
+	public function handleFactoryAuth(Session $session, bool $allow_start): bool
 	{
-		$url = Utils::getSelfURI();
-		$oauth = new Client(SUPERPDP_CLIENT_ID, SUPERPDP_CLIENT_SECRET, self::TOKEN_URL, self::AUTH_URL, $url);
-
-		if (isset($_GET['code'])) {
-			$session->start(true);
-			$r = $oauth->handleResponse($_SESSION);
-			$session->close();
-
-			$this->access_token= $r->access_token;
-			$this->expiry = time() + ($r->expires_in ?? 3000);
-
-			$this->verifyBusinessNumber();
-
-			$this->plugin->setConfigProperty('superpdp_access_token', Security::encryptWithPassword(null, $r->access_token));
-			$this->plugin->setConfigProperty('superpdp_expiry', time() + ($r->expires_in ?? 3000));
-			$this->plugin->setConfigProperty('superpdp_refresh_token', Security::encryptWithPassword(null, $r->refresh_token));
-			$this->plugin->save();
-			return true;
+		if (!$this->hasFactoryCredentials()) {
+			throw new \LogicException('No credentials have been set');
 		}
 
-		$config = Config::getInstance();
+		$url = Utils::getSelfURL();
+		$oauth = new Client(SUPERPDP_CLIENT_ID, SUPERPDP_CLIENT_SECRET, self::TOKEN_URL, self::AUTH_URL, $url);
+
 		$session->start(true);
-		$url = $oauth->getAuthorizationURL($_SESSION, [
-			'login_hint' => $config->org_email,
-			'superpdp_company_number' => substr($config->org_business_number ?? '', 0, 9),
-			'superpdp_company_number_scheme' => 'fr_siren',
-		]);
-		$session->close();
+
+		try {
+			try {
+				$r = $oauth->handleResponse($_SESSION);
+			}
+			catch (\UnexpectedValueException $e) {
+				throw new UserException('Erreur à la connexion : ' . $e->getMessage(), 0, $e);
+			}
+			catch (\RuntimeException $e) {
+				throw new UserException('Erreur de connexion : ' . $e->getMessage(), 0, $e);
+			}
+
+			if ($r) {
+				$this->access_token = $r->access_token;
+				$this->expiry = time() + ($r->expires_in ?? 3000);
+
+				$this->verifyBusinessNumber();
+
+				$this->plugin->setConfigProperty('superpdp_access_token', Security::encryptWithPassword(null, $r->access_token));
+				$this->plugin->setConfigProperty('superpdp_expiry', time() + ($r->expires_in ?? 3000));
+				$this->plugin->setConfigProperty('superpdp_refresh_token', Security::encryptWithPassword(null, $r->refresh_token));
+				$this->plugin->save();
+				return true;
+			}
+
+			if (!$allow_start) {
+				throw new \LogicException('Cannot start factory auth');
+			}
+
+			$config = Config::getInstance();
+			$url = $oauth->getAuthorizationURL($_SESSION, [
+				'login_hint' => $config->org_email,
+				//'superpdp_company_number' => substr($config->org_business_number ?? '', 0, 9),
+				//'superpdp_company_number_scheme' => 'fr_siren',
+			]);
+		}
+		finally {
+			$session->close();
+		}
 
 		Utils::redirect($url);
 		return false;
@@ -185,7 +210,17 @@ class SuperPDP extends AbstractProvider
 			return;
 		}
 
-		$oauth = new Client($this->client_id, null, self::TOKEN_URL);
+		$client_id = $this->client_id;
+
+		if (!$client_id) {
+			if (!$this->hasFactoryCredentials()) {
+				throw new \LogicException('Missing client_id');
+			}
+
+			$client_id = SUPERPDP_CLIENT_ID;
+		}
+
+		$oauth = new Client($client_id, null, self::TOKEN_URL);
 		$r = $oauth->refreshToken($this->refresh_token);
 
 		$this->plugin->setConfigProperty('superpdp_access_token', Security::encryptWithPassword(null, $r->access_token));
@@ -196,14 +231,14 @@ class SuperPDP extends AbstractProvider
 		}
 	}
 
-	public function getCredit(): ?int
+	public function verifyCredit(): ?string
 	{
-		if (!Plugins::hasSignal('superpdp.credit.get')) {
+		if (!Plugins::hasSignal('superpdp.credit.verify')) {
 			return null;
 		}
 
-		$signal = Plugins::fire('superpdp.credit.get');
-		return $signal->getOut('credit') ?? 0;
+		$signal = Plugins::fire('superpdp.credit.verify');
+		return $signal->getOut('message');
 	}
 
 	public function consumeCredits(int $credits): void
@@ -268,7 +303,7 @@ class SuperPDP extends AbstractProvider
 			$local_number = substr($local_number ?? '', 0, 9);
 
 			if ($local_number !== $r->number) {
-				throw new UserException(sprintf('Le numéro de SIREN dans SuperPDP (%s) ne correspond pas à celui renseigné dans la configuration (%s).', $r->number, $local_number));
+				throw new UserException(sprintf('Le numéro de SIREN dans SuperPDP (%s) ne correspond pas à celui renseigné dans la configuration (%s). Merci de modifier le numéro de SIREN dans la configuration avant de recommencer.', $r->number, $local_number));
 			}
 		}
 		elseif ($r->number_scheme === 'be_numero_entreprise') {
@@ -312,10 +347,15 @@ class SuperPDP extends AbstractProvider
 
 	public function send(Invoice $invoice): stdClass
 	{
+		if ($msg = $this->verifyCredit()) {
+			throw new UserException($msg);
+		}
+
 		$export = $invoice->exportAs('cii');
 		$url = sprintf('v1.beta/invoices?external_id=%d', $invoice->id);
 
 		$r = $this->api('POST', $url, 'text/xml', $export);
+		$this->consumeCredits(1);
 
 		foreach ($r->events ?? [] as $e) {
 			$this->addEvent($e);
@@ -354,6 +394,7 @@ class SuperPDP extends AbstractProvider
 		$url = sprintf('v1.beta/invoices?%s', http_build_query($params));
 		$r = $this->api('GET', $url);
 		$last_id = null;
+		$credits = 0;
 
 		foreach ($r->data ?? [] as $data) {
 			$i = new ReceivedInvoice;
@@ -361,17 +402,22 @@ class SuperPDP extends AbstractProvider
 			$i->provider_name = self::NAME;
 			$i->importFromJSON($data);
 
-			$i->save();
+			$i->save(true, true); // use INSERT IGNORE
 
 			// Download original file
 			$d = $this->api('GET', sprintf('v1.beta/invoices/%s?format=original', $data->id));
 			$i->storeFile($d);
 
 			$last_id = $data->id;
+			$credits++;
 		}
 
 		if ($last_id) {
 			$this->plugin->setConfigProperty('superpdp_last_invoice_id', $last_id);
+		}
+
+		if ($credits) {
+			$this->consumeCredits($credits);
 		}
 
 		$this->fetchEvents();

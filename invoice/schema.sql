@@ -87,6 +87,8 @@ CREATE TABLE IF NOT EXISTS plugin_invoice_received (
 	format TEXT NOT NULL
 );
 
+CREATE UNIQUE INDEX IF NOT EXISTS plugin_invoice_received_provider ON plugin_invoice_received (provider_name, provider_id);
+
 CREATE TABLE IF NOT EXISTS plugin_invoice_events (
 	id INTEGER NOT NULL PRIMARY KEY,
 	id_invoice INTEGER NULL REFERENCES plugin_invoice_invoices (id) ON DELETE CASCADE,

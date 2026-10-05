@@ -5,19 +5,33 @@
 {form_errors}
 
 
-<form method="post" action="">
+<form method="post" action="config_provider.php">
 
 <div class="help block">
 	<p>La connexion à SuperPDP permet de recevoir et transmettre des factures électroniques via cette plateforme agréée.</p>
 	<p>{linkbutton shape="help" label="Aide sur la facturation électronique" href=$url_help target="_dialog"}</p>
 </div>
 
-{if $plugin_config.superpdp_client_id}
+{if $plugin_config.superpdp_access_token}
 	<p class="confirm block">Vous êtes connecté à SuperPDP.</p>
 
 	<p class="submit">
 		{button type="submit" name="logout" label="Déconnexion" shape="delete"}
 		{csrf_field key=$csrf_key}
+	</p>
+{elseif !$_GET.local && $has_factory_credentials}
+	<fieldset>
+		<legend>Connexion à SuperPDP</legend>
+		<h3>Cliquez ici pour créer ou connecter votre compte SuperPDP&nbsp;:</h3>
+		<p class="submit">
+			{button type="submit" name="login" label="Connexion à SuperPDP" shape="right" class="main"}
+			{csrf_field key=$csrf_key}
+		</p>
+	</fieldset>
+
+	<p>Si vous préférez utiliser votre propre clé d'application, cliquez ici :</p>
+	<p>
+		{linkbutton shape="settings" href="?local=1" label="Utiliser ma propre clé d'application"}
 	</p>
 {else}
 	<div class="help block">

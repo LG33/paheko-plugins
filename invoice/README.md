@@ -114,32 +114,37 @@ On peut valider un Factur-X Chorus Pro ici : https://choruspay.fr/facturx/valide
 
 Il est possible d'avoir un compte SuperPDP qui gérera la facturation de toutes les associations (en mode usine/factory).
 
-Pour cela il faut définir les constantes suivantes dans config.local.php :
+1. créer une application sur SuperPDP
+2. noter client_id et client_secret dans le `config.local.php` de Paheko :
 
 ```
-const SUPERPDP_CLIENT_ID = 'xxx';
-const SUPERPDP_CLIENT_SECRET = 'xxxsecret';
+define('Paheko\Plugin\Invoice\SUPERPDP_CLIENT_ID', 'xxx');
+define('Paheko\Plugin\Invoice\SUPERPDP_CLIENT_SECRET', 'xxx');
 ```
 
 Il est aussi possible de définir des signaux système permettant de gérer un quota de facturation :
 
 ```php
 use Paheko\Entities\Signal;
+use Paheko\Utils;
 
 const SYSTEM_SIGNALS = [
 	['superpdp.credit.get' => 'superpdp_credit_get'],
-	['superpdp.credit.consume' => 'superpdp_credit_consume'],
+	['superpdp.credit.verify' => 'superpdp_credit_verify'],
 ];
 
-function superpdp_credit_get(Signal $signal)
+function superpdp_credit_verify(Signal $signal)
 {
 	// This is just an example code
 	$db = MySQL::getInstance();
 	$row = $db->firstColumn('SELECT superpdp_invoice_credit FROM organizations WHERE id = ?;', CURRENT_ORG_ID);
 
-	// credit is an integer: how many invoices the user can still send or receive
-	// if credit is empty the user won't be able to use SuperPDP
-	$signal->setOut('credit', $row->superpdp_invoice_credit);
+	if ($row->superpdp_invoice_credit <= 0) {
+		$signal->setOut('message', 'Vous n\'avez plus de crédits pour envoyer des factures. Merci de renouveler votre abonnement.');
+		// or you could also redirect to the payment page to get more credit
+		//Utils::redirect('https://mypaheko.example.org/org/e_invoicing.php?msg=EXHAUSTED');
+	}
+
 	$signal->stop();
 }
 

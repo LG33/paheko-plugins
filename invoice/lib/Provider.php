@@ -17,7 +17,7 @@ class Provider
 	{
 		self::$plugin = $plugin;
 
-		if ($plugin->getConfig('superpdp_client_id')) {
+		if ($plugin->getConfig('superpdp_access_token')) {
 			self::$name = SuperPDP::NAME;
 		}
 	}
@@ -29,7 +29,7 @@ class Provider
 
 	static public function get(): ?AbstractProvider
 	{
-		if (self::$plugin->getConfig('superpdp_client_id')) {
+		if (self::$plugin->getConfig('superpdp_access_token')) {
 			self::$provider ??= new SuperPDP(self::$plugin);
 		}
 

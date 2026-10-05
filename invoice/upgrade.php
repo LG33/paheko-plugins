@@ -134,3 +134,7 @@ if (version_compare($old_version, '0.3.7', '<')) {
 		CREATE INDEX IF NOT EXISTS plugin_invoice_events_id_received_invoice ON plugin_invoice_events(id_received_invoice);
 	');
 }
+
+if (version_compare($old_version, '0.3.8', '<')) {
+	$db->exec('CREATE UNIQUE INDEX IF NOT EXISTS plugin_invoice_received_provider ON plugin_invoice_received (provider_name, provider_id);');
+}
