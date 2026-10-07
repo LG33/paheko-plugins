@@ -66,7 +66,7 @@ class Shortcut extends Entity
 		$source ??= $_POST;
 
 		if (!empty($source['delete_icon'])) {
-			$source['icon'] = '0';
+			$this->deleteIcon();
 		}
 
 		parent::importForm($source);
@@ -75,13 +75,6 @@ class Shortcut extends Entity
 	public function getIconPath(): ?string
 	{
 		return Plugins::getStorageRoot('shortcuts') . '/' . $this->id();
-	}
-
-	protected function beforeSave(array $modified): void
-	{
-		if (!$this->icon && $this->isModified('icon')) {
-			$this->deleteIcon();
-		}
 	}
 
 	protected function beforeSelfCheck(): void
@@ -98,12 +91,12 @@ class Shortcut extends Entity
 	{
 		$f = Files::get($this->getIconPath());
 
-		if (!$f) {
-			return;
+		if ($f) {
+			$f->delete();
 		}
 
-		$f->delete();
 		$this->set('shape', 'help');
+		$this->set('icon', false);
 	}
 
 	public function uploadIcon(): void
