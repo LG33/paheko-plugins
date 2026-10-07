@@ -115,7 +115,8 @@ On peut valider un Factur-X Chorus Pro ici : https://choruspay.fr/facturx/valide
 Il est possible d'avoir un compte SuperPDP qui gérera la facturation de toutes les associations (en mode usine/factory).
 
 1. créer une application sur SuperPDP
-2. noter client_id et client_secret dans le `config.local.php` de Paheko :
+2. dans le champ "URLs de redirection" indiquer l'adresse `http://[mon adresse d'asso]/admin/p/invoice/config_provider.php`
+3. noter client_id et client_secret dans le `config.local.php` de Paheko :
 
 ```
 define('Paheko\Plugin\Invoice\SUPERPDP_CLIENT_ID', 'xxx');

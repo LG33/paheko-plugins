@@ -98,7 +98,6 @@
 				<p>
 					{if $provider_name && $client->requiresEInvoicing()}
 						{button shape="export" name="send_provider" label="Envoyer à %s"|args:$provider_name type="submit" class="main"}
-						{button shape="mail" name="send_email" label="Envoyer par e-mail" type="submit"}
 					{else}
 						{button shape="mail" name="send_email" label="Envoyer par e-mail" type="submit" class="main"}
 						{button shape="check" name="mark_sent" label="Marquer comme envoyée" type="submit"}

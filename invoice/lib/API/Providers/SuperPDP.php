@@ -16,6 +16,7 @@ use Paheko\UserException;
 use Paheko\Users\Session;
 use Paheko\Security;
 
+use Paheko\Plugins;
 use Paheko\Entities\Plugin;
 
 use KD2\HTTP\OAuth\Client;
