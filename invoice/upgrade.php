@@ -136,5 +136,6 @@ if (version_compare($old_version, '0.3.7', '<')) {
 }
 
 if (version_compare($old_version, '0.3.8', '<')) {
+	$db->exec('DELETE FROM plugin_invoice_received WHERE provider_name IS NOT NULL;');
 	$db->exec('CREATE UNIQUE INDEX IF NOT EXISTS plugin_invoice_received_provider ON plugin_invoice_received (provider_name, provider_id);');
 }
