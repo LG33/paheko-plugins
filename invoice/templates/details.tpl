@@ -45,10 +45,11 @@
 <form method="post" action="">
 
 {if $_GET.msg === 'ACCEPTED'}
-	<p class="confirm block">
-		Le devis a été accepté, voici la facture créée à partir du devis.<br />
-		Vérifiez que la facture est conforme avant de la valider.
-	</p>
+	<div class="confirm block">
+		<h3>Le devis a été accepté, voici la facture créée à partir du devis.</h3>
+		<p>Vérifiez que la facture est conforme à la commande avant de la valider.</p>
+		<p>Le devis reste disponible dans la liste des documents.</p>
+	</div>
 {elseif $_GET.msg === 'CREDIT'}
 	<p class="confirm block">
 		La facture a été annulée, voici l'avoir correspondant.<br />
