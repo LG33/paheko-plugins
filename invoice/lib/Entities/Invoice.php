@@ -247,6 +247,7 @@ class Invoice extends AbstractInvoice
 		$invoice->set('paid_total', 0);
 		$invoice->set('provider_id', null);
 		$invoice->set('provider_name', null);
+		$invoice->set('sent_date', null);
 		$invoice->set('issue_date', new \KD2\DB\Date);
 		$invoice->set('due_date', new \KD2\DB\Date('+1 month'));
 
