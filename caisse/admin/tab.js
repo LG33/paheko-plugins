@@ -6,6 +6,7 @@ var list = $('.pos-tabs ul li');
 
 function show_hidden_tabs() {
 	$('.pos-tabs')[0].classList.add('open');
+	$('.pos-tabs .collapsed').forEach(e => e.classList.remove('collapsed'));
 	return false;
 }
 
