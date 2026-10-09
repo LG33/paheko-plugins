@@ -218,7 +218,7 @@ nav.actions div {
 .pos-tabs ul {
 	display: flex;
 	align-items: stretch;
-	justify-content: stretch;
+	justify-content: start;
 	flex-wrap: wrap;
 	border: none;
 	max-height: 3.9rem;
@@ -229,12 +229,14 @@ nav.actions div {
 	gap: .2rem;
 }
 
+/* Make the last element in the line not grow the whole line */
 .pos-tabs ul::after {
   content: '';
   flex-grow: 1000000000;
 }
 
-.pos-tabs li {
+/* Only grow elements once we calculated the hidden ones */
+.pos-tabs.grow li {
 	flex-grow: 1;
 }
 

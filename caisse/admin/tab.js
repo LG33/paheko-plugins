@@ -22,7 +22,8 @@ for (var elm of list) {
 	}
 	// Second row, and fits before the "show all" button
 	else if (elm.offsetTop >= 10
-		&& (elm.offsetLeft + elm.offsetWidth + show_button.offsetWidth + 30) >= parent_width)  {
+		&& (elm.offsetLeft + elm.offsetWidth + show_button.offsetWidth) >= parent_width)  {
+		console.log(elm.offsetLeft, elm.offsetWidth, show_button.offsetWidth, parent_width)
 		hide = true;
 	}
 
