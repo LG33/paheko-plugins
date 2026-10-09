@@ -1,8 +1,19 @@
-{include file="_head.tpl"}
+{include file="_head.tpl" hide_title=true}
 
-<nav class="tabs">
+<nav class="actions">
+	<div>
+		{linkbutton href="session.php?id=%d"|args:$pos_session.id label="Résumé" shape="menu"}
+	{if !$pos_session.closed}
+		{linkbutton href="session_close.php?id=%d"|args:$pos_session.id label="Clôturer la caisse" shape="delete"}
+	{/if}
+	</div>
+
+	<h3>
+		{$title}
+	</h3>
+
 	{if $debt_balance || $has_credit_methods || $session->canAccess($session::SECTION_ACCOUNTING, $session::ACCESS_ADMIN)}
-	<aside>
+	<div>
 		{if $debt_balance}
 			{assign var="debt_total" value=$debt_balance|abs|money_currency_text}
 			{linkbutton href="balances.php?type=2" label="Ardoises : %s"|args:$debt_total shape="history"}
@@ -15,32 +26,28 @@
 		{if $session->canAccess($session::SECTION_ACCOUNTING, $session::ACCESS_ADMIN)}
 			{linkbutton href="manage/" label="Gestion et statistiques" shape="settings"}
 		{/if}
-	</aside>
+	</div>
 	{/if}
-
-	{if !$pos_session.closed}
-		{linkbutton href="?session=%d&new"|args:$pos_session.id label="Nouvelle note" shape="plus"}
-		{linkbutton href="session.php?id=%d"|args:$pos_session.id label="Résumé" shape="menu"}
-		{linkbutton href="session_close.php?id=%d"|args:$pos_session.id label="Clôturer la caisse" shape="delete"}
-	{else}
-		{linkbutton href="session.php?id=%d"|args:$pos_session.id label="Résumé" shape="menu"}
-	{/if}
-
-	<aside>{linkbutton class="plus" shape="eye" href="" label="Afficher toutes les notes" id="showBtn"}</aside>
-	<nav class="pos-tabs">
-		<ul>
-	{foreach from=$tabs item="tab"}
-		<li class="tab {if $tab.id == $tab_id}current{/if} {if $tab.closed}closed{/if}">
-			<a href="{$self_url_no_qs}?id={$tab.id}">
-				{if $tab.name}{$tab.name} — {/if}
-				{if $tab.total}{$tab.total|escape|money_currency} — {/if}
-				{$tab.opened|date_hour}
-			</a>
-		</li>
-	{/foreach}
-		</ul>
-	</nav>
 </nav>
+
+<nav class="pos-tabs">
+	<ul>
+	{if !$pos_session.closed}
+		<li>{linkbutton href="?session=%d&new"|args:$pos_session.id label="Nouvelle note" shape="plus"}</li>
+	{/if}
+{foreach from=$tabs item="tab"}
+	<li class="tab {if $tab.id == $tab_id}current{/if} {if $tab.closed}closed{/if}">
+		<a href="{$self_url_no_qs}?id={$tab.id}" class="icn-btn">
+			{if $tab.name}{$tab.name} — {/if}
+			{if $tab.total}{$tab.total|escape|money_currency} — {/if}
+			{$tab.opened|date_hour}
+		</a>
+	</li>
+{/foreach}
+	</ul>
+	{button title="Afficher toutes les notes" shape="dots"}
+</nav>
+
 
 {if $tab_id}
 

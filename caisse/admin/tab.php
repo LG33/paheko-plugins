@@ -165,5 +165,5 @@ $tpl->assign(compact('csrf_key'));
 $tpl->assign('selected_cat', qg('cat'));
 $tpl->assign('debt_balance', Tabs::getGlobalDebtBalance());
 
-$tpl->assign('title', 'Caisse ouverte le ' . Utils::date_fr($current_pos_session->opened));
+$tpl->assign('title', 'Caisse du ' . Utils::date_fr($current_pos_session->opened));
 $tpl->display(PLUGIN_ROOT . '/templates/tab.tpl');

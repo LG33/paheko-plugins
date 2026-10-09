@@ -1,22 +1,50 @@
-var show_button = $('#showBtn');
+// Code for showing the "show all" button if there are more than 2 rows of tabs
+var show_button = $('.pos-tabs > button')[0];
 var hidden = 0;
+var current_is_hidden = false;
+var list = $('.pos-tabs ul li');
 
-$('.pos-tabs li.tab').forEach((elm) => {
+function show_hidden_tabs() {
+	$('.pos-tabs')[0].classList.add('open');
+	return false;
+}
+
+// Hide some of the tabs after the second row
+for (var elm of list) {
 	var parent_height = elm.parentNode.offsetHeight;
-	if (elm.offsetTop > parent_height) {
-		hidden++;
+	var parent_width = elm.parentNode.offsetWidth;
+	var hide = false;
+
+	// After the second row
+	if (elm.offsetTop >= parent_height) {
+		hide = true;
 	}
-});
+	// Second row, and fits before the "show all" button
+	else if (elm.offsetTop >= 10
+		&& (elm.offsetLeft + elm.offsetWidth + show_button.offsetWidth + 30) >= parent_width)  {
+		hide = true;
+	}
+
+	if (hide || hidden) {
+		hidden++;
+
+		elm.classList.add('collapsed');
+
+		if (elm.classList.contains('current')) {
+			current_is_hidden = true;
+		}
+	}
+}
 
 if (!hidden) {
 	show_button.remove();
 }
+// if the current tab is after the second row, display all tabs
+else if (current_is_hidden) {
+	show_hidden_tabs();
+}
 else {
-	show_button.onclick = () => {
-		$('.pos-tabs')[0].classList.add('open');
-		show_button.remove();
-		return false;
-	};
+	show_button.onclick = show_hidden_tabs;
 }
 
 if (!document.querySelector('.pos')) {
