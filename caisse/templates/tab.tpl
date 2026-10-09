@@ -72,7 +72,13 @@
 				&rarr; {$current_tab.closed|date_hour}
 				{/if}
 				</h2>
-				<h3>{$current_tab.name}</h3>
+				<h3>
+					{if $current_tab.user_id}
+						{link href="!users/details.php?id=%d"|args:$current_tab.user_id label=$current_tab.name target="_blank"}
+					{else}
+						{$current_tab.name}
+					{/if}
+				</h3>
 			</div>
 
 			{if $missing_user}
