@@ -53,8 +53,6 @@ else {
 	show_button.classList.remove('hidden');
 }
 
-$('.pos-tabs')[0].style.visibility = null;
-
 if (!document.querySelector('.pos')) {
 	throw 'Not in a tab';
 }

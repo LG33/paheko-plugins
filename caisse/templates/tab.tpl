@@ -30,7 +30,7 @@
 	{/if}
 </nav>
 
-<nav class="pos-tabs" style="visibility: hidden">
+<nav class="pos-tabs">
 	<ul>
 	{if !$pos_session.closed}
 		<li>{linkbutton href="?session=%d&new"|args:$pos_session.id label="Nouvelle note" shape="plus"}</li>
