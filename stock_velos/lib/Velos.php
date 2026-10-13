@@ -394,7 +394,7 @@ class Velos
 
 		if ($field === 'etiquette') {
 			$query .= $field . ' = ?';
-			$params[] = $field;
+			$params[] = $search;
 		}
 		else
 		{
