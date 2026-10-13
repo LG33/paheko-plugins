@@ -48,7 +48,6 @@ class TabItem extends Entity
 	protected ?int $id_method = null;
 
 	protected ?Product $_product = null;
-	protected ?Tab $_tab = null;
 
 	const TYPE_PRODUCT = 0;
 	const TYPE_PAYOFF = 1;
@@ -66,7 +65,6 @@ class TabItem extends Entity
 		if ($this->type === self::TYPE_CREDIT || $this->type === self::TYPE_PAYOFF) {
 			$this->assert(!is_null($this->id_method));
 		}
-
 	}
 
 	public function validateSubscription(Tab $tab): void
@@ -96,21 +94,6 @@ class TabItem extends Entity
 		}
 
 		return $this->_product;
-	}
-
-	public function tab(): ?Tab
-	{
-		$this->_tab ??= Tabs::get($this->tab);
-		return $this->_tab;
-	}
-
-	public function setTab(Tab $tab): void
-	{
-		if ($tab->id !== $this->tab) {
-			throw new \LogicException('Cannot set tab with different ID');
-		}
-
-		$this->_tab = $tab;
 	}
 
 	public function recaculateTotal(): void
