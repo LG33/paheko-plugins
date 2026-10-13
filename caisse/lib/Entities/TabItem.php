@@ -67,11 +67,16 @@ class TabItem extends Entity
 			$this->assert(!is_null($this->id_method));
 		}
 
-		// This is just to check that there is no error when creating the fee later on
-		if ($this->id_fee) {
-			$su = Services_User::createFromFee($this->id_fee, $this->tab()->user_id, $this->total, true, $this->qty);
-			$su->selfCheck();
+	}
+
+	public function validateSubscription(Tab $tab): void
+	{
+		if (!$this->id_fee) {
+			return;
 		}
+
+		$su = Services_User::createFromFee($this->id_fee, $tab->user_id, $this->total, true, $this->qty);
+		$su->selfCheck();
 	}
 
 	protected function beforeSelfCheck(): void

@@ -517,8 +517,18 @@ class Tab extends Entity
 			$force_tab_name = true;
 		}
 
-		if ($force_tab_name && empty($this->name) && empty($this->user_id)) {
+		if ($force_tab_name && empty($this->name) && empty($this->user_id) && $this->total) {
 			throw new UserException('Impossible de clôturer la note : aucun nom n\'a été fourni.');
+		}
+
+		// Make sure subscriptions are valid before closing, this is the best time to display these errors
+		foreach ($this->listItems() as $l => $item) {
+			try {
+				$item->validateSubscription($this);
+			}
+			catch (UserException $e) {
+				throw new UserException(sprintf('Ligne %d (%s) : %s', $l + 1, $item->name, $e->getMessage()));
+			}
 		}
 
 		return DB::getInstance()->preparedQuery(POS::sql('UPDATE @PREFIX_tabs SET closed = datetime(\'now\',\'localtime\') WHERE id = ?;'), [$this->id]);
