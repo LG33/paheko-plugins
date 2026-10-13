@@ -140,6 +140,9 @@ class Tab extends Entity
 			'id_parent_item' => $id_parent,
 		]);
 
+		// Mostly useful for checking that the fee doesn't create issues
+		$item->setTab($this);
+
 		$item->save();
 		return $item;
 	}
