@@ -157,9 +157,12 @@ class Session extends Entity
 		$db->preparedQuery(POS::sql(sprintf('UPDATE @PREFIX_products SET stock = -(SELECT SUM(ti.qty) %s) + stock WHERE stock IS NOT NULL AND id IN (SELECT DISTINCT ti.product %1$s);', $select)));
 
 		// Create subscriptions
-		$sql = POS::sql('SELECT ti.tab, ti.id, t.user_id, ti.id_fee, ti.total, ti.qty
+		$sql = POS::sql('SELECT ti.tab, ti.id, t.user_id, ti.id_fee, ti.total, ti.qty,
+			s.label AS service_label, f.label AS fee_label
 			FROM @PREFIX_tabs_items ti
 			INNER JOIN @PREFIX_tabs t ON t.id = ti.tab
+			INNER JOIN services_fees f ON f.id = ti.id_fee
+			INNER JOIN services s ON s.id = f.id_service
 			WHERE ti.id_fee IS NOT NULL AND session = ?;');
 
 		foreach ($db->iterate($sql, $this->id) as $row) {
@@ -175,7 +178,7 @@ class Session extends Entity
 				$db->update(TabItem::TABLE, ['id_subscription' => $su->id()], 'id = ' . (int)$row->id);
 			}
 			catch (UserException $e) {
-				throw new UserException(sprintf('Note n°%d : %s', $row->tab, $e->getMessage()));
+				throw new UserException(sprintf('Note n°%d (activité : %s — %s) : %s', $row->tab, $row->service_label, $row->fee_label, $e->getMessage()));
 			}
 		}
 
