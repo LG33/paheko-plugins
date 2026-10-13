@@ -30,7 +30,7 @@
 	{/if}
 </nav>
 
-<nav class="pos-tabs">
+<nav class="pos-tabs" style="visibility: hidden">
 	<ul>
 	{if !$pos_session.closed}
 		<li>{linkbutton href="?session=%d&new"|args:$pos_session.id label="Nouvelle note" shape="plus"}</li>
@@ -45,7 +45,7 @@
 	</li>
 {/foreach}
 	</ul>
-	{button title="Afficher toutes les notes" shape="dots"}
+	{button title="Afficher toutes les notes" shape="dots" class="hidden"}
 </nav>
 
 

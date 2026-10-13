@@ -3,6 +3,7 @@ var show_button = $('.pos-tabs > button')[0];
 var hidden = 0;
 var current_is_hidden = false;
 var list = $('.pos-tabs ul li');
+$('.pos-tabs')[0].visibility = 'hidden';
 
 function show_hidden_tabs() {
 	$('.pos-tabs')[0].classList.add('open');
@@ -22,8 +23,7 @@ for (var elm of list) {
 	}
 	// Second row, and fits before the "show all" button
 	else if (elm.offsetTop >= 10
-		&& (elm.offsetLeft + elm.offsetWidth + show_button.offsetWidth) >= parent_width)  {
-		console.log(elm.offsetLeft, elm.offsetWidth, show_button.offsetWidth, parent_width)
+		&& (elm.offsetLeft + elm.offsetWidth + show_button.offsetWidth + 50) >= parent_width)  {
 		hide = true;
 	}
 
@@ -38,6 +38,9 @@ for (var elm of list) {
 	}
 }
 
+// We need to grow
+$('.pos-tabs')[0].classList.add('grow');
+
 if (!hidden) {
 	show_button.remove();
 }
@@ -47,7 +50,10 @@ else if (current_is_hidden) {
 }
 else {
 	show_button.onclick = show_hidden_tabs;
+	show_button.classList.remove('hidden');
 }
+
+$('.pos-tabs')[0].style.visibility = null;
 
 if (!document.querySelector('.pos')) {
 	throw 'Not in a tab';
