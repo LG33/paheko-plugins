@@ -19,3 +19,7 @@ Pour apprendre à créer une extension se référer à [la documentation dévelo
 ## Trouver de l'aide / discuter du développement
 
 Utilisez [la liste de discussion dédiée au développement, merci.](https://fossil.kd2.org/paheko/wiki?name=Entraide).
+
+## Rapporter un bug
+
+[Comment rapporter un bug ?](https://fossil.kd2.org/paheko/wiki?name=Rapporter+un+bug&p)
