@@ -73,6 +73,10 @@ class TabItem extends Entity
 			return;
 		}
 
+		if (!$tab->user_id) {
+			throw new UserException('Aucun membre n\'a été sélectionné pour la note, hors une inscription est associée à un produit, et nécessite donc de lier la note à un membre.');
+		}
+
 		$su = Services_User::createFromFee($this->id_fee, $tab->user_id, $this->total, true, $this->qty);
 		$su->selfCheck();
 	}
