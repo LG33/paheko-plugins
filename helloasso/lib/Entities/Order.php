@@ -50,7 +50,7 @@ class Order extends Entity
 
 		if (isset($order->payments)) {
 			foreach ($order->payments as $payment) {
-				if ($payment->state === Payment::STATE_OK) {
+				if (in_array($payment->state, Payment::PAID_STATES, true)) {
 					$paid += $payment->amount;
 				}
 			}
@@ -287,9 +287,34 @@ class Order extends Entity
 			$line = new Line;
 			$line->label = sprintf('Paiement du %s', Utils::shortDate($payment->date));
 			$line->reference = 'P' . $payment->id;
-			$line->id_account = $get_account($config->provider_account_code);
 			$line->debit = $payment->amount;
 			$line->setProjectId($form->id_project ?? null, false);
+
+			if ($payment->method === Payment::METHOD_CHEQUE) {
+				if (!isset($config->cheque_account_code)) {
+					throw new UserException('Aucun compte n\'est sélectionné pour les chèques à encaisser, dans la configuration de l\'extension.');
+				}
+
+				$line->id_account = $get_account($config->cheque_account_code);
+			}
+			elseif ($payment->method === Payment::METHOD_CASH) {
+				if (!isset($config->cash_account_code)) {
+					throw new UserException('Aucun compte n\'est sélectionné pour la caisse, dans la configuration de l\'extension.');
+				}
+
+				$line->id_account = $get_account($config->cash_account_code);
+			}
+			elseif ($payment->method === Payment::METHOD_TRANSFER) {
+				if (!isset($config->bank_transfer_account_code)) {
+					throw new UserException('Aucun compte n\'est sélectionné pour les virements, dans la configuration de l\'extension.');
+				}
+
+				$line->id_account = $get_account($config->bank_transfer_account_code);
+			}
+			else {
+				$line->id_account = $get_account($config->provider_account_code);
+			}
+
 			$transaction->addLine($line);
 
 			$sum -= $payment->amount;

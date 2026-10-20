@@ -183,13 +183,16 @@ class HelloAsso
 	public function saveConfig(array $data): void
 	{
 		static $properties = [
-			'fields_map'            => 'array',
-			'merge_names_order'     => 'integer', //FIXME: switch to get_debug_type and 'int' with PHP8.0+
-			'match_email_field'     => 'boolean', //FIXME: switch to get_debug_type and 'bool' with PHP8.0+
-			'bank_account_code'     => 'string',
-			'provider_account_code' => 'string',
-			'donation_account_code' => 'string',
-			'payment_account_code'  => 'string',
+			'fields_map'                 => 'array',
+			'merge_names_order'          => 'integer', //FIXME: switch to get_debug_type and 'int' with PHP8.0+
+			'match_email_field'          => 'boolean', //FIXME: switch to get_debug_type and 'bool' with PHP8.0+
+			'bank_account_code'          => 'string',
+			'provider_account_code'      => 'string',
+			'donation_account_code'      => 'string',
+			'payment_account_code'       => 'string',
+			'cheque_account_code'        => 'string',
+			'cash_account_code'          => 'string',
+			'bank_transfer_account_code' => 'string',
 		];
 
 		foreach ($properties as $name => $type) {

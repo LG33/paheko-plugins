@@ -7,6 +7,7 @@
 			<th class="num">{if $details}{link href="order.php?id=%d"|args:$row.id_order label=$row.id}{else}{$row.id}{/if}</th>
 			<td>{$row.date|date}</td>
 			<td class="money">{$row.amount|money_currency|raw}</td>
+			<td>{$row.method}</td>
 			<td>{$row.person}</td>
 			<td>{$row.state}</td>
 			<td>{$row.transferred}</td>

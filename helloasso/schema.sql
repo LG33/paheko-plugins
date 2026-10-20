@@ -108,6 +108,7 @@ CREATE TABLE IF NOT EXISTS plugin_helloasso_payments (
 	id_order INTEGER NOT NULL REFERENCES plugin_helloasso_orders(id) ON DELETE CASCADE,
 	id_user INTEGER NULL REFERENCES users(id) ON DELETE SET NULL,
 	amount INTEGER NOT NULL,
+	method TEXT NOT NULL,
 	state TEXT NOT NULL,
 	transfer_date TEXT NULL,
 	date TEXT NOT NULL,

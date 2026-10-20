@@ -42,3 +42,7 @@ if (version_compare($old_version, '1.0.3', '<')) {
 	$db->exec('ALTER TABLE plugin_helloasso_forms_tiers ADD COLUMN id_project INTEGER NULL REFERENCES acc_projects(id) ON DELETE SET NULL');
 	$db->exec('ALTER TABLE plugin_helloasso_forms ADD COLUMN id_project INTEGER NULL REFERENCES acc_projects(id) ON DELETE SET NULL');
 }
+
+if (version_compare($old_version, '1.1.0', '<')) {
+	$db->exec('ALTER TABLE plugin_helloasso_payments ADD COLUMN method TEXT NOT NULL DEFAULT \'Carte\';');
+}

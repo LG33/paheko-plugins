@@ -17,6 +17,7 @@ class Payment extends Entity
 	protected int $id_form;
 	protected ?int $id_user;
 	protected int $amount;
+	protected ?string $method;
 	protected string $state;
 	protected ?\DateTime $transfer_date;
 	protected \DateTime $date;
@@ -39,7 +40,24 @@ class Payment extends Entity
 		'WaitingBankWithdraw'   => 'Attente retrait de la banque',
 	];
 
-	const STATE_OK = 'Authorized';
+	const METHOD_CHEQUE = 'Chèque';
+	const METHOD_CASH = 'Espèces';
+	const METHOD_TRANSFER = 'Virement';
+
+	const METHODS = [
+		'None'         => 'Aucun',
+		'Card'         => 'Carte',
+		'Sepa'         => 'Prélèvement',
+		'Check'        => self::METHOD_CHEQUE,
+		'Cash'         => self::METHOD_CASH,
+		'BankTransfer' => self::METHOD_TRANSFER,
+		'Other'        => 'Autre',
+	];
+
+	const PAID_STATES = [
+		'Authorized', // Card payments
+		'Registered', // Manual payments
+	];
 
 	const CASH_OUT_OK = 'CashedOut';
 

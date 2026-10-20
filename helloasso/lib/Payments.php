@@ -35,6 +35,10 @@ class Payments
 				'label' => 'Montant',
 				'select' => 'p.amount',
 			],
+			'method' => [
+				'label' => 'Moyen',
+				'select' => 'p.method',
+			],
 			'person' => [
 				'label' => 'Personne',
 				'select' => 'o.person',
@@ -95,7 +99,9 @@ class Payments
 
 	static public function getLastPaymentDate(): ?\DateTime
 	{
-		$date = DB::getInstance()->firstColumn(sprintf('SELECT MAX(date) FROM %s WHERE state = ?;', Payment::TABLE), Payment::STATE_OK);
+		$db = DB::getInstance();
+		$sql = sprintf('SELECT MAX(date) FROM %s WHERE %s;', Payment::TABLE, $db->where('state', 'IN', Payment::PAID_STATES));
+		$date = $db->firstColumn($sql);
 
 		if ($date) {
 			$date = \DateTime::createFromFormat('!Y-m-d H:i:s', $date);
@@ -119,6 +125,7 @@ class Payments
 		}
 
 		$entity->set('amount', $data->amount);
+		$entity->set('method', $data->method);
 		$entity->set('state', $data->state);
 		$entity->set('date', $data->date);
 		$entity->set('transfer_date', $data->transfer_date);
@@ -138,6 +145,7 @@ class Payments
 		$data->id = (int) $data->id;
 		$data->date = new \DateTime($data->date);
 		$data->status = Payment::STATES[$data->state] ?? '--';
+		$data->method = Payment::METHODS[$data->paymentMeans] ?? '--';
 		$data->transferred = isset($data->cashOutState) && $data->cashOutState == Payment::CASH_OUT_OK ? true : false;
 		$data->transfer_date = isset($data->cashOutDate) ? new \DateTime($data->cashOutDate) : null;
 
