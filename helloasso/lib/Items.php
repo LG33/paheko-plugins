@@ -126,8 +126,14 @@ class Items
 			if ($ha
 				&& $row->type === 'Membership'
 				&& !isset($row->id_user)
-				&& isset($row->first_name, $row->last_name)) {
-				$data = ['firstName' => $row->first_name, 'lastName' => $row->last_name];
+				&& isset($row->first_name, $row->last_name))
+			{
+				$data = [
+					'firstName' => $row->first_name,
+					'lastName'  => $row->last_name,
+					'email'     => $row->custom_fields['email'] ?? null,
+				];
+
 				$row->matching_user = $ha->findMatchingUser((object) $data);
 
 				if (!$row->matching_user) {
@@ -238,7 +244,14 @@ class Items
 
 		if (!empty($data->customFields)) {
 			foreach ($data->customFields as $field) {
-				$data->fields[$field->name] = $field->answer;
+				$value = $field->answer;
+
+				// helloasso supplies dates as datetimes…
+				if ($field->type === 'Date') {
+					$value = (new \DateTime($value))->format('d/m/Y');
+				}
+
+				$data->fields[$field->name] = $value;
 			}
 		}
 
