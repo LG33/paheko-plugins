@@ -246,8 +246,8 @@ class Items
 			foreach ($data->customFields as $field) {
 				$value = $field->answer;
 
-				// helloasso supplies dates as datetimes…
-				if ($field->type === 'Date') {
+				// helloasso supplies dates as ISO datetimes… or as d/m/Y dates… They suck.
+				if ($field->type === 'Date' && is_string($value) && preg_match('/^\d{4}-/', $value)) {
 					$value = (new \DateTime($value))->format('d/m/Y');
 				}
 
