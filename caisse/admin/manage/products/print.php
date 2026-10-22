@@ -2,6 +2,7 @@
 
 namespace Paheko;
 
+use Paheko\PDF;
 use Paheko\Files\Files;
 use Paheko\Entities\Files\File;
 use Paheko\UserTemplate\UserTemplate;
@@ -32,7 +33,7 @@ $form->runIf('print', function () use ($tpl) {
 
 	header('Content-type: application/pdf');
 	header(sprintf('Content-Disposition: attachment; filename="%s"', Utils::safeFileName($filename)));
-	Utils::streamPDF($out);
+	(new PDF($out))->stream();
 	exit;
 }, $csrf_key);
 

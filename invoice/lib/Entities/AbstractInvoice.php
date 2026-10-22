@@ -5,6 +5,7 @@ namespace Paheko\Plugin\Invoice\Entities;
 use Paheko\Config;
 use Paheko\Entity;
 use Paheko\Exec;
+use Paheko\PDF;
 use Paheko\Plugins;
 use Paheko\Static_Cache;
 use Paheko\Template;
@@ -239,73 +240,38 @@ abstract class AbstractInvoice extends Entity
 
 		file_put_contents($tmp_xml_file, $xml);
 
-		$cmd = Utils::getPDFCommand();
-		$exec = new Exec;
-		$exec->addBind($xmp_path);
-		$exec->addBind($tmp_xml_file);
+		$pdf_cmd = PDF::getCommand();
+		$pdf = new PDF($html);
+		$pdf->setProfile('PDF/A-3a');
+		$pdf->setXMP($xmp_path);
+		$pdf->exec->addBind($xmp_path);
+		$pdf->exec->addBind($tmp_xml_file);
 
-		// Prince can directly create a valid Factur-X PDF using STDIN/STDOUT,
-		// without temporary files for HTML and PDF, much better
-		if (strpos($cmd, 'prince') === 0) {
-			$cmd = Utils::getPrinceCommand('PDF/A-3a');
-			$exec->setCommand($cmd);
-			$exec->addParams([
+		// Make sure we don't have missing resources
+		if ($pdf_cmd === 'prince') {
+			$pdf->exec->addParams([
 				//'--fail-pdf-profile-error',
 				//'--fail-pdf-tag-error',
-				'--fail-missing-resources',
+				//'--fail-missing-resources',
 				'--fail-dropped-content',
-				sprintf('--pdf-xmp=%s', escapeshellarg($xmp_path)),
-				sprintf('--attach-data=%s',escapeshellarg($tmp_xml_file)),
-				'-o - -',
-			]);
-		}
-		// Weasyprint can also do it: https://github.com/Kozea/WeasyPrint/pull/2658
-		elseif (strpos($cmd, 'weasyprint') === 0) {
-			$exec->setCommand($cmd);
-			$exec->addParams([
-				'- -', // read from STDIN, write to STDOUT
-				'--encoding utf-8',
-				sprintf('--attachment=%s', escapeshellarg($tmp_xml_file)),
-				'--attachment-relationship=Data',
-				sprintf('--xmp-metadata=%s', escapeshellarg($xmp_path)),
-				'--pdf-variant=pdf/a-3a',
 			]);
 		}
 
 		try {
-			if ($exec->hasCommand()) {
-				$exec->setStdin($html);
-				if ($exec->run() && null === $exec->getStdout() && !empty($exec->getStderr())) {
-					throw new \RuntimeException(sprintf("Error running PDF command: %s\n%s", $exec->getCommand(), $exec->getStderr()));
-				}
-
-				return $exec->getStdout();
+			// Prince and Weasyprint can directly create a valid Factur-X PDF using STDIN/STDOUT,
+			// without temporary files for HTML and PDF, much better
+			if (in_array($pdf_cmd, ['prince', 'weasyprint'], true)) {
+				return $pdf->output();
 			}
 
-			if (!Exec::quick('which gs', 1)) {
+			if (!Exec::findCommand('gs')) {
 				throw new \LogicException('Cannot create Factur-X file: ghostscript is not installed');
 			}
 
-			// If Prince is not available, use ghostscript
-			$tmp_pdf_file = Utils::filePDF($html);
+			// If Prince/Weasyprint is not available, use ghostscript to add file and XMP
+			$tmp_pdf_file = $pdf->save();
 
-			$cmd = sprintf('gs -q --permit-file-read=%s'
-				. ' -sDEVICE=pdfwrite'
-				. ' -dPDFA=3 -dNOSAFER'
-				. ' -sColorConversionStrategy=RGB'
-				. ' -sZUGFeRDXMLFile=%s'
-				. ' -sZUGFeRDProfile=%s'
-				. ' -sZUGFeRDVersion=2p1'
-				. ' -sZUGFeRDConformanceLevel=MINIMUM'
-				. ' -dPDFACompatibilityPolicy=1'
-				. ' -o %s %s %s',
-				escapeshellarg($root . ':' . STATIC_CACHE_ROOT),
-				escapeshellarg($tmp_xml_file),
-				escapeshellarg($root . '/factur-x/rgb.icc'),
-				escapeshellarg('-'),
-				escapeshellarg($root . '/factur-x/zugferd.ps'),
-				escapeshellarg($tmp_pdf_file)
-			);
+			$exec = new Exec('gs', 5);
 
 			$exec->addBind($root . '/factur-x/zugferd.ps');
 			$exec->addBind($root . '/factur-x/rgb.icc');
@@ -313,7 +279,24 @@ abstract class AbstractInvoice extends Entity
 			$exec->addBind('/etc/ghostscript');
 			$exec->addBind('/var/lib/ghostscript');
 
-			$exec->setCommand($cmd);
+			$exec->addParams([
+				'-q',
+				// Make sure we respect --option=value and "--option value" that is not supported by gs
+				'--permit-file-read=' . $root . ':' . STATIC_CACHE_ROOT,
+				'-sDEVICE=pdfwrite',
+				'-dPDFA=3',
+				'-dNOSAFER',
+				'-sColorConversionStrategy=RGB',
+				'-sZUGFeRDXMLFile=' . $tmp_xml_file,
+				'-sZUGFeRDProfile=' . $root . '/factur-x/rgb.icc',
+				'-sZUGFeRDVersion=2p1',
+				'-sZUGFeRDConformanceLevel=MINIMUM',
+				'-dPDFACompatibilityPolicy=1',
+				'-o',
+				'-',
+				$root . '/factur-x/zugferd.ps',
+				$tmp_pdf_file,
+			]);
 
 			if ($code = $exec->run()) {
 				$out = $exec->getStderr() . "\n" . $exec->getStdout();
@@ -343,16 +326,11 @@ abstract class AbstractInvoice extends Entity
 			return true;
 		}
 
-		$cmd = Utils::getPDFCommand();
-
-		if (0 === strpos($cmd, 'prince')) {
-			return true;
-		}
-		elseif (0 === strpos($cmd, 'weasyprint')) {
+		if (in_array(PDF::getCommand(), ['prince', 'weasyprint'], true)) {
 			return true;
 		}
 
-		return (bool) Exec::quick('which gs', 1);
+		return (bool) Exec::findCommand('gs');
 	}
 
 	public function validateInvoiceSchema(stdClass $data): void

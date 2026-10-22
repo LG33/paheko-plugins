@@ -23,7 +23,7 @@
 	<p class="alert block">Cliquer sur le bouton ci-dessous pour récupérer les données depuis HelloAsso.</p>
 {/if}
 
-{if $last_sync && $last_sync > (new \DateTime('1 hour ago'))}
+{if false && $last_sync && $last_sync > (new \DateTime('1 hour ago'))}
 	<p class="alert block">Il n'est pas possible d'effectuer plus d'un rechargement manuel par heure.</p>
 {else}
 	<form method="post" action="{$self_url}">

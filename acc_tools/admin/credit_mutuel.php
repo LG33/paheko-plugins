@@ -7,7 +7,7 @@ const TABULA_URL = 'https://github.com/tabulapdf/tabula-java/releases/download/v
 $tabula_path = SHARED_CACHE_ROOT . '/tabula.jar';
 
 if (!file_exists($tabula_path)) {
-	if (!Utils::quick_exec('which java')) {
+	if (!Exec::shell('which java')) {
 		throw new UserException('Java n\'est pas disponible');
 	}
 
