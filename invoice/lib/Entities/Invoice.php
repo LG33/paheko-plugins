@@ -471,6 +471,8 @@ class Invoice extends AbstractInvoice
 
 		$export = $this->exportForInvoice();
 
+		$this->assert(count($export->lines) > 0, 'Aucune ligne dans le document');
+
 		// Validate JSON schema, just for basic sanity check
 		if ($this->client()->e_invoicing
 			&& !$this->isQuote()) {
