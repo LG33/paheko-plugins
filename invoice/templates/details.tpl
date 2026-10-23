@@ -100,7 +100,11 @@
 						{button shape="export" name="send_provider" label="Envoyer à %s"|args:$provider_name type="submit" class="main"}
 					{else}
 						{button shape="mail" name="send_email" label="Envoyer par e-mail" type="submit" class="main"}
-						{button shape="check" name="mark_sent" label="Marquer comme envoyée" type="submit"}
+						{if $invoice->isCredit()}
+							{button shape="check" name="mark_sent" label="Marquer comme envoyé" type="submit"}
+						{else}
+							{button shape="check" name="mark_sent" label="Marquer comme envoyée" type="submit"}
+						{/if}
 					{/if}
 				</p>
 			</div>
