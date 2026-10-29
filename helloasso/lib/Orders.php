@@ -94,13 +94,17 @@ class Orders
 		$db = DB::getInstance();
 		$db->begin();
 
+		/*
+		// Currently disabled as this would mean orders that have received new payments
+		// are not updated
 		$last_sync = HelloAsso::getInstance()->getLastSync();
 
 		if ($last_sync) {
 			$last_sync->modify('-1 month');
-			//$params['from'] = $last_sync->format('Y-m-d H:i:00');
-			//$params['from'] = $last_sync->format('Y-m-d H:i:00');
+			$params['from'] = $last_sync->format('Y-m-d H:i:00');
+			$params['to'] = (new \DateTime)->format('Y-m-d H:i:s');
 		}
+		 */
 
 		while ($i++ < $max) {
 			$result = API::getInstance()->listOrganizationOrders($org_slug, $params);
@@ -109,11 +113,19 @@ class Orders
 				self::syncOrder($order);
 			}
 
-			$params['continuationToken'] = $result->pagination->continuationToken ?? null;
-
-			if (empty($params['continuationToken'])) {
+			if (count($result->data) < 100) {
 				break;
 			}
+
+			$token = $result->pagination->continuationToken ?? null;
+
+			// Stop if Helloasso has no token, or if the token is the same of the request
+			// (bad API design)
+			if (!$token || $token === ($params['continuationToken'] ?? null)) {
+				break;
+			}
+
+			$params['continuationToken'] = $token;
 		}
 
 		$db->commit();
