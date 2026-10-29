@@ -51,13 +51,15 @@ class Forms
 		return EM::findOneById(Option::class, $id);
 	}
 
-	static public function getId(string $org_slug, string $form_slug): ?int
+	static public function getId(string $org_slug, string $form_type, string $form_slug): ?int
 	{
 		if (!isset(self::$forms_ids)) {
-			self::$forms_ids = DB::getInstance()->getAssoc(sprintf('SELECT org_slug || \'__\' || slug, id FROM %s;', Form::TABLE));
+			self::$forms_ids = DB::getInstance()->getAssoc(sprintf('SELECT org_slug || \'__\' || type || \'__\' || slug, id FROM %s;', Form::TABLE));
 		}
 
-		$slug = sprintf('%s__%s', $org_slug, $form_slug);
+		// In Helloasso, a form is identified by its type AND its slug,
+		// a same slug can be used by multiple forms, as long as they have multiple types (!)
+		$slug = implode('__', [$org_slug, $form_type, $form_slug]);
 		return self::$forms_ids[$slug] ?? null;
 	}
 

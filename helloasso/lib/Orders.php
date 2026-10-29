@@ -139,27 +139,27 @@ class Orders
 
 		$data = self::transform($data);
 
-		if (!$entity->exists()) {
-			$id_form = Forms::getId($data->org_slug, $data->form_slug);
+		$id_form = Forms::getId($data->org_slug, $data->form_type, $data->form_slug);
 
-			if (!$id_form) {
-				// Ignore if form doesn't exist, this means the form has been deleted
-				// Logically forms cannot be deleted is payments exist inside, but this seems to still happen sometimes
-				// @Cédric - HelloAsso : "oui car normalement, il n'est pas possible de supprimer une campagne ayant
-				// reçue un paiement. Elle peut être uniquement archivée. Donc si une campagne est suprimée,
-				// elle n'a jamais eu de paiement."
-				// So just ignore these orders, as they are not supposed to exist on HA side o_O
-				// See https://dev.helloasso.com/discuss/6a8b7bbef69aea84257541b1
+		if (!$id_form) {
+			// Ignore if form doesn't exist, this means the form has been deleted
+			// Logically forms cannot be deleted is payments exist inside, but this seems to still happen sometimes
+			// @Cédric - HelloAsso : "oui car normalement, il n'est pas possible de supprimer une campagne ayant
+			// reçue un paiement. Elle peut être uniquement archivée. Donc si une campagne est suprimée,
+			// elle n'a jamais eu de paiement."
+			// So just ignore these orders, as they are not supposed to exist on HA side o_O
+			// See https://dev.helloasso.com/discuss/6a8b7bbef69aea84257541b1
 
-				// Just save error to logs, just in case
-				$e = new \LogicException(sprintf("Cannot find form slug for order #%d, order will not be synced:\n%s", $data->id, $entity->raw_data));
-				ErrorManager::logException($e);
-				return;
-			}
-
-			$entity->set('id', $data->id);
-			$entity->set('id_form', $id_form);
+			// Just save error to logs, just in case
+			$e = new \LogicException(sprintf("Cannot find form slug for order #%d, order will not be synced:\n%s", $data->id, $entity->raw_data));
+			ErrorManager::logException($e);
+			return;
 		}
+
+		$entity->set('id', $data->id);
+
+		// The form ID can change only if we fix the associated form (eg. unicity error)
+		$entity->set('id_form', $id_form);
 
 		$entity->set('amount', $data->amount);
 		$entity->set('status', $data->status);
@@ -189,6 +189,7 @@ class Orders
 		$data->payer_infos = isset($data->payer) ? Payment::getPayerInfos($data->payer, $data->date) : null;
 		$data->amount = (int) ($data->amount->total ?? 0);
 		$data->form_slug = $data->formSlug;
+		$data->form_type = $data->formType;
 		$data->org_slug = $data->organizationSlug;
 
 		return $data;
