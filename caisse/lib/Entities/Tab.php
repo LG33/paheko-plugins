@@ -240,6 +240,8 @@ class Tab extends Entity
 		}
 
 		$item->set('price', $price);
+		$item->validatePayoff($this);
+
 		$item->save();
 	}
 
@@ -384,7 +386,7 @@ class Tab extends Entity
 				$max_payable += $totals[TabItem::TYPE_CREDIT];
 			}
 
-			// Debts cannot be paid of with a debt, but with credit or with other methods
+			// Debts cannot be paid off with a debt, but with credit or with other methods
 			if ($method->type !== Method::TYPE_DEBT) {
 				$max_payable += $totals[TabItem::TYPE_PAYOFF];
 			}
@@ -522,6 +524,7 @@ class Tab extends Entity
 		foreach ($this->listItems() as $l => $item) {
 			try {
 				$item->validateSubscription($this);
+				$item->validatePayoff($this);
 			}
 			catch (UserException $e) {
 				throw new UserException(sprintf('Ligne %d (%s) : %s', $l + 1, $item->name, $e->getMessage()));
@@ -562,13 +565,21 @@ class Tab extends Entity
 		return Tabs::requestBalance(Method::TYPE_CREDIT, 'user_id = ? AND is_settled = 1' . $where, $this->user_id);
 	}
 
-	public function getUserDebt(): int
+	public function getUserDebt(?int $id_method = null): int
 	{
 		if (empty($this->user_id)) {
 			return 0;
 		}
 
-		return Tabs::requestBalance(Method::TYPE_DEBT, 'user_id = ?', $this->user_id);
+		$where = 'user_id = ?';
+		$params = [$this->user_id];
+
+		if (null !== $id_method) {
+			$where .= ' AND id_method = ?';
+			$params[] = $id_method;
+		}
+
+ 		return Tabs::requestBalance(Method::TYPE_DEBT, $where, ...$params);
 	}
 
 	public function addUserDebtAsPayoff(): void
@@ -586,12 +597,12 @@ class Tab extends Entity
 			return;
 		}
 
-		$sql = 'SELECT SUM(amount) AS amount, id_method, method, account FROM (%s)
+		$sql = 'SELECT amount AS a1, SUM(amount) AS amount, id_method, method, account FROM (%s)
 			WHERE user_id = ? AND type IN (\'debt\', \'payoff\')
 			GROUP BY id_method
 			HAVING SUM(amount) < 0;';
 
-		$sql = sprintf($sql, Tabs::getUserBalancesQuery());
+		$sql = sprintf($sql, Tabs::getUserBalancesQuery(Method::TYPE_DEBT));
 		$db = DB::getInstance();
 
 		foreach ($db->iterate($sql, $this->user_id) as $item) {

@@ -81,6 +81,31 @@ class TabItem extends Entity
 		$su->selfCheck();
 	}
 
+	public function validatePayoff(Tab $tab): void
+	{
+		if ($this->type !== self::TYPE_PAYOFF) {
+			return;
+		}
+
+		if (!$tab->user_id) {
+			throw new UserException('Aucun membre n\'a été sélectionné pour la note, hors un paiement d\'ardoise nécessite de lier la note à un membre.');
+		}
+
+		$amount = $tab->getUserDebt($this->id_method);
+
+		// get due amount without this item
+		if ($this->exists() && $this->isModified('price')) {
+			$amount -= $this->getModifiedProperty('price');
+		}
+		elseif ($this->exists()) {
+			$amount -= $this->price;
+		}
+
+		if ($this->price > abs($amount)) {
+			throw new UserException(sprintf('Le paiement d\'ardoise (%s) est supérieur à l\'ardoise dûe (%s)', Utils::money_format($this->price), Utils::money_format(abs($amount))));
+		}
+	}
+
 	protected function beforeSelfCheck(): void
 	{
 		if (!$this->exists()
