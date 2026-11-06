@@ -26,7 +26,7 @@
 			<legend>Informations d'ouverture</legend>
 			<dl>
 				{if $plugin.config.allow_custom_user_name}
-					{input type="text" name="user_name" label="Nom de la personne procédant à l'ouverture de la caisse" required=true default=$user_name}
+					{input type="text" name="user_name" label="Nom de la personne procédant à l'ouverture de la caisse" required=true}
 				{/if}
 			</dl>
 		</fieldset>

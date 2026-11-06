@@ -19,7 +19,7 @@
 		<legend>Configuration</legend>
 		<dl>
 			{input type="email" name="send_email_when_closing" label="Adresse e-mail où sera envoyé la note de caisse à la clôture" default=$plugin.config.send_email_when_closing help="Laisser vide pour ne pas envoyer d'e-mail"}
-			{input type="checkbox" name="allow_custom_user_name" label="Permettre aux personnes gérant la caisse de définir leur nom à l'ouverture et à la clôture" default=$plugin.config.allow_custom_user_name value=1}
+			{input type="checkbox" name="allow_custom_user_name" label="Obliger les personnes gérant la caisse à renseigner leur nom à l'ouverture et à la clôture" default=$plugin.config.allow_custom_user_name value=1}
 			<dd class="help">Si cette case est cochée, un champ texte à l'ouverture et à la clôture permettra de saisir son nom.<br />
 				Si la case est décochée, c'est le nom du membre actuellement connecté qui sera enregistré.<br />
 				Utiliser ce réglage si vous avez des bénévoles partageant le même compte membre.
