@@ -87,11 +87,14 @@ class TabItem extends Entity
 			return;
 		}
 
+		// We allow for anonymous debts and payoffs, in that case don't allow to refund more than the global anonymous balance
 		if (!$tab->user_id) {
-			throw new UserException('Aucun membre n\'a été sélectionné pour la note, hors un paiement d\'ardoise nécessite de lier la note à un membre.');
+			$amount = Tabs::getGlobalAnonymousDebtBalance();
 		}
-
-		$amount = $tab->getUserDebt($this->id_method);
+		// Get amount for this user
+		else {
+			$amount = $tab->getUserDebt($this->id_method);
+		}
 
 		// get due amount without this item
 		if ($this->exists() && $this->isModified('price')) {

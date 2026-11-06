@@ -112,6 +112,11 @@ class Tabs
 		return self::requestBalance(Method::TYPE_DEBT);
 	}
 
+	static public function getGlobalAnonymousDebtBalance(): int
+	{
+		return self::requestBalance(Method::TYPE_DEBT, 'user_id IS NULL');
+	}
+
 	static public function requestBalance(int $type, string $conditions = '1', ...$params): int
 	{
 		$db = DB::getInstance();
