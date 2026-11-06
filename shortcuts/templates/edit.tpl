@@ -11,12 +11,13 @@
 			{input type="url" name="url" source=$shortcut label="Adresse URL" required=true}
 			{input type="checkbox" name="home" value="1" source=$shortcut label="Afficher en bouton sur la page d'accueil"}
 			{input type="checkbox" name="menu" value="1" source=$shortcut label="Afficher dans le menu"}
-			{input type="checkbox" name="iframe" value="1" source=$shortcut label="Afficher dans un cadre intégré"}
+			{input type="checkbox" name="iframe" value="1" source=$shortcut label="Afficher dans un cadre intégré (iframe)"}
 			<dd class="help">
 				Si coché, le raccourci s'ouvrira dans Paheko.
 				Sinon le raccourci s'ouvrira dans un nouvel onglet.<br/>
-				Note : la plupart des sites bloquent ce réglage, et les cookies sont séparés, donc par exemple une connexion avec mot de passe à l'intérieur du cadre peut ne pas fonctionner.
+				Note&nbsp;: la plupart des sites bloquent les cadres intégrés, et les cookies sont séparés, donc par exemple une connexion avec mot de passe à l'intérieur du cadre peut ne pas fonctionner.
 			</dd>
+			{input type="select_groups" name="restrict" default=$restrict label="Qui peut accéder à ce raccourci ?" required=true options=$restrict_options}
 		</dl>
 	</fieldset>
 

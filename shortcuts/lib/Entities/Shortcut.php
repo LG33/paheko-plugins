@@ -6,6 +6,8 @@ use Paheko\Entity;
 use Paheko\Plugins;
 use Paheko\Utils;
 use Paheko\UserException;
+use Paheko\Users\Categories;
+use Paheko\Users\Session;
 use Paheko\Files\Files;
 
 use KD2\HTTP;
@@ -57,6 +59,11 @@ class Shortcut extends Entity
 			$this->assert(array_key_exists($this->shape, Utils::ICONS), 'L\'icône sélectionnée n\'existe pas');
 		}
 
+		if (isset($this->restrict_section) || isset($this->restrict_level)) {
+			$this->assert(isset($this->restrict_section, $this->restrict_level));
+			$this->assert(Categories::isPermissionValid($this->restrict_section, $this->restrict_level));
+		}
+
 		parent::selfCheck();
 	}
 
@@ -67,6 +74,15 @@ class Shortcut extends Entity
 
 		if (!empty($source['delete_icon'])) {
 			$this->deleteIcon();
+		}
+
+		if (!empty($source['restrict'])) {
+			if ($source['restrict'] === Session::SECTION_CONNECT . '_' . Session::ACCESS_READ) {
+				$source['restrict_section'] = $source['restrict_level'] = null;
+			}
+			else {
+				@list($source['restrict_section'], $source['restrict_level']) = explode('_', $source['restrict'], 2);
+			}
 		}
 
 		parent::importForm($source);
@@ -189,5 +205,14 @@ class Shortcut extends Entity
 	public function getTarget(): string
 	{
 		return $this->iframe ? '' : '_blank';
+	}
+
+	public function getRestrictKey(): ?string
+	{
+		if (isset($this->restrict_section, $this->restrict_level)) {
+			return $this->restrict_section . '_' . $this->restrict_level;
+		}
+
+		return null;
 	}
 }

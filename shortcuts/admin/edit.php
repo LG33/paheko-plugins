@@ -5,6 +5,7 @@ namespace Paheko;
 use KD2\Form;
 
 use Paheko\Utils;
+use Paheko\Users\Categories;
 use Paheko\Users\Session;
 
 use Paheko\Plugin\Shortcuts\Shortcuts;
@@ -36,6 +37,9 @@ $form->runIf('save', function () use ($shortcut) {
 
 $shapes = array_keys(Utils::ICONS);
 
-$tpl->assign(compact('csrf_key', 'shortcut', 'shapes'));
+$restrict_options = Categories::getPermissionsOptions();
+$restrict = $shortcut->getRestrictKey();
+
+$tpl->assign(compact('csrf_key', 'shortcut', 'shapes', 'restrict', 'restrict_options'));
 
 $tpl->display(PLUGIN_ROOT . '/templates/edit.tpl');

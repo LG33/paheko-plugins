@@ -8,6 +8,7 @@ use Paheko\DB;
 use Paheko\Plugins;
 use Paheko\Entities\Plugin;
 use Paheko\Entities\Signal;
+use Paheko\Users\Session;
 use Paheko\UserTemplate\CommonFunctions;
 
 use KD2\DB\EntityManager as EM;
@@ -18,17 +19,23 @@ class Shortcuts
 
 	static public function homeButtons(Signal $signal, Plugin $plugin): void
 	{
-		$i = 0;
+		$session = Session::getInstance();
 
 		foreach (self::list() as $row) {
 			if (!$row->home) {
 				continue;
 			}
+
+			if (isset($row->restrict_section, $row->restrict_level)
+				&& !$session->canAccess($row->restrict_section, $row->restrict_level)) {
+				continue;
+			}
+
 			$html = CommonFunctions::linkbutton([
-				'label' => $row->label,
-				'icon' => $row->icon ? $row->getIconURL() : null,
-				'shape' => $row->icon ? null : $row->shape,
-				'href' => $row->getURL(),
+				'label'  => $row->label,
+				'icon'   => $row->icon ? $row->getIconURL() : null,
+				'shape'  => $row->icon ? null : $row->shape,
+				'href'   => $row->getURL(),
 				'target' => $row->getTarget(),
 			]);
 
@@ -38,8 +45,15 @@ class Shortcuts
 
 	static public function menuItems(Signal $signal, Plugin $plugin): void
 	{
+		$session = Session::getInstance();
+
 		foreach (self::list() as $row) {
 			if (!$row->menu) {
+				continue;
+			}
+
+			if (isset($row->restrict_section, $row->restrict_level)
+				&& !$session->canAccess($row->restrict_section, $row->restrict_level)) {
 				continue;
 			}
 

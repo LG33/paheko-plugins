@@ -9,6 +9,8 @@
 
 * {transaction_form }
 * Création d'écritures depuis les factures (facture, paiements, remboursements)
+* Reçu de paiement de la facture, qui reprenne les infos de la facture (montant, date, numéro, client…) affiche la liste des règlements reçus, et si la facture est payée intégralement un logo "Facture acquittée".
+
 * Enregistrer l'association libellé de la ligne -> numéro de compte du plan comptable, pour pouvoir pré-remplir l'écriture la prochaine fois
 
 # Clients
