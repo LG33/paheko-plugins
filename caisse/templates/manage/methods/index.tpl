@@ -7,7 +7,7 @@
 			<tr>
 				<th>{$method.name}</th>
 				{if $has_locations}
-				<td>{if !$method.location}{tag label="Aucun"}{else}{$method.location}{/if}</td>
+				<td>{if !$method.location}{tag label="Tous"}{else}{$method.location}{/if}</td>
 				{/if}
 				<td>{$method.type}</td>
 				<td>{$method.account}</td>

@@ -340,7 +340,7 @@ class Tab extends Entity
 	public function listPaymentOptions(): array
 	{
 		if ($l = $this->session()->id_location) {
-			$where = ' AND id_location = ' . (int)$l;
+			$where = sprintf(' AND (id_location IS NULL OR id_location = %d)', $l);
 		}
 		else {
 			$where = '';

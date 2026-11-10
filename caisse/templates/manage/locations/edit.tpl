@@ -10,6 +10,11 @@
 		<dl>
 			{input type="text" name="name" label="Nom" required=true source=$location}
 		</dl>
+		{if !$location->exists()}
+			<p class="alert block">
+				Afin d'éviter les erreurs, il est recommandé de créer ensuite une caisse différente pour chaque lieu de vente.
+			</p>
+		{/if}
 	</fieldset>
 	<p class="submit">
 		{csrf_field key=$csrf_key}

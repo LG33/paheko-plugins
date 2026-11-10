@@ -15,7 +15,7 @@ class Products
 		$where = '';
 
 		if ($id_location) {
-			$where .= ' AND m.id_location = ' . (int) $id_location;
+			$where .= sprintf(' AND (m.id_location IS NULL OR m.id_location = %d)', $id_location);
 		}
 
 		$sql = sprintf('SELECT p.*, c.name AS category_name, c.id AS category_id

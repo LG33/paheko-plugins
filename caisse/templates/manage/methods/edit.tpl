@@ -26,7 +26,7 @@
 			<dd class="help">Note : les écritures comptables de la caisse étant consolidées (regroupées), les ardoises de la caisse n'apparaissent pas comme dettes dans la comptabilité.</dd>
 
 			{if count($locations)}
-			{input type="select" name="id_location" options=$locations label="Lieu" required=true}
+				{input type="select" name="id_location" options=$locations label="Lieu" default_empty="— Tous —" source=$method}
 			{/if}
 
 			{input type="text" name="name" label="Nom" required=true source=$method}
