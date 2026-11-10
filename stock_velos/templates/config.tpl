@@ -47,6 +47,17 @@
 	</table>
 </fieldset>
 
+<fieldset>
+	<legend>Page du site web listant les vélos en vente</legend>
+	<p class="help">
+		Vous pouvez activer l'affichage d'une page du site web qui listera les vélos actuellement en stock et qui ont un prix de vente, dans le menu "Site web", sous-menu "Administration", option "Configurer le thème".
+	</p>
+	<dl>
+		{input type="text" name="web_title" label="Titre de la page" source=$plugin_config default="Nos vélos d'occasion"}
+		{input type="textarea" name="web_text" label="Texte au dessus de la liste des vélos" source=$plugin_config help="Formattage Markdown autorisé" default="Ne jetez plus vos vieux vélos !\nOn les récupère et les répare." cols=70 rows=10}
+	</dl>
+</fieldset>
+
 <p class="submit">
 	{csrf_field key=$csrf_key}
 	{button type="submit" name="save" label="Enregistrer" shape="right" class="main"}
