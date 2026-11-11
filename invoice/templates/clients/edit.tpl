@@ -8,7 +8,7 @@
 
 {form_errors}
 
-<form method="post" action="{$self_url}" data-focus="1">
+<form method="post" action="" data-focus="1">
 
 {if $_GET.msg === 'CREATE'}
 	<p class="alert block">Merci de créer un client pour pouvoir créer une facture.</p>

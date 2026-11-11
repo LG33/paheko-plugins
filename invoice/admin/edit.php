@@ -16,7 +16,7 @@ Session::getInstance()->requireAccess(Session::SECTION_ACCOUNTING, Session::ACCE
 require __DIR__ . '/_inc.php';
 
 if (!Clients::countActiveClients()) {
-	Utils::redirect('!p/invoice/clients/edit.php?msg=CREATE');
+	Utils::redirect(sprintf('!p/invoice/clients/edit.php?msg=CREATE&from=%s', rawurlencode($_GET['type'] ?? '')));
 }
 
 if (isset($_GET['id'])) {
