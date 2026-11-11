@@ -43,12 +43,6 @@
                         "$ref": "#/components/schemas/invoice_type_code"
                     }
                 },
-                "required": [
-                    "previous_invoice_id",
-                    "previous_invoice_type_code",
-                    "previous_invoice_issue_date",
-                    "previous_invoice_line_number"
-                ],
                 "type": "object"
             },
             "additional_supporting_document": {
@@ -101,6 +95,10 @@
                     },
                     "reason_code": {
                         "$ref": "#/components/schemas/reason_code"
+                    },
+                    "reason_code_list": {
+                        "description": "BT-177-1, BT-193-1\n\nTo distinguish between BT-177 and BT-105, use '5153' on the reason_code_list for BT-177-1 and BT-193-1",
+                        "type": "string"
                     }
                 },
                 "required": [
@@ -132,6 +130,410 @@
                 ],
                 "type": "object"
             },
+            "b2bint_allowance_or_charge": {
+                "properties": {
+                    "amount": {
+                        "format": "decimal",
+                        "type": "string"
+                    },
+                    "charge_indicator": {
+                        "type": "boolean"
+                    },
+                    "tax_category_code": {
+                        "type": "string"
+                    },
+                    "tax_percent": {
+                        "format": "decimal",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "charge_indicator"
+                ],
+                "type": "object"
+            },
+            "b2bint_contact": {
+                "properties": {
+                    "company_id": {
+                        "type": "string"
+                    },
+                    "company_id_scheme_id": {
+                        "type": "string"
+                    },
+                    "country": {
+                        "type": "string"
+                    },
+                    "tax_registration_id": {
+                        "type": "string"
+                    },
+                    "tax_registration_id_qualifying_id": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "country"
+                ],
+                "type": "object"
+            },
+            "b2bint_delivery": {
+                "properties": {
+                    "date": {
+                        "format": "date",
+                        "type": "string"
+                    },
+                    "location": {
+                        "$ref": "#/components/schemas/location"
+                    }
+                },
+                "type": "object"
+            },
+            "b2bint_invoice": {
+                "properties": {
+                    "allowance_or_charges": {
+                        "items": {
+                            "$ref": "#/components/schemas/b2bint_allowance_or_charge"
+                        },
+                        "type": "array"
+                    },
+                    "business_process": {
+                        "$ref": "#/components/schemas/business_process"
+                    },
+                    "buyer": {
+                        "$ref": "#/components/schemas/b2bint_contact"
+                    },
+                    "currency_code": {
+                        "type": "string"
+                    },
+                    "deliveries": {
+                        "items": {
+                            "$ref": "#/components/schemas/b2bint_delivery"
+                        },
+                        "type": "array"
+                    },
+                    "direction": {
+                        "$ref": "#/components/schemas/direction"
+                    },
+                    "due_date": {
+                        "format": "date",
+                        "type": "string"
+                    },
+                    "id": {
+                        "readOnly": true,
+                        "type": "integer"
+                    },
+                    "invoice_id": {
+                        "type": "integer"
+                    },
+                    "invoice_period": {
+                        "$ref": "#/components/schemas/invoice_period"
+                    },
+                    "issue_date": {
+                        "format": "date",
+                        "type": "string"
+                    },
+                    "lines": {
+                        "items": {
+                            "$ref": "#/components/schemas/b2bint_invoice_line"
+                        },
+                        "type": "array"
+                    },
+                    "notes": {
+                        "items": {
+                            "$ref": "#/components/schemas/b2bint_note"
+                        },
+                        "type": "array"
+                    },
+                    "number": {
+                        "type": "string"
+                    },
+                    "ppf_ereporting_id": {
+                        "readOnly": true,
+                        "type": "integer"
+                    },
+                    "references": {
+                        "items": {
+                            "$ref": "#/components/schemas/b2bint_referenced_document"
+                        },
+                        "type": "array"
+                    },
+                    "seller": {
+                        "$ref": "#/components/schemas/b2bint_contact"
+                    },
+                    "seller_tax_representative_id": {
+                        "type": "string"
+                    },
+                    "seller_tax_representative_id_scheme_id": {
+                        "type": "string"
+                    },
+                    "tax_due_date_type_code": {
+                        "type": "string"
+                    },
+                    "tax_subtotals": {
+                        "items": {
+                            "$ref": "#/components/schemas/b2bint_tax_subtotal"
+                        },
+                        "type": "array"
+                    },
+                    "total": {
+                        "$ref": "#/components/schemas/total"
+                    },
+                    "type_code": {
+                        "type": "string"
+                    },
+                    "user_ereporting_id": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "id",
+                    "direction",
+                    "number",
+                    "issue_date",
+                    "type_code",
+                    "tax_due_date_type_code",
+                    "notes",
+                    "business_process",
+                    "seller",
+                    "buyer",
+                    "total",
+                    "tax_subtotals"
+                ],
+                "type": "object"
+            },
+            "b2bint_invoice_line": {
+                "properties": {
+                    "allowance_or_charges": {
+                        "items": {
+                            "$ref": "#/components/schemas/b2bint_allowance_or_charge"
+                        },
+                        "type": "array"
+                    },
+                    "billed_quantity": {
+                        "format": "decimal",
+                        "type": "string"
+                    },
+                    "billed_quantity_unit_code": {
+                        "type": "string"
+                    },
+                    "delivery": {
+                        "$ref": "#/components/schemas/b2bint_line_delivery"
+                    },
+                    "invoice_period": {
+                        "$ref": "#/components/schemas/invoice_period"
+                    },
+                    "notes": {
+                        "items": {
+                            "$ref": "#/components/schemas/b2bint_line_note"
+                        },
+                        "type": "array"
+                    },
+                    "price": {
+                        "$ref": "#/components/schemas/price"
+                    },
+                    "product_name": {
+                        "type": "string"
+                    },
+                    "referenced_document": {
+                        "$ref": "#/components/schemas/line_referenced_document"
+                    }
+                },
+                "type": "object"
+            },
+            "b2bint_invoice_list": {
+                "properties": {
+                    "data": {
+                        "items": {
+                            "$ref": "#/components/schemas/b2bint_invoice"
+                        },
+                        "type": "array"
+                    },
+                    "has_more": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "has_more",
+                    "data"
+                ],
+                "type": "object"
+            },
+            "b2bint_line_delivery": {
+                "properties": {
+                    "location": {
+                        "$ref": "#/components/schemas/b2bint_line_location"
+                    },
+                    "name": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "b2bint_line_location": {
+                "properties": {
+                    "city_name": {
+                        "type": "string"
+                    },
+                    "country_id": {
+                        "type": "string"
+                    },
+                    "country_subentity": {
+                        "type": "string"
+                    },
+                    "line_one": {
+                        "type": "string"
+                    },
+                    "postal_zone": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "b2bint_line_note": {
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "comment": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "b2bint_note": {
+                "properties": {
+                    "content": {
+                        "type": "string"
+                    },
+                    "subject": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "b2bint_payment": {
+                "properties": {
+                    "id": {
+                        "readOnly": true,
+                        "type": "integer"
+                    },
+                    "invoice_event_id": {
+                        "description": "a reference to the invoice event used to create this payment",
+                        "type": "integer"
+                    },
+                    "invoice_number": {
+                        "description": "the number of the B2BInt invoice related to this payment",
+                        "type": "string"
+                    },
+                    "issue_date": {
+                        "format": "date",
+                        "type": "string"
+                    },
+                    "payment_date": {
+                        "format": "date",
+                        "type": "string"
+                    },
+                    "ppf_ereporting_id": {
+                        "type": "integer"
+                    },
+                    "subtotals": {
+                        "items": {
+                            "$ref": "#/components/schemas/b2bint_payment_subtotal"
+                        },
+                        "type": "array"
+                    },
+                    "user_ereporting_id": {
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "b2bint_payment_list": {
+                "properties": {
+                    "data": {
+                        "items": {
+                            "$ref": "#/components/schemas/b2bint_payment"
+                        },
+                        "type": "array"
+                    },
+                    "has_more": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "data",
+                    "has_more"
+                ],
+                "type": "object"
+            },
+            "b2bint_payment_subtotal": {
+                "properties": {
+                    "amount": {
+                        "format": "decimal",
+                        "type": "string"
+                    },
+                    "currency_code": {
+                        "type": "string"
+                    },
+                    "tax_percent": {
+                        "format": "decimal",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "tax_percent",
+                    "amount"
+                ],
+                "type": "object"
+            },
+            "b2bint_referenced_document": {
+                "properties": {
+                    "issue_date": {
+                        "format": "date",
+                        "type": "string"
+                    },
+                    "ref_id": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "ref_id"
+                ],
+                "type": "object"
+            },
+            "b2bint_tax_category": {
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "exemption_reason": {
+                        "type": "string"
+                    },
+                    "exemption_reason_code": {
+                        "type": "string"
+                    },
+                    "percent": {
+                        "format": "decimal",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "b2bint_tax_subtotal": {
+                "properties": {
+                    "tax_amount": {
+                        "format": "decimal",
+                        "type": "string"
+                    },
+                    "tax_category": {
+                        "$ref": "#/components/schemas/b2bint_tax_category"
+                    },
+                    "taxable_amount": {
+                        "format": "decimal",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
             "b2c_payment": {
                 "properties": {
                     "date": {
@@ -142,6 +544,14 @@
                     "id": {
                         "description": "Unique id",
                         "readOnly": true,
+                        "type": "integer"
+                    },
+                    "invoice_event_id": {
+                        "description": "the identifier of the invoice_event used to create this payment",
+                        "type": "integer"
+                    },
+                    "ppf_ereporting_id": {
+                        "description": "identifier of the E-reporting sent to the PPF",
                         "type": "integer"
                     },
                     "subtotals": {
@@ -225,6 +635,14 @@
                     "id": {
                         "description": "Unique id",
                         "readOnly": true,
+                        "type": "integer"
+                    },
+                    "invoice_id": {
+                        "description": "the identifier of the invoice that was used to create this transaction",
+                        "type": "integer"
+                    },
+                    "ppf_ereporting_id": {
+                        "description": "identifier of the E-reporting sent to the PPF",
                         "type": "integer"
                     },
                     "role_code": {
@@ -335,6 +753,21 @@
                 ],
                 "type": "object"
             },
+            "business_process": {
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "type_id": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "type_id"
+                ],
+                "type": "object"
+            },
             "buyer": {
                 "description": "BG-7\n\nA group of business terms providing information about the Buyer.",
                 "properties": {
@@ -428,28 +861,25 @@
                         "description": "Formal name of the company",
                         "type": "string"
                     },
+                    "has_vat_on_debits": {
+                        "$ref": "#/components/schemas/has_vat_on_debits"
+                    },
                     "id": {
                         "type": "integer"
                     },
                     "mandates": {
-                        "description": "billing mandates",
+                        "description": "mandates",
                         "items": {
-                            "$ref": "#/components/schemas/mandate"
+                            "$ref": "#/components/schemas/company_mandate"
                         },
                         "type": "array"
                     },
                     "number": {
-                        "description": "Identifier of the company",
+                        "description": "Company registration number.",
                         "type": "string"
                     },
                     "number_scheme": {
-                        "description": "Source from company identifier",
-                        "enum": [
-                            "sandbox",
-                            "fr_siren",
-                            "be_numero_entreprise"
-                        ],
-                        "type": "string"
+                        "$ref": "#/components/schemas/company_number_scheme"
                     },
                     "postcode": {
                         "description": "Postcode of the company",
@@ -485,7 +915,8 @@
                     "postcode",
                     "city",
                     "country",
-                    "vat_regime"
+                    "vat_regime",
+                    "has_vat_on_debits"
                 ],
                 "type": "object"
             },
@@ -496,17 +927,11 @@
                         "type": "string"
                     },
                     "number": {
-                        "description": "Identifier of the company",
+                        "description": "Company registration number.",
                         "type": "string"
                     },
                     "number_scheme": {
-                        "description": "Source from company identifier",
-                        "enum": [
-                            "sandbox",
-                            "fr_siren",
-                            "be_numero_entreprise"
-                        ],
-                        "type": "string"
+                        "$ref": "#/components/schemas/company_number_scheme"
                     }
                 },
                 "required": [
@@ -514,8 +939,104 @@
                     "number_scheme"
                 ]
             },
+            "company_mandate": {
+                "description": "A mandate is a contract that gives the right to a company (the grantee) to issue or receive invoices in the name of another company (the grantor).",
+                "properties": {
+                    "created_at": {
+                        "description": "Date and time at which the mandate was created.",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "type": "string"
+                    },
+                    "direction": {
+                        "description": "`out` if the mandate gives the right to the grantee to issue invoices in the name of the grantor, `in` if the mandate gives the right to the grantee to receive invoices in the name of the grantor.",
+                        "enum": [
+                            "in",
+                            "out"
+                        ],
+                        "type": "string"
+                    },
+                    "grantee_id": {
+                        "description": "Id of the company acting at the grantee.",
+                        "readOnly": true,
+                        "type": "integer"
+                    },
+                    "grantor_formal_name": {
+                        "description": "Formal name of the company acting as the grantor.",
+                        "readOnly": true,
+                        "type": "string"
+                    },
+                    "grantor_identifier": {
+                        "description": "If the mandate direction is `in`, this value is required and is the Peppol identifier on which the grantor allows the grantee to receive invoices on its behalf.",
+                        "example": "0225:123456789_suffix",
+                        "type": "string"
+                    },
+                    "grantor_number": {
+                        "description": "Registration number of the company acting as the grantor.",
+                        "type": "string"
+                    },
+                    "grantor_number_scheme": {
+                        "$ref": "#/components/schemas/company_number_scheme"
+                    },
+                    "id": {
+                        "description": "Id of the mandate.",
+                        "readOnly": true,
+                        "type": "integer"
+                    },
+                    "verification_status": {
+                        "description": "Mandates must be verified by our support team before they can be used.",
+                        "enum": [
+                            "verified",
+                            "not_verified"
+                        ],
+                        "readOnly": true,
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "created_at",
+                    "direction",
+                    "grantee_id",
+                    "grantor_number_scheme",
+                    "grantor_number",
+                    "verification_status"
+                ],
+                "type": "object"
+            },
+            "company_mandates_list": {
+                "description": "company_mandates list",
+                "properties": {
+                    "data": {
+                        "items": {
+                            "$ref": "#/components/schemas/company_mandate"
+                        },
+                        "type": "array"
+                    },
+                    "has_more": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "data",
+                    "has_more"
+                ],
+                "type": "object"
+            },
+            "company_number_scheme": {
+                "description": "Type of the company registration number.",
+                "enum": [
+                    "sandbox",
+                    "fr_siren",
+                    "be_numero_entreprise"
+                ],
+                "type": "string"
+            },
             "company_patch": {
                 "properties": {
+                    "has_vat_on_debits": {
+                        "$ref": "#/components/schemas/has_vat_on_debits"
+                    },
                     "vat_regime": {
                         "$ref": "#/components/schemas/vat_regime"
                     }
@@ -571,8 +1092,14 @@
                     "directory": {
                         "$ref": "#/components/schemas/directory"
                     },
+                    "effective_date": {
+                        "description": "For the French directory (ppf) only. Entries in the French directory have 2 dates: the date at which it is created, and the date at which the line effectively comes into effect.",
+                        "example": "2026-09-01",
+                        "format": "date",
+                        "type": "string"
+                    },
                     "identifier": {
-                        "description": "A Peppol address follows the format \"scheme_id:participant_id\", for example, \"0225:853322915\".",
+                        "description": "For the Peppol directory, the identifier follows the format `scheme_id:participant_id`, for example: `0225:853322915`. For the French directory, the identifier follow the format `SIREN`, `SIREN_SIRET` or `SIREN_SUFFIXE`.",
                         "example": "0225:853322915",
                         "type": "string"
                     }
@@ -619,7 +1146,7 @@
                 "type": "object"
             },
             "currency_code": {
-                "description": "BT-5\n\nInvoice currency code\nThe currency in which all Invoice amounts are given, except for the Total VAT amount in accounting currency.\nOnly one currency shall be used in the Invoice, except for the Invoice total VAT amount in accounting currency (BT-111) in accordance with article 230 of Directive 2006/112/EC on VAT [2]. The lists of valid currencies are registered with the ISO 4217 Maintenance Agency “Codes for the representation of currencies and funds”.\n\nBT-6\n\nVAT accounting currency code\nThe currency used for VAT accounting and reporting purposes as accepted or required in the country of the Seller.\nShall be used in combination with the Invoice total VAT amount in accounting currency (BT-111) when the VAT accounting currency code differs from the Invoice currency code. The lists of valid currencies are registered with the ISO 4217 Maintenance Agency “Codes for the representation of currencies and funds”. Please refer to Article 230 of the Council Directive 2006/112/EC [2] for more information.",
+                "description": "BT-5\n\nInvoice currency code\nThe currency in which all Invoice amounts are given, except for the Total VAT amount in accounting currency.\nOnly one currency shall be used in the Invoice, except for the Invoice total VAT amount in accounting currency (BT-111) in accordance with article 230 of Directive 2006/112/EC on VAT [2]. The lists of valid currencies are registered with the ISO 4217 Maintenance Agency “Codes for the representation of currencies and funds”.\n\nBT-6\n\nVAT accounting currency code\nThe currency used for VAT accounting and reporting purposes as accepted or required in the country of the Seller.\nShall be used in combination with the Invoice total VAT amount in accounting currency (BT-111) when the VAT accounting currency code differs from the Invoice currency code. The lists of valid currencies are registered with the ISO 4217 Maintenance Agency “Codes for the representation of currencies and funds”. Please refer to Article 230 of the Council Directive 2006/112/EC [2] for more information.\n\nBT-167-1\n\nBT-167-2",
                 "type": "string"
             },
             "delivery_information": {
@@ -645,7 +1172,7 @@
                 "type": "object"
             },
             "delivery_terms": {
-                "description": "EXT-FR-FE-BG-14\n\nDelivery terms - INCOTERMS",
+                "description": "EXT-FR-FE-BG-14\n\nDelivery terms - INCOTERMS\n\nEXT-FR-FE-BG-15",
                 "properties": {
                     "incoterms": {
                         "description": "EXT-FR-FE-185\n\nCode specifying the delivery type for these commercial delivery conditions.\nTo be chosen from the entries in the list UNTDID 4053 + INCOTERMS\n1: Delivery arranged by the supplier (Indicates that the supplier will arrange delivery of the goods).\n2: Delivery arranged by logistic service provider (Code indicating that the logistic service provider has arranged the delivery of goods).\nCFR: Cost and Freight (insert named port of destination)\nCIF: Cost, Insurance and Freight (insert named port of destination)\nCIP: Carriage and Insurance Paid to (insert named place of destination)\nCPT: Carriage Paid To (insert named place of destination)\nDAP: Delivered At Place (insert named place of destination)\nDAT: Delivered At Terminal (insert named terminal at port or place of destination)\nDDP: Delivered Duty Paid (insert named place of destination)\nEXW: Ex Works (insert named place of delivery)\nFAS: Free Alongside Ship (insert named port of shipment)\nFCA: Free Carrier (insert named place of delivery)\nFOB: Free On Board (insert named port of shipment)",
@@ -677,6 +1204,7 @@
                 "type": "object"
             },
             "direction": {
+                "description": "in\nout",
                 "enum": [
                     "in",
                     "out"
@@ -684,6 +1212,7 @@
                 "type": "string"
             },
             "directory": {
+                "description": "In sandbox, it is only possible to create directory entries in the `peppol` directory. In production, for french identifiers, it is only possible to create directory entries in the `ppf` directory — we handle the creation of the corresponding entries in the Peppol directory.",
                 "enum": [
                     "peppol",
                     "ppf"
@@ -703,6 +1232,7 @@
                         "$ref": "#/components/schemas/directory"
                     },
                     "effective_date": {
+                        "description": "The French directory allows to set an effective date: the date at which the directory entry will effectively come into effect. For other directories, this value is not usefull. Note that this attribute is mistakenly formatted as a date-time instead of a date, which will be fixed in the next version of the API.",
                         "format": "date-time",
                         "type": "string"
                     },
@@ -796,6 +1326,11 @@
                         "description": "BT-12\n\nContract reference\nThe identification of a contract.\nThe contract identifier should be unique in the context of the specific trading relationship and for a defined time period.",
                         "type": "string"
                     },
+                    "contract_reference_date": {
+                        "description": "EXT-FR-FE-199\n\nContract reference date\nThe date of the contract reference",
+                        "format": "date",
+                        "type": "string"
+                    },
                     "contract_type": {
                         "description": "EXT-FR-FE-01\n\nType de contrat",
                         "type": "string"
@@ -814,6 +1349,11 @@
                     },
                     "despatch_advice_reference": {
                         "description": "BT-16\n\nDespatch advice reference\nAn identifier of a referenced despatch advice.",
+                        "type": "string"
+                    },
+                    "despatch_advice_reference_date": {
+                        "description": "EXT-FR-FE-198\n\nDespatch advice date\nDate of the despatch advice reference",
+                        "format": "date",
                         "type": "string"
                     },
                     "document_level_allowances": {
@@ -902,6 +1442,11 @@
                         "description": "BT-13\n\nPurchase order reference\nAn identifier of a referenced purchase order, issued by the Buyer.",
                         "type": "string"
                     },
+                    "purchase_order_reference_date": {
+                        "description": "EXT-FR-FE-197\n\nPurchase order reference date\nThe date of the purchase order reference",
+                        "format": "date",
+                        "type": "string"
+                    },
                     "receiving_advice_reference": {
                         "description": "BT-15\n\nReceiving advice reference\nAn identifier of a referenced receiving advice.",
                         "type": "string"
@@ -942,13 +1487,16 @@
                         },
                         "type": "array"
                     },
+                    "vat_change_rate": {
+                        "$ref": "#/components/schemas/exchange_rate"
+                    },
                     "vat_point_date": {
                         "description": "BT-7\n\nValue added tax point date\nThe date when the VAT becomes accountable for the Seller and for the Buyer in so far as that date can be determined and differs from the date of issue of the invoice, according to the VAT directive.\nThe tax point is usually the date goods were supplied or services completed (the 'basic tax point'). There are some variations. Please refer to Article 226 (7) of the Council Directive 2006/112/EC [2] for more information. This element is required if the Value added tax point date is different from the Invoice issue date. Both Buyer and Seller should use the Tax Point Date when provided by the Seller. The use of BT-7 and BT-8 is mutually exclusive.",
                         "format": "date",
                         "type": "string"
                     },
                     "vat_point_date_code": {
-                        "description": "BT-8\n\nValue added tax point date code\nThe code of the date when the VAT becomes accountable for the Seller and for the Buyer.\nThe code shall distinguish between the following entries of UNTDID 2005 [6]: - Invoice document issue date - Delivery date, actual - Paid to dateThe Value added tax point date code is used if the Value added tax point date is not known when the invoice is issued. The use of BT-8 and BT-7 is mutually exclusive.",
+                        "description": "BT-8\n\nValue added tax point date code\nThe code of the date when the VAT becomes accountable for the Seller and for the Buyer.\nThe code shall distinguish between the following entries of UNTDID 2005 [6]: - Invoice document issue date - Delivery date, actual - Paid to dateThe Value added tax point date code is used if the Value added tax point date is not known when the invoice is issued. The use of BT-8 and BT-7 is mutually exclusive.\nEN16931-3-3: BT-8 (Value added tax point date code).\nWhile the model defines a restriction of UNTDID 2005, CII supports in the mapped to element a restriction of UNTDID 2475 as follows:\nSemantic model\t\t\t\tCode in UNTDID 2005\t\tCode for CII in UNTDID 2475\nInvoice document issue date\t3\t\t\t\t\t\t5\nDelivery date, actual\t\t35\t\t\t\t\t\t29\nPaid to date\t\t\t\t\t432\t\t\t\t\t\t72",
                         "type": "string"
                     }
                 },
@@ -1198,6 +1746,30 @@
                     }
                 }
             },
+            "exchange_rate": {
+                "description": "BT-167\n\nVAT exchange rate\nExchange rate for the currency in which VAT is accounted for",
+                "properties": {
+                    "date": {
+                        "description": "EXT-FR-FE-192",
+                        "format": "date",
+                        "type": "string"
+                    },
+                    "rate": {
+                        "format": "decimal",
+                        "type": "string"
+                    },
+                    "source_currency": {
+                        "$ref": "#/components/schemas/currency_code"
+                    },
+                    "target_currency": {
+                        "$ref": "#/components/schemas/currency_code"
+                    }
+                },
+                "required": [
+                    "rate"
+                ],
+                "type": "object"
+            },
             "extension_contact": {
                 "description": "EXT-FR-FE-BG-01\n\nEXT-FR-FE-BG-02\n\nEXT-FR-FE-BG-03\n\nEXT-FR-FE-BG-04\n\nEXT-FR-FE-BG-05",
                 "properties": {
@@ -1251,14 +1823,7 @@
                     }
                 },
                 "required": [
-                    "name",
-                    "identifiers",
-                    "vat_identifier",
-                    "electronic_address",
-                    "role_code",
-                    "trading_name",
-                    "siren_identifier",
-                    "postal_address"
+                    "name"
                 ],
                 "type": "object"
             },
@@ -1333,6 +1898,11 @@
                 ],
                 "type": "string"
             },
+            "has_vat_on_debits": {
+                "default": false,
+                "description": "If the company has opted for the VAT on the debits",
+                "type": "boolean"
+            },
             "http_ko": {
                 "description": "The request failed",
                 "properties": {
@@ -1349,7 +1919,7 @@
                     }
                 },
                 "required": [
-                    "http_satus_code",
+                    "http_status_code",
                     "message"
                 ],
                 "type": "object"
@@ -1393,12 +1963,16 @@
                     },
                     "external_id": {
                         "description": "any text that you can use to identify the invoice in your system",
-                        "maxLength": 36,
+                        "maxLength": 64,
                         "type": "string"
                     },
                     "id": {
                         "description": "the invoice id",
                         "type": "integer"
+                    },
+                    "processing_rule": {
+                        "description": "the computed processing rule",
+                        "type": "string"
                     }
                 },
                 "required": [
@@ -1432,6 +2006,10 @@
                     },
                     "reason_code": {
                         "$ref": "#/components/schemas/reason_code"
+                    },
+                    "reason_code_list": {
+                        "description": "BT-177-1, BT-193-1\n\nTo distinguish between BT-177 and BT-105, use '5153' on the reason_code_list for BT-177-1 and BT-193-1",
+                        "type": "string"
                     },
                     "vat_category_code": {
                         "$ref": "#/components/schemas/vat_category_code"
@@ -1511,16 +2089,129 @@
             "invoice_event_detail": {
                 "properties": {
                     "amounts": {
+                        "deprecated": true,
+                        "description": "Deprecated: Use reported_data instead",
                         "items": {
                             "$ref": "#/components/schemas/invoice_event_amount"
+                        },
+                        "type": "array"
+                    },
+                    "notes": {
+                        "description": "status notes",
+                        "items": {
+                            "$ref": "#/components/schemas/invoice_event_note"
                         },
                         "type": "array"
                     },
                     "reason": {
                         "description": "ReasonCode (MDT-113). See AFNOR XP Z12-012 for the list of allowed values.",
                         "type": "string"
+                    },
+                    "reported_data": {
+                        "description": "Data expected or to report. Correspond to MDG-43",
+                        "items": {
+                            "$ref": "#/components/schemas/invoice_event_reported_data"
+                        },
+                        "type": "array"
                     }
                 }
+            },
+            "invoice_event_note": {
+                "properties": {
+                    "content_code": {
+                        "type": "string"
+                    },
+                    "contents": {
+                        "items": {
+                            "$ref": "#/components/schemas/invoice_event_note_content"
+                        },
+                        "type": "array"
+                    },
+                    "subject": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "invoice_event_note_content": {
+                "properties": {
+                    "content": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "content"
+                ],
+                "type": "object"
+            },
+            "invoice_event_reported_data": {
+                "properties": {
+                    "amount": {
+                        "description": "amount to report, qualified by the `type_code`",
+                        "format": "decimal",
+                        "type": "string"
+                    },
+                    "change": {
+                        "description": "used to say if the data referenced by `name` must replace the current values. For example change an IBAN for a factor, internal routing…",
+                        "type": "boolean"
+                    },
+                    "change_direction_code": {
+                        "type": "string"
+                    },
+                    "code": {
+                        "type": "string"
+                    },
+                    "currency_code": {
+                        "type": "string"
+                    },
+                    "date": {
+                        "description": "indicates an expected date value, particularly the date of the receipt of payment",
+                        "format": "date",
+                        "type": "string"
+                    },
+                    "description": {
+                        "description": "description of the data",
+                        "type": "string"
+                    },
+                    "id": {
+                        "description": "id of the data to be replaced. For example 'BT-84' to replace an IBAN",
+                        "type": "string"
+                    },
+                    "location": {
+                        "description": "XPath of the data in the XML",
+                        "type": "string"
+                    },
+                    "name": {
+                        "description": "name of the data referenced by `id`",
+                        "type": "string"
+                    },
+                    "quantity": {
+                        "format": "decimal",
+                        "type": "string"
+                    },
+                    "type_code": {
+                        "description": "code type of the data",
+                        "type": "string"
+                    },
+                    "unit_code": {
+                        "description": "unit code of the measure",
+                        "type": "string"
+                    },
+                    "value": {
+                        "description": "new value to take into account",
+                        "type": "string"
+                    },
+                    "value_numeric": {
+                        "format": "decimal",
+                        "type": "string"
+                    },
+                    "value_percent": {
+                        "description": "used to indicate a percentage. For example the VAT percentage",
+                        "format": "decimal",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
             },
             "invoice_line": {
                 "properties": {
@@ -1547,6 +2238,9 @@
                     },
                     "delivery_address": {
                         "$ref": "#/components/schemas/line_delivery_address"
+                    },
+                    "delivery_terms": {
+                        "$ref": "#/components/schemas/delivery_terms"
                     },
                     "identifier": {
                         "description": "BT-126\n\nInvoice line identifier\nA unique identifier for the individual line within the Invoice.",
@@ -1624,6 +2318,11 @@
                     "price_details": {
                         "$ref": "#/components/schemas/price_details"
                     },
+                    "purchase_order_reference_date": {
+                        "description": "EXT-FR-FE-200\n\nPurchase order reference date",
+                        "format": "date",
+                        "type": "string"
+                    },
                     "purchase_order_reference_from_buyer": {
                         "description": "EXT-FR-FE-135",
                         "type": "string"
@@ -1647,7 +2346,7 @@
                         "$ref": "#/components/schemas/seller"
                     },
                     "shipping_notice": {
-                        "$ref": "#/components/schemas/line_identifier"
+                        "$ref": "#/components/schemas/shipping_notice"
                     },
                     "subtype": {
                         "description": "EXT-FR-FE-163\n\nLine type which allows you to determine if the line data is to be used for calculating the invoice\nValue to choose between the following values:\n- DETAIL: standard line or sub-line, taken into account in the calculations of totals and VAT detail\n- GROUP: grouping line, to which child lines refer. Certain mandatory one-line references are no longer mandatory. If the line total excluding tax (BT-131) is entered, it must be equal to the sum of the line totals excluding tax of the sub-lines.\n- INFORMATION: line with data for information, not taken into account in the calculations",
@@ -1659,11 +2358,8 @@
                 },
                 "required": [
                     "identifier",
-                    "invoiced_quantity",
-                    "invoiced_quantity_code",
                     "net_amount",
                     "price_details",
-                    "vat_information",
                     "item_information"
                 ],
                 "type": "object"
@@ -1691,6 +2387,10 @@
                     },
                     "reason_code": {
                         "$ref": "#/components/schemas/reason_code"
+                    },
+                    "reason_code_list": {
+                        "description": "BT-177-1, BT-193-1\n\nTo distinguish between BT-177 and BT-105, use '5153' on the reason_code_list for BT-177-1 and BT-193-1",
+                        "type": "string"
                     }
                 },
                 "required": [
@@ -1757,12 +2457,15 @@
                     },
                     "external_id": {
                         "description": "any text that you can be used to identify the invoice in your system",
-                        "maxLength": 36,
+                        "maxLength": 64,
                         "type": "string"
                     },
                     "id": {
                         "description": "the invoice id",
                         "type": "integer"
+                    },
+                    "processing_rule": {
+                        "type": "string"
                     }
                 },
                 "required": [
@@ -1771,6 +2474,19 @@
                     "created_at",
                     "direction"
                 ],
+                "type": "object"
+            },
+            "invoice_period": {
+                "properties": {
+                    "end": {
+                        "format": "date",
+                        "type": "string"
+                    },
+                    "start": {
+                        "format": "date",
+                        "type": "string"
+                    }
+                },
                 "type": "object"
             },
             "invoice_type_code": {
@@ -1876,6 +2592,9 @@
                 ],
                 "type": "object"
             },
+            "item_price_discount": {
+                "type": "object"
+            },
             "legal_registration_identifier": {
                 "description": "BT-30, EXT-FR-FE-167\n\nSeller legal registration identifier\nAn identifier issued by an official registrar that identifies the Seller as a legal entity or person.\nIf no identification scheme is specified, it should be known by Buyer and Seller.\nScheme identifier\nThe identification scheme identifier of the Seller legal registration identifier.\nIf used, the identification scheme shall be chosen from the entries of the list published by the ISO/IEC 6523 maintenance agency.\n\nBT-47\n\nBuyer legal registration identifier\nAn identifier issued by an official registrar that identifies the Buyer as a legal entity or person.\nIf no identification scheme is specified, it should be known by Buyer and Seller, e.g. the identifier that is exclusively used in the applicable legal environment.\nScheme identifier\nThe identification scheme identifier of the Buyer legal registration identifier.\nIf used, the identification scheme shall be chosen from the entries of the list published by the ISO/IEC 6523 maintenance agency.\n\nEXT-FR-FE-08, EXT-FR-FE-09, EXT-FR-FE-48, EXT-FR-FE-49, EXT-FR-FE-71, EXT-FR-FE-72, EXT-FR-FE-94, EXT-FR-FE-95, EXT-FR-FE-117, EXT-FR-FE-118\n\nBT-61\n\nPayee legal registration identifier\nAn identifier issued by an official registrar that identifies the Payee as a legal entity or person.\nIf no scheme is specified, it should be known by Buyer and Seller, e.g. the identifier that is exclusively used in the applicable legal environment.\nScheme identifier\nThe identification scheme identifier of the Payee legal registration identifier.\nIf used, the identification scheme shall be chosen from the entries of the list published by the ISO/IEC 6523 maintenance agency.",
                 "properties": {
@@ -1918,14 +2637,14 @@
                 "type": "object"
             },
             "line_identifier": {
-                "description": "EXT-FR-FE-BG-07\n\nEXT-FR-FE-BG-08\n\nEXT-FR-FE-BG-09",
+                "description": "EXT-FR-FE-BG-08\n\nEXT-FR-FE-BG-09",
                 "properties": {
                     "identifier": {
-                        "description": "EXT-FR-FE-140, EXT-FR-FE-142, EXT-FR-FE-144",
+                        "description": "EXT-FR-FE-142, EXT-FR-FE-144",
                         "type": "string"
                     },
                     "line_identifier": {
-                        "description": "EXT-FR-141, EXT-FR-FE-143, EXT-FR-FE-145",
+                        "description": "EXT-FR-FE-143, EXT-FR-FE-145",
                         "type": "string"
                     }
                 },
@@ -1933,6 +2652,18 @@
                     "identifier",
                     "line_identifier"
                 ],
+                "type": "object"
+            },
+            "line_referenced_document": {
+                "properties": {
+                    "issue_date": {
+                        "format": "date",
+                        "type": "string"
+                    },
+                    "ref_id": {
+                        "type": "string"
+                    }
+                },
                 "type": "object"
             },
             "line_vat_information": {
@@ -1959,9 +2690,6 @@
                         "type": "string"
                     }
                 },
-                "required": [
-                    "invoiced_item_vat_category_code"
-                ],
                 "type": "object"
             },
             "list_directory_entries": {
@@ -2058,6 +2786,32 @@
                     "has_after",
                     "has_before"
                 ],
+                "type": "object"
+            },
+            "location": {
+                "properties": {
+                    "city_name": {
+                        "type": "string"
+                    },
+                    "country_id": {
+                        "type": "string"
+                    },
+                    "country_subentity": {
+                        "type": "string"
+                    },
+                    "line_one": {
+                        "type": "string"
+                    },
+                    "line_three": {
+                        "type": "string"
+                    },
+                    "line_two": {
+                        "type": "string"
+                    },
+                    "postal_zone": {
+                        "type": "string"
+                    }
+                },
                 "type": "object"
             },
             "mandate": {
@@ -2364,9 +3118,34 @@
                 ],
                 "type": "object"
             },
+            "price": {
+                "properties": {
+                    "allowance_charge_amount": {
+                        "format": "decimal",
+                        "type": "string"
+                    },
+                    "allowance_charge_base_amount": {
+                        "format": "decimal",
+                        "type": "string"
+                    },
+                    "amount": {
+                        "format": "decimal",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
             "price_details": {
                 "description": "BG-29\n\nA group of business terms providing information about the price applied for the goods and services invoiced on the Invoice line.",
                 "properties": {
+                    "discount_reason": {
+                        "description": "EXT-FR-FE-195\n\nDiscount reason\nReason for discount on unit price",
+                        "type": "string"
+                    },
+                    "discount_reason_code": {
+                        "description": "EXT-FR-FE-196\n\nDiscount reason code\nReason code for discount on unit price",
+                        "type": "string"
+                    },
                     "item_gross_price": {
                         "description": "BT-148\n\nItem gross price\nThe unit price, exclusive of VAT, before subtracting Item price discount.",
                         "format": "decimal",
@@ -2383,17 +3162,23 @@
                         "type": "string"
                     },
                     "item_price_discount": {
-                        "description": "BT-147\n\nItem price discount\nThe total discount subtracted from the Item gross price to calculate the Item net price.\nOnly applies if the discount is provided per unit and if it is not included in the Item gross price.",
+                        "deprecated": true,
+                        "description": "BT-147\n\nItem price discount\nThe total discount subtracted from the Item gross price to calculate the Item net price.\nOnly applies if the discount is provided per unit and if it is not included in the Item gross price.\nDeprecated: Use item_price_discounts instead",
                         "format": "decimal",
                         "type": "string"
+                    },
+                    "item_price_discounts": {
+                        "description": "BT-147\n\nItem price discount\nThe total discount subtracted from the Item gross price to calculate the Item net price.\nOnly applies if the discount is provided per unit and if it is not included in the Item gross price.",
+                        "items": {
+                            "format": "decimal",
+                            "type": "string"
+                        },
+                        "type": "array"
                     },
                     "quantity_unit_code": {
                         "$ref": "#/components/schemas/unit_code"
                     }
                 },
-                "required": [
-                    "item_net_price"
-                ],
                 "type": "object"
             },
             "process_control": {
@@ -2413,8 +3198,23 @@
                 ],
                 "type": "object"
             },
+            "processing_rule": {
+                "description": "The processingRule parameter of the AFNOR API.\nOnly `B2B`, `B2C` and `B2BInt` are handled",
+                "enum": [
+                    "B2B",
+                    "B2BInt",
+                    "B2C",
+                    "B2G",
+                    "B2GInt",
+                    "OutOfScope",
+                    "B2GOutOfScope",
+                    "ArchiveOnly",
+                    "NotApplicable"
+                ],
+                "type": "string"
+            },
             "reason_code": {
-                "description": "BT-98, BT-105, BT-140, BT-145\n\nDocument level allowance/charge reason code\nThe reason for the document level allowance/charge, expressed as a code.\nUse entries of the UNTDID 5189 code list [6]. The Document level allowance/charge reason code and the Document level allowance/charge reason shall indicate the same allowance/charge reason.",
+                "description": "BT-98, BT-105, BT-140, BT-145, BT-177, BT-193\n\nDocument level allowance/charge reason code\nThe reason for the document level allowance/charge, expressed as a code.\nUse entries of the UNTDID 5189 code list [6]. The Document level allowance/charge reason code and the Document level allowance/charge reason shall indicate the same allowance/charge reason.",
                 "type": "string"
             },
             "report": {
@@ -2543,8 +3343,30 @@
                 ],
                 "type": "object"
             },
+            "shipping_notice": {
+                "description": "EXT-FR-FE-BG-07",
+                "properties": {
+                    "date": {
+                        "description": "EXT-FR-FE-201",
+                        "format": "date",
+                        "type": "string"
+                    },
+                    "identifier": {
+                        "description": "EXT-FR-FE-140",
+                        "type": "string"
+                    },
+                    "line_identifier": {
+                        "description": "EXT-FR-FE-141",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "identifier"
+                ],
+                "type": "object"
+            },
             "status_code": {
-                "description": "A list of processing events associated with the invoice.\n\n### Introduction: this is not a state machine\nThis property is an **array of statuses**. There is **no formal state machine** governing the transitions. Statuses can be added at any time, and their presence indicates an event has occurred rather than a current, exclusive state.\n\n### Status Categories\n* **`api:*`**: Internal statuses defined by **SUPER PDP** only (not official).\n* **`fr:*`**: Official French \"Facturation Électronique\" statuses. Detailed definitions can be found in [our documentation](/documentation/6).\n* **`ppf:*`**: Statuses for events related to sent or received files with the French \"Portail Public de Facturation\" (PPF), the French administration entity to which fiscal data is sent.\n\n### Routing Logic\n* **French Invoices**: Typically receive `fr:*` statuses.\n* **Peppol Invoices**: Used when an invoice does not belong to the French framework; these utilize `api:*` statuses.\n* **Exception**: `api:uploaded` is universal and used for both French and Peppol workflows as the initial entry point.\n\n### Meaning of api:* Statuses\n* `api:uploaded`: Synchronously created upon posting. Passed syntactic checks (valid JSON/XML shape).\n* `api:invalid`: Error occurred before the invoice was sent to the external access point. Most of errors like that can be avoided by calling the /validation_reports endpoint first\n* `api:validated`: Invoice passed semantic checks (Schematron).\n* `api:sent`: Invoice has been transmitted to the other access point.\n* `api:rejected`: Invoice was asynchronously rejected by the other access point.\n* `api:received`: Invoice received by another access point (reception mode).\n* `api:acknowledged`: The other access point returned an optional acknowledgment (received, but may have errors).\n* `api:accepted`: The other access point returned an optional acceptance (no errors).\n\n### Meaning of fr:* statuses\n* `fr:200`: Submitted\n* `fr:201`: Sent\n* `fr:202`: Received\n* `fr:203`: Made available\n* `fr:204`: Acknowledged\n* `fr:205`: Accepted\n* `fr:206`: Partly accepted\n* `fr:207`: Disputed\n* `fr:208`: On hold\n* `fr:209`: Completed\n* `fr:210`: Refused\n* `fr:211`: Payment sent\n* `fr:212`: Payment received\n* `fr:213`: Rejected\n* `fr:501`: Inadmissible\n### Meaning of ppf:* statuses\nEach PPF status has at least 4 possible states:\n\n* `ppf:type_of_file` this event is emitted when we drop the file on the PPF server.\n\n* `ppf:type_of_file-ack` this event is emitted when the PPF has acknowledged that the file was received and was technically valid\n\n* `ppf:type_of_file-ack-error` this event is emitted when the PPF has received the file but it is not technically valid. In this case, the file won't be processed further by the PPF.\n\n* `ppf:type_of_file-rejected` this event is emitted after an ack event has been sent, and after the file has been processed but the processing failed due to a business error.\n* `ppf:type_of_file-response-ok` this event is emitted after an ack event has been sent, after the file has been processed and is the processing was sucessful. Note that this event is **only** sent for \"Flow 1\".\n\n#### Types of files\n* `ppf:validated`: This file represents the event which is emitted at the same time as the `fr:200` event is emitted, but this one is only for the PPF.\n* `ppf:refused` This file represents the event which is emitted at the same time as the `fr:210` event is emitted, but this one is only for the PPF.\n* `ppf:payment-received` This file represents the event which is emitted at the same time as the `fr: 212`\n* `ppf:rejected` This file represents the event which is emitted at the same time as the `fr: 213`\n* `ppf:flow-1` This file represents invoices that are sent as a \"Flow 1\" to the PPF.",
+                "description": "A list of processing events associated with the invoice.\n\n### Introduction: this is not a state machine\nThis property is an **array of statuses**. There is **no formal state machine** governing the transitions. Statuses can be added at any time, and their presence indicates an event has occurred rather than a current, exclusive state.\n\n### Status Categories\n* **`api:*`**: Internal statuses defined by **SUPER PDP** only (not official).\n* **`fr:*`**: Official French \"Facturation Électronique\" statuses. Detailed definitions can be found in [our documentation](/documentation/6).\n* **`ppf:*`**: Statuses for events related to sent or received files with the French \"Portail Public de Facturation\" (PPF), the French administration entity to which fiscal data is sent.\n\n### Routing Logic\n* **French Invoices**: Typically receive `fr:*` statuses.\n* **Peppol Invoices**: Used when an invoice does not belong to the French framework; these utilize `api:*` statuses.\n* **Exception**: `api:uploaded` is universal and used for both French and Peppol workflows as the initial entry point.\n\n### Meaning of api:* Statuses\n* `api:uploaded`: Synchronously created upon posting. Passed syntactic checks (valid JSON/XML shape).\n* `api:invalid`: Error occurred before the invoice was sent to the external access point. Most of errors like that can be avoided by calling the /validation_reports endpoint first\n* `api:validated`: Invoice passed semantic checks (Schematron).\n* `api:sent`: Invoice has been transmitted to the other access point.\n* `api:rejected`: Invoice was asynchronously rejected by the other access point.\n* `api:received`: Invoice received by another access point (reception mode).\n* `api:acknowledged`: The other access point returned an optional acknowledgment (received, but may have errors).\n* `api:accepted`: The other access point returned an optional acceptance (no errors).\n\n### Meaning of fr:* statuses\n* `fr:200`: Submitted\n* `fr:201`: Sent\n* `fr:202`: Received\n* `fr:203`: Made available\n* `fr:204`: Acknowledged\n* `fr:205`: Accepted\n* `fr:206`: Partly accepted\n* `fr:207`: Disputed\n* `fr:208`: On hold\n* `fr:209`: Completed\n* `fr:210`: Refused\n* `fr:211`: Payment sent\n* `fr:212`: Payment received\n* `fr:213`: Rejected\n* `fr:501`: Inadmissible\n### Meaning of ppf:* statuses\nEach PPF status has at least 4 possible states:\n\n* `ppf:type_of_file` this event is emitted when we drop the file on the PPF server.\n\n* `ppf:type_of_file-ack` this event is emitted when the PPF has acknowledged that the file was received and was technically valid\n\n* `ppf:type_of_file-ack-error` this event is emitted when the PPF has received the file but it is not technically valid. In this case, the file won't be processed further by the PPF.\n\n* `ppf:type_of_file-rejected` this event is emitted after an ack event has been sent, and after the file has been processed but the processing failed due to a business error.\n* `ppf:type_of_file-response-ok` this event is emitted after an ack event has been sent, after the file has been processed and is the processing was sucessful. Note that this event is **only** sent for \"Flow 1\".\n\n#### Types of files\n* `ppf:validated`: This file represents the event which is emitted at the same time as the `fr:200` event is emitted, but this one is only for the PPF.\n* `ppf:refused` This file represents the event which is emitted at the same time as the `fr:210` event is emitted, but this one is only for the PPF.\n* `ppf:payment-received` This file represents the event which is emitted at the same time as the `fr: 212`\n* `ppf:rejected` This file represents the event which is emitted at the same time as the `fr: 213`\n* `ppf:flow-1` This file represents invoices that are sent as a \"Flow 1\" to the PPF.",
                 "enum": [
                     "api:uploaded",
                     "api:invalid",
@@ -2603,7 +3425,8 @@
                     "fr:209",
                     "fr:210",
                     "fr:211",
-                    "fr:212"
+                    "fr:212",
+                    "fr:220"
                 ],
                 "type": "string"
             },
@@ -2637,6 +3460,25 @@
                     "checks_count",
                     "messages",
                     "failures"
+                ],
+                "type": "object"
+            },
+            "total": {
+                "properties": {
+                    "currency_code": {
+                        "type": "string"
+                    },
+                    "tax_amount": {
+                        "format": "decimal",
+                        "type": "string"
+                    },
+                    "tax_exclusive_amount": {
+                        "format": "decimal",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "tax_amount"
                 ],
                 "type": "object"
             },
@@ -2815,14 +3657,286 @@
     },
     "info": {
         "contact": {
-            "name": "SUPER PDP"
+            "name": "SUPER PDP"
         },
-        "description": "The SUPER PDP API allows developers to programatically send and receive invoices in compliance with France’s electronic invoicing reform, and more generally within the Peppol network.\n\nObject ids are stored internally in our PostgreSQL database as positive bigints, which means that their values is in the range [1, 9223372036854775807]\n\nRelease Notes\n\n- 1.24.0.beta (2026-06-04): add B2C ereporting\n\n- 1.23.0.beta (2026-05-27): accounting companies have possiblity to enroll their user without user presence\n\n- 1.22.0.beta (2026-05-21): support « readable view » factur-x in `/convert`, `/generate_test_invoice` and `/invoices/{id}?format=factur-x` and \n\n- 1.21.1.beta (2026-04-07): add missing `failed` status in `user_identity_verification_status` \n\n- 1.21.0.beta (2026-05-04): add query parameter to /oauth2/authorize endpoint to prefill user informations\n\n- 1.20.0.beta (2026-04-24):\n  - add oauth2_sessions route\n  - add invoice_events for flow 1 and CDAR\n\n- 1.19.0.beta (2026-04-21): add disable_pre_check on POST /invoices\n\n- 1.18.0.beta (2026-04-14): add effective_date to directory entries\n\n- 1.17.0.beta (2026-04-14): add number as parameter to french_directory/companies\n\n- 1.16.0.beta (2026-04-03): add mandates for selfbilling invoices\n\n- 1.15.0.beta (2026-03-27):\n  - add date parameter to invoice_event_amount\n  - correct error message in missing reason to create event\n\n - 1.14.0.beta (2026-03-27): add French Directory routes allowing to query french companies electronic addresses\n\n- 1.13.0.beta (2026-03-10): add `external_id` to invoices\n\n- 1.12.0.beta (2026-03-09): update en_invoice as specified in XP Z12 012 of february\n  - add package quantity in parent line to support sublines\n  - add VAT exemption reason on document allowances or charges\n\n- 1.11.0.beta (2026-03-05): add location in subreport message\n\n- 1.10.0.beta (2026-02-27): add parameter to en_invoice to support last version\n  - Deprecate invoiced_object_identifier_scheme and invoiced_object_identifier_value fields. Use invoiced_object_identifiers array instead \n\n- 1.9.3.beta (2026-02-23): add documentation on multipart request to convert to Factur-X\n\n- 1.9.2.beta (2026-02-09): add details and attachments to invoice_events responses\n\n- 1.9.1.beta (2026-01-28): document values of invoice statuses\n\n- 1.9.0.beta (2026-01-26):\n  - add creation of invoice events with status: 'fr:204', 'fr:205', 'fr:206', 'fr:207', 'fr:208', 'fr:209', 'fr:210', 'fr:211'\n  - add parameters to the invoice event 'fr:212' to specify the amount received\n\n- 1.8.0.beta (2026-01-20):\n  - list invoice_events pagination to allow synchronization\n  - list and get invoices expand invoice_events for convenient listing of events\n\n- 1.7.1.beta (2026-01-09): document all missing status code\n\n- 1.7.0.beta (2026-01-07): add endpoint to create and delete directory entries\n\n- 1.6.0.beta (2026-01-02): add endpoint to list directory entries\n\n- 1.5.0.beta (2025-12-31): describe post invoice_events with valid statuses\n\n- 1.4.0.beta (2025-12-10):\n\n  - download Peppol BIS test invoice if test companies have non-french addresses\n\n  - convert invoices now accepts factur-x as input\n\n- 1.3.0.beta (2025-12-03):\n  - generate test invoice as json\n  - new route to convert between json, cii and ubl\n\n- 1.2.0.beta (2025-12-01): define en_invoice structure in GET and LIST endpoints\n\n- 1.1.0.beta (2025-11-20): add endpoint to list invoice events",
-        "title": "SUPER PDP API",
-        "version": "1.24.0.beta"
+        "description": "The SUPER PDP API allows developers to programatically send and receive invoices in compliance with France’s electronic invoicing reform, and more generally within the Peppol network.\n\nObject ids are stored internally in our PostgreSQL database as positive bigints, which means that their values is in the range [1, 9223372036854775807]\n\nRelease Notes\n\n- 1.39.0.beta (2026-11-03): update en_invoice model to support Afnor v1.4\n  - add exchange rate (BT-167)\n  - add references dates (EXT-FR-FE-197, EXT-FR-FE-198,EXT-FR-FE-199, EXT-FR-FE-200, EXT-FR-FE-201)\n  - add tax code different than VAT (BT-177)\n  - add line incoterms (EXT-FR-FE-BG-15)\n  - add line tax code different than VAT (BT-193)\n  - change BT-147 cardinality\n  - add discount reason code (EXT-FR-FE-196)\n- 1.38.0.beta (2026-10-26): check profile of xmp against profile of xml in factur-x\n- 1.37.0.beta (2026-10-13): allow ereporting transactions and payments to be declared even if the period is finished. The transactions/payments declared this way will be included in the next e-reporting.\n- 1.36.O.beta (2026-09-30): allow external_id to have length of 64 characters\n- 1.35.0.beta (2026-09-24): make optional postal_address, electronic_address, identifiers, role_code, siren_identifier, trading_name and vat_identifier in extension_contact\n- 1.34.0.beta (2026-09-22): invoice with buyer electronic adresse as email are not marked B2C anymore\n- 1.33.0.beta (2026-08-07): add `processing_rule` field in invoice and support `fr:220` status_code\n- 1.32.0.beta (2026-08-06): Ereporting B2BInt\n- 1.31.0.beta (2026-08-04): new `company_mandates` API to manage invoicing mandates\n\n- 1.30.0.beta (2026-07-31): do not create B2C payment with already paid B2C invoices. Keep the same behavior as B2B invoices where a `fr:212` status is required\n  - add `invoice_id` in the b2c_transaction to link the invoice \n  - add `invoice_event_id` in the b2c_payment to link to the invoice_event\n  - can filter b2c_transactions and b2c_payments by `invoice_id` and `invoice_event_id`\n- 1.29.0.beta (2026-07-23): add ppf_ereporting_id filter for b2c_payments and b2c_transactions routes\n- 1.28.0.beta (2026-07-17): update invoice events format\n  - deprecate `amounts` to use `reported_data` instead\n  - add `notes` (MDG-39) to allow adding informations regarding `fr:210` status\n- 1.27.0.beta (2026-07-07): add parameter for generating test B2C invoice\n- 1.26.0.beta (2026-07-02): add support for B2C invoices\n  - automatically fill e-reporting based on B2C invoices\n  - accept the `processingRule` parameter in the POST /flows route. Only `B2BInt`,`B2C` and `B2B` are accepted at the moment\n  - add the `has_vat_on_debits` field on company\n- 1.25.0.beta (2026-06-18): add suport for INFORMATION sublines. These fields are now optional to support those sublines \n  - the line `vat_information`\n  - `item_net_price`\n  - `invoiced_item_vat_category_code`\n\n- 1.24.0.beta (2026-06-04): add B2C ereporting\n\n- 1.23.0.beta (2026-05-27): accounting companies have possiblity to enroll their user without user presence\n\n- 1.22.0.beta (2026-05-21): support « readable view » factur-x in `/convert`, `/generate_test_invoice` and `/invoices/{id}?format=factur-x` and \n\n- 1.21.1.beta (2026-04-07): add missing `failed` status in `user_identity_verification_status` \n\n- 1.21.0.beta (2026-05-04): add query parameter to /oauth2/authorize endpoint to prefill user informations\n\n- 1.20.0.beta (2026-04-24):\n  - add oauth2_sessions route\n  - add invoice_events for flow 1 and CDAR\n\n- 1.19.0.beta (2026-04-21): add disable_pre_check on POST /invoices\n\n- 1.18.0.beta (2026-04-14): add effective_date to directory entries\n\n- 1.17.0.beta (2026-04-14): add number as parameter to french_directory/companies\n\n- 1.16.0.beta (2026-04-03): add mandates for selfbilling invoices\n\n- 1.15.0.beta (2026-03-27):\n  - add date parameter to invoice_event_amount\n  - correct error message in missing reason to create event\n\n - 1.14.0.beta (2026-03-27): add French Directory routes allowing to query french companies electronic addresses\n\n- 1.13.0.beta (2026-03-10): add `external_id` to invoices\n\n- 1.12.0.beta (2026-03-09): update en_invoice as specified in XP Z12 012 of february\n  - add package quantity in parent line to support sublines\n  - add VAT exemption reason on document allowances or charges\n\n- 1.11.0.beta (2026-03-05): add location in subreport message\n\n- 1.10.0.beta (2026-02-27): add parameter to en_invoice to support last version\n  - Deprecate invoiced_object_identifier_scheme and invoiced_object_identifier_value fields. Use invoiced_object_identifiers array instead \n\n- 1.9.3.beta (2026-02-23): add documentation on multipart request to convert to Factur-X\n\n- 1.9.2.beta (2026-02-09): add details and attachments to invoice_events responses\n\n- 1.9.1.beta (2026-01-28): document values of invoice statuses\n\n- 1.9.0.beta (2026-01-26):\n  - add creation of invoice events with status: 'fr:204', 'fr:205', 'fr:206', 'fr:207', 'fr:208', 'fr:209', 'fr:210', 'fr:211'\n  - add parameters to the invoice event 'fr:212' to specify the amount received\n\n- 1.8.0.beta (2026-01-20):\n  - list invoice_events pagination to allow synchronization\n  - list and get invoices expand invoice_events for convenient listing of events\n\n- 1.7.1.beta (2026-01-09): document all missing status code\n\n- 1.7.0.beta (2026-01-07): add endpoint to create and delete directory entries\n\n- 1.6.0.beta (2026-01-02): add endpoint to list directory entries\n\n- 1.5.0.beta (2025-12-31): describe post invoice_events with valid statuses\n\n- 1.4.0.beta (2025-12-10):\n\n  - download Peppol BIS test invoice if test companies have non-french addresses\n\n  - convert invoices now accepts factur-x as input\n\n- 1.3.0.beta (2025-12-03):\n  - generate test invoice as json\n  - new route to convert between json, cii and ubl\n\n- 1.2.0.beta (2025-12-01): define en_invoice structure in GET and LIST endpoints\n\n- 1.1.0.beta (2025-11-20): add endpoint to list invoice events",
+        "title": "SUPER PDP API",
+        "version": "1.39.0.beta"
     },
     "openapi": "3.0.4",
     "paths": {
+        "/v1.beta/b2bint_invoices": {
+            "get": {
+                "description": "List the B2BInt invoices",
+                "operationId": "ListB2BIntInvoices",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "ending_before_id",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "starting_after_id",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "order",
+                        "schema": {
+                            "default": "asc",
+                            "enum": [
+                                "asc",
+                                "desc"
+                            ],
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "limit",
+                        "schema": {
+                            "default": 100,
+                            "maximum": 1000,
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "ppf_ereporting_id",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "invoice_id",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/b2bint_invoice_list"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/bad_request"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/internal_server_error"
+                    }
+                },
+                "summary": "List B2BInt invoices",
+                "tags": [
+                    "ereporting"
+                ]
+            },
+            "post": {
+                "description": "Create B2BInt invoices. B2BInt invoices are stored immediately, and then they are automatically sent to the French tax administration (PPF) according to a schedule that depends on the VAT regime configured at the company level.",
+                "operationId": "CreateB2BIntInvoice",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "data": {
+                                        "items": {
+                                            "$ref": "#/components/schemas/b2bint_invoice"
+                                        },
+                                        "type": "array"
+                                    }
+                                },
+                                "required": [
+                                    "data"
+                                ],
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "items": {
+                                                "$ref": "#/components/schemas/b2bint_invoice"
+                                            },
+                                            "type": "array"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/bad_request"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/internal_server_error"
+                    }
+                },
+                "summary": "Create B2BInt invoices",
+                "tags": [
+                    "ereporting"
+                ]
+            }
+        },
+        "/v1.beta/b2bint_payments": {
+            "get": {
+                "description": "List the B2BInt payments that have been created with the \"Create B2BInt payments\" route.",
+                "operationId": "ListB2BIntPayments",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "ending_before_id",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "starting_after_id",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "order",
+                        "schema": {
+                            "default": "asc",
+                            "enum": [
+                                "asc",
+                                "desc"
+                            ],
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "limit",
+                        "schema": {
+                            "default": 100,
+                            "maximum": 1000,
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "ppf_ereporting_id",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "invoice_event_id",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/b2bint_payment_list"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/bad_request"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/internal_server_error"
+                    }
+                },
+                "summary": "List B2BInt payments",
+                "tags": [
+                    "ereporting"
+                ]
+            },
+            "post": {
+                "description": "Create B2BInt payments. Payments are stored immediately, and then they are automatically aggregated and sent to the French tax administration (PPF) according to a schedule that depends on the VAT regime configured at the company level.",
+                "operationId": "CreateB2BIntPayment",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "data": {
+                                        "items": {
+                                            "$ref": "#/components/schemas/b2bint_payment"
+                                        },
+                                        "type": "array"
+                                    }
+                                },
+                                "required": [
+                                    "data"
+                                ],
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "items": {
+                                                "$ref": "#/components/schemas/b2bint_payment"
+                                            },
+                                            "type": "array"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ],
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/bad_request"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/internal_server_error"
+                    }
+                },
+                "summary": "Create B2BInt payments",
+                "tags": [
+                    "ereporting"
+                ]
+            }
+        },
         "/v1.beta/b2c_payments": {
             "get": {
                 "description": "List the B2C payments that have been created with the \"Create B2C payments\" route.",
@@ -2862,6 +3976,20 @@
                             "maximum": 1000,
                             "type": "integer"
                         }
+                    },
+                    {
+                        "in": "query",
+                        "name": "ppf_ereporting_id",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "invoice_event_id",
+                        "schema": {
+                            "type": "integer"
+                        }
                     }
                 ],
                 "responses": {
@@ -2869,7 +3997,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/b2c_transaction_list"
+                                    "$ref": "#/components/schemas/b2c_payment_list"
                                 }
                             }
                         },
@@ -2921,10 +4049,14 @@
                                                 "$ref": "#/components/schemas/b2c_payment"
                                             },
                                             "type": "array"
+                                        },
+                                        "has_more": {
+                                            "type": "boolean"
                                         }
                                     },
                                     "required": [
-                                        "data"
+                                        "data",
+                                        "has_more"
                                     ],
                                     "type": "object"
                                 }
@@ -2982,6 +4114,20 @@
                         "schema": {
                             "default": 100,
                             "maximum": 1000,
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "ppf_ereporting_id",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "invoice_id",
+                        "schema": {
                             "type": "integer"
                         }
                     }
@@ -3070,7 +4216,7 @@
         },
         "/v1.beta/companies": {
             "patch": {
-                "description": "Update the VAT regime of a company. The e-reporting declaration schedule to the French tax administration (PPF) depends on this VAT regime value.",
+                "description": "Update the VAT informations of a company. The e-reporting declaration schedule to the French tax administration (PPF) depends on the VAT regime value.",
                 "operationId": "CompanyUpdateVatRegime",
                 "requestBody": {
                     "content": {
@@ -3173,6 +4319,235 @@
                 "summary": "Show the current company",
                 "tags": [
                     "companies"
+                ]
+            }
+        },
+        "/v1.beta/company_mandates": {
+            "get": {
+                "description": "List company mandates.",
+                "operationId": "CompanyMandatesList",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "ending_before_id",
+                        "schema": {
+                            "description": "If specified, returns only objects whose id is strictly less than this value.",
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "starting_after_id",
+                        "schema": {
+                            "description": "If specified, returns only objects whose id is strictly greater than this value.",
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "limit",
+                        "schema": {
+                            "default": 100,
+                            "description": "Maximum number of objects to return.",
+                            "maximum": 1000,
+                            "minimum": 1,
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "description": "Objects are sorted by id. This specifies the sorting order.",
+                        "in": "query",
+                        "name": "order",
+                        "schema": {
+                            "default": "asc",
+                            "enum": [
+                                "asc",
+                                "desc"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/company_mandates_list"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/bad_request"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/internal_server_error"
+                    }
+                },
+                "summary": "List company mandates",
+                "tags": [
+                    "company_mandates"
+                ]
+            },
+            "post": {
+                "description": "To create a company mandate, a multipart request must be issued with 2 parts:\n- the `company_mandate` object encoded in JSON\n- a PDF file: the actual mandate signed by the grantor that allows the grantee with issuing its invoices. This document must be verified by our support team before it can be used.",
+                "operationId": "CompanyMandatesCreate",
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "encoding": {
+                                "object": {
+                                    "contentType": "application/json"
+                                },
+                                "pdf": {
+                                    "contentType": "application/pdf"
+                                }
+                            },
+                            "schema": {
+                                "properties": {
+                                    "object": {
+                                        "$ref": "#/components/schemas/company_mandate"
+                                    },
+                                    "pdf": {
+                                        "format": "binary",
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/company_mandate"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/bad_request"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/internal_server_error"
+                    }
+                },
+                "summary": "Create a company mandate",
+                "tags": [
+                    "company_mandates"
+                ]
+            }
+        },
+        "/v1.beta/company_mandates/{id}": {
+            "delete": {
+                "operationId": "CompanyMandatesDelete",
+                "parameters": [
+                    {
+                        "description": "Id of the company mandate.",
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Success"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/bad_request"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/internal_server_error"
+                    }
+                },
+                "summary": "Delete a company mandate",
+                "tags": [
+                    "company_mandates"
+                ]
+            },
+            "get": {
+                "operationId": "CompanyMandatesShow",
+                "parameters": [
+                    {
+                        "description": "Id of the company mandate.",
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/company_mandate"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/bad_request"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/internal_server_error"
+                    }
+                },
+                "summary": "Show a company mandate",
+                "tags": [
+                    "company_mandates"
+                ]
+            }
+        },
+        "/v1.beta/company_mandates/{id}/download": {
+            "get": {
+                "description": "The PDF file of a company mandate is the document in which the grantor allows the grantee with issuing its invoices.",
+                "operationId": "CompanyMandatesDownload",
+                "parameters": [
+                    {
+                        "description": "Id of the company mandate.",
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/pdf": {
+                                "schema": {
+                                    "format": "binary",
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/bad_request"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/internal_server_error"
+                    }
+                },
+                "summary": "Download the PDF file of a company mandate",
+                "tags": [
+                    "company_mandates"
                 ]
             }
         },
@@ -3845,7 +5220,7 @@
                 ]
             },
             "post": {
-                "description": "Create an invoice and place it in a queue to be sent asynchronously.\n\nThe content of the request body can be an XML file (format CII or UBL), a PDF (format Factur-X), or a multipart form that contain a single file (which is itself an XML or a PDF) \n\nSucceeds if the XML structure of the payload is valid, but this does not mean that the invoice will pass the additionnal validation steps, or that the transmission will succeed.\n\nThe `id` attribute in the responds allows to fetch the invoice events later.",
+                "description": "Create an invoice and place it in a queue to be sent asynchronously.\n\nThe content of the request body can be an XML file (format CII or UBL), a PDF (format Factur-X), or a multipart form that contain a single file (which is itself an XML or a PDF) \n\nSucceeds if the XML structure of the payload is valid, but this does not mean that the invoice will pass the additionnal validation steps, or that the transmission will succeed.\n\nThe `id` attribute in the response allows to fetch the invoice events later.",
                 "operationId": "InvoicesCreate",
                 "parameters": [
                     {
@@ -3864,6 +5239,14 @@
                         "name": "disable_pre_check",
                         "schema": {
                             "type": "boolean"
+                        }
+                    },
+                    {
+                        "description": "the processing_rule corresponding to the invoice. If the processing rule we compute and the one you give are different we raise an error",
+                        "in": "query",
+                        "name": "processing_rule",
+                        "schema": {
+                            "$ref": "#/components/schemas/processing_rule"
                         }
                     }
                 ],
@@ -4021,6 +5404,15 @@
                         "schema": {
                             "$ref": "#/components/schemas/generate_test_invoice_format"
                         }
+                    },
+                    {
+                        "description": "If the invoice is a B2C invoice",
+                        "in": "query",
+                        "name": "b2c",
+                        "schema": {
+                            "default": false,
+                            "type": "boolean"
+                        }
                     }
                 ],
                 "responses": {
@@ -4074,7 +5466,7 @@
                         }
                     },
                     {
-                        "description": "When asking for the factur-x format, if the original invoice contains an embedded PDF then it is used as the human readable version. To ignore the embedded PDFs and always use the SUPER PDP invoice renderer, set `force_superpdp_pdf_renderer=true`.",
+                        "description": "When asking for the factur-x format, if the original invoice contains an embedded PDF then it is used as the human readable version. To ignore the embedded PDFs and always use the SUPER PDP invoice renderer, set `force_superpdp_pdf_renderer=true`.",
                         "in": "query",
                         "name": "force_superpdp_pdf_renderer",
                         "schema": {
@@ -4266,6 +5658,11 @@
             "description": "The e-invoicing reform in France makes the transmission of transaction and payment data mandatory. This obligation is known as e-reporting. The following routes allow this data to be transmitted to the French tax administration.",
             "name": "ereporting",
             "x-displayName": "E-Reporting"
+        },
+        {
+            "description": "An invoicing mandate allows a third party to be entrusted with issuing one's invoices. In France, it corresponds to a well-defined legal framework: BOI-TVA-DECLA-30-20-10, articles 340 to 560, as well as BOI-TVA-DECLA-30-20-10-30, articles 70 to 290. Self-billing is a special case of the invoicing mandate.\n\nMandates must be verified by our support team before they can be used.\n\n**Do not mistake the use of invoicing mandates with the use of the [OAuth2.1 Authorization code flow](/documentation/4#authorization-code), which is the default way to gain access to your client's accounts in a multi-tenant model.**",
+            "name": "company_mandates",
+            "x-displayName": "Company mandates"
         }
     ]
 }
