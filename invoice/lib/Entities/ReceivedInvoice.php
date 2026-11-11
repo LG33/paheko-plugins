@@ -273,7 +273,7 @@ class ReceivedInvoice extends AbstractInvoice
 		try {
 			$this->importFromFile();
 		}
-		catch (\InvalidArgumentException $e) {
+		catch (\InvalidArgumentException|\RuntimeException $e) {
 			$file->delete();
 			$this->_file = null;
 			throw new UserException($e->getMessage(), 0, $e);
@@ -302,13 +302,7 @@ class ReceivedInvoice extends AbstractInvoice
 	public function importFromInvoiceJSON(stdClass $data)
 	{
 		$this->uuid ??= Utils::uuid();
-
-		try {
-			$this->validateInvoiceSchema($data);
-		}
-		catch (\RuntimeException $e) {
-			throw new UserException('Erreur de validation de la facture : ' . $e->getMessage(), 0, $e);
-		}
+		$this->validateInvoiceSchema($data);
 
 		foreach ($data->lines as $line) {
 			$vat_rate = Money::calc($line->vat_information->invoiced_item_vat_rate, '*', '0.01');
