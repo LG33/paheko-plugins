@@ -83,6 +83,11 @@ class SuperPDP extends AbstractProvider
 		if (isset($config->superpdp_client_secret)) {
 			$this->client_secret = Security::decryptWithPassword(null, $config->superpdp_client_secret);
 		}
+
+		// If there is an issue with decryption, logout
+		if (!isset($this->client_id) && isset($config->superpdp_client_id)) {
+			$this->logout();
+		}
 	}
 
 	public function logout(): void
@@ -91,7 +96,10 @@ class SuperPDP extends AbstractProvider
 		$http->headers['Authorization'] = 'Bearer ' . $this->access_token;
 
 		$token = $this->refresh_token ?? $this->access_token;
-		$http->POST(self::REVOKE_URL, ['token' => $token]);
+
+		if ($token) {
+			$http->POST(self::REVOKE_URL, ['token' => $token]);
+		}
 
 		$this->plugin->setConfigProperty('superpdp_client_id', null);
 		$this->plugin->setConfigProperty('superpdp_client_secret', null);
@@ -401,9 +409,15 @@ class SuperPDP extends AbstractProvider
 			$i = new ReceivedInvoice;
 			$i->provider_id = (string) $data->id;
 			$i->provider_name = self::NAME;
-			$i->importFromJSON($data);
 
-			$i->save(true, true); // use INSERT IGNORE
+			try {
+				$i->importFromJSON($data);
+				$i->save(true, true); // use INSERT IGNORE
+			}
+			catch (\KD2\JSONSchema_Exception $e) {
+				//echo "<pre>$e<hr>"; echo json_encode($data, JSON_PRETTY_PRINT);
+				throw $e;
+			}
 
 			// Download original file
 			$d = $this->api('GET', sprintf('v1.beta/invoices/%s?format=original', $data->id));
