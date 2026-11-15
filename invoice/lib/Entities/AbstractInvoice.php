@@ -244,6 +244,7 @@ abstract class AbstractInvoice extends Entity
 		$pdf = new PDF($html);
 		$pdf->setProfile('PDF/A-3a');
 		$pdf->setXMP($xmp_path);
+		$pdf->attachAsData($tmp_xml_file);
 		$pdf->exec->addBind($xmp_path);
 		$pdf->exec->addBind($tmp_xml_file);
 
