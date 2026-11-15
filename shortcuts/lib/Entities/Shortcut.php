@@ -11,6 +11,7 @@ use Paheko\Users\Session;
 use Paheko\Files\Files;
 
 use KD2\HTTP;
+use KD2\HTTP\URL;
 
 use DateTime;
 
@@ -49,7 +50,7 @@ class Shortcut extends Entity
 		$this->assert(strlen($this->url), 'L\'adresse URL doit être renseigné');
 		$this->assert(strlen($this->url) <= 1000, 'L\'adresse URL doit faire moins de 1000 caractères');
 
-		$this->assert(Utils::isValidURL($this->url), 'L\'adresse URL indiquée est invalide');
+		$this->assert(URL::isValidURL($this->url), 'L\'adresse URL indiquée est invalide');
 
 		if ($this->isModified('iframe') && $this->iframe) {
 			$this->assert($this->canUseIframe(), 'L\'adresse URL indiquée n\'autorise pas son utilisation dans un cadre intégré');
@@ -168,7 +169,7 @@ class Shortcut extends Entity
 
 	public function canUseIframe(): bool
 	{
-		Utils::validateExternalURL($this->url);
+		URL::validateExternalURL($this->url);
 
 		$http = new HTTP;
 		$r = $http->request('HEAD', $this->url);
