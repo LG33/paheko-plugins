@@ -113,7 +113,7 @@ class Contact extends Entity
 		try {
 			$i = new Image;
 			$i->openFromPath($file['tmp_name']);
-			$i->cropResize(200, 200);
+			$i->cropResize(256, 256);
 		}
 		catch (\UnexpectedValueException $e) {
 			throw new UserException('Cet format d\'image n\'est pas supporté.', 0, $e);
@@ -239,6 +239,12 @@ class Contact extends Entity
 			return $value;
 		}
 		elseif ($type === 'BINARY') {
+			// Some VCF files have an external URL for the photo, we don't accept this
+			if (isset($p->lineString)
+				&& false !== preg_match('!https?://!', $p->lineString)) {
+				return null;
+			}
+
 			return $value;
 		}
 		else {
