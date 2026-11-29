@@ -83,16 +83,9 @@ class Orders
 	static public function sync(string $org_slug): void
 	{
 		$params = [
-			'pageSize'    => HelloAsso::getPageSize(),
 			'withDetails' => 'true',
 			'sortOrder'   => 'desc',
 		];
-
-		$max = 20;
-		$i = 0;
-
-		$db = DB::getInstance();
-		$db->begin();
 
 		/*
 		// Currently disabled as this would mean orders that have received new payments
@@ -106,26 +99,13 @@ class Orders
 		}
 		 */
 
-		while ($i++ < $max) {
-			$result = API::getInstance()->listOrganizationOrders($org_slug, $params);
+		$i = API::getInstance()->syncWithPagination('listOrganizationOrders', $org_slug, $params);
 
-			foreach ($result->data as $order) {
-				self::syncOrder($order);
-			}
+		$db = DB::getInstance();
+		$db->begin();
 
-			if (count($result->data) < 100) {
-				break;
-			}
-
-			$token = $result->pagination->continuationToken ?? null;
-
-			// Stop if Helloasso has no token, or if the token is the same of the request
-			// (bad API design)
-			if (!$token || $token === ($params['continuationToken'] ?? null)) {
-				break;
-			}
-
-			$params['continuationToken'] = $token;
+		foreach ($i as $order) {
+			self::syncOrder($order);
 		}
 
 		$db->commit();
