@@ -15,6 +15,9 @@
 			<td>Type</td>
 			<td>Statut</td>
 			<td>Exercice comptable</td>
+			{if $type === 'Membership'}
+				<td>Adhésions</td>
+			{/if}
 			{if $session->canAccess($session::SECTION_CONFIG, $session::ACCESS_ADMIN)}
 			<td class="actions"></td>
 			{/if}
@@ -28,6 +31,9 @@
 			<td>{$item.type_label}</td>
 			<td>{tag status=$item.state_color label=$item.state_label}</td>
 			<td>{$item.year_label}</td>
+			{if $type === 'Membership'}
+				<td>{tag label=$item.sync_label status=$item.sync_color}</td>
+			{/if}
 			{if $session->canAccess($session::SECTION_CONFIG, $session::ACCESS_ADMIN)}
 			<td class="actions">
 				{linkbutton href="form.php?id=%d"|args:$item.id label="Configurer" shape="settings"}

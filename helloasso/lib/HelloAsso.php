@@ -18,6 +18,19 @@ class HelloAsso
 {
 	const PER_PAGE = 100;
 
+	const SYNC_OK = 1;
+	const SYNC_MISSING = 0;
+
+	const SYNC_LABELS = [
+		self::SYNC_OK      => 'OK',
+		self::SYNC_MISSING => 'À traiter',
+	];
+
+	const SYNC_COLORS = [
+		self::SYNC_OK      => 'green',
+		self::SYNC_MISSING => 'orange',
+	];
+
 	const NO_USER_ACTION = 0;
 	const CREATE_UPDATE_USER = 1;
 	const UPDATE_USER = 2;
