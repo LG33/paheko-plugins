@@ -20,7 +20,7 @@ class Location extends Entity
 		$this->assert(!empty($this->name) && trim($this->name) !== '', 'Le nom ne peut rester vide.');
 	}
 
-	public function delete(): bool
+	protected function beforeDelete(): void
 	{
 		$db = EntityManager::getInstance(static::class)->DB();
 
@@ -31,7 +31,5 @@ class Location extends Entity
 		if ($db->test(POS::TABLES_PREFIX . 'methods', 'id_location = ?', $this->id)) {
 			throw new ValidationException('Ce lieu ne peut être supprimé car des moyens de paiement y sont liés.');
 		}
-
-		return parent::delete();
 	}
 }

@@ -45,7 +45,7 @@ if ($year) {
 	}
 
 	$form->runIf('save', function () use ($year, $start, $end) {
-		$id_user = Session::getInstance()->getUser()->id;
+		$id_user = Session::getUserId();
 		$t = Tracking::createReport($year, $start, $end, $id_user);
 		$t->save();
 		Utils::redirect(Utils::getSelfURI(['ok' => $t->id()]));

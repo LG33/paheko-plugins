@@ -35,6 +35,10 @@ class Payments
 				'label' => 'Montant',
 				'select' => 'p.amount',
 			],
+			'method' => [
+				'label' => 'Moyen',
+				'select' => 'p.method',
+			],
 			'person' => [
 				'label' => 'Personne',
 				'select' => 'o.person',
@@ -95,7 +99,9 @@ class Payments
 
 	static public function getLastPaymentDate(): ?\DateTime
 	{
-		$date = DB::getInstance()->firstColumn(sprintf('SELECT MAX(date) FROM %s WHERE state = ?;', Payment::TABLE), Payment::STATE_OK);
+		$db = DB::getInstance();
+		$sql = sprintf('SELECT MAX(date) FROM %s WHERE %s;', Payment::TABLE, $db->where('state', 'IN', Payment::PAID_STATES));
+		$date = $db->firstColumn($sql);
 
 		if ($date) {
 			$date = \DateTime::createFromFormat('!Y-m-d H:i:s', $date);
@@ -103,44 +109,6 @@ class Payments
 
 		return $date;
 	}
-
-	/*
-	static public function sync(string $org_slug, DateTime $since): void
-	{
-		$last_payment = self::getLastPaymentDate();
-
-		$params = [
-			'pageSize'  => HelloAsso::getPageSize(),
-			// Only return new Authorized payments, we are no expecting
-			'sortOrder' => 'Desc',
-			'sortField' => 'UpdateDate',
-			// We can't use from here, see https://dev.helloasso.com/discuss/698243a4b6e65ad68eb180be
-			// Si vous utilisez from=2026-02-01, l'API ne retournera que les paiements dont la date
-			// de transaction est comprise dans cette période.
-			// Un paiement ayant eu lieu en janvier, mais dont le statut changerait aujourd'hui
-			// (passant par exemple de Authorized à Refund), ne remontera pas dans ce flux car
-			// sa date d'origine reste en janvier.
-		];
-
-		$max = 20;
-		$i = 0;
-
-		while ($i++ < $max) {
-			$result = API::getInstance()->listOrganizationPayments($org_slug, $params);
-
-			foreach ($result->data as $payment) {
-				self::syncPayment($payment);
-			}
-
-			$params['continuationToken'] = $result->pagination->continuationToken ?? null;
-
-			if (empty($params['continuationToken'])) {
-				break;
-			}
-		}
-	}
-	*/
-
 
 	static public function syncPayment(\stdClass $data, ?Order $order): void
 	{
@@ -157,12 +125,19 @@ class Payments
 		}
 
 		$entity->set('amount', $data->amount);
+		$entity->set('method', $data->method);
 		$entity->set('state', $data->state);
 		$entity->set('date', $data->date);
 		$entity->set('transfer_date', $data->transfer_date);
 		$entity->set('receipt_url', $data->paymentReceiptUrl ?? null);
 
 		$entity->save();
+
+		$db = DB::getInstance();
+
+		foreach ($data->items as $item) {
+			$db->preparedQuery('REPLACE INTO plugin_helloasso_payments_items (id_payment, id_item, share_amount) VALUES (?, ?, ?);', $entity->id(), $item->id, $item->shareAmount);
+		}
 	}
 
 	static public function transform(\stdClass $data): \stdClass
@@ -170,6 +145,7 @@ class Payments
 		$data->id = (int) $data->id;
 		$data->date = new \DateTime($data->date);
 		$data->status = Payment::STATES[$data->state] ?? '--';
+		$data->method = Payment::METHODS[$data->paymentMeans] ?? '--';
 		$data->transferred = isset($data->cashOutState) && $data->cashOutState == Payment::CASH_OUT_OK ? true : false;
 		$data->transfer_date = isset($data->cashOutDate) ? new \DateTime($data->cashOutDate) : null;
 

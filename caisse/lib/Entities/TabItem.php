@@ -12,6 +12,8 @@ use Paheko\Entity;
 use Paheko\Utils;
 use Paheko\ValidationException;
 
+use Paheko\Services\Services_User;
+
 class TabItem extends Entity
 {
 	const TABLE = POS::TABLES_PREFIX . 'tabs_items';
@@ -65,7 +67,49 @@ class TabItem extends Entity
 		}
 	}
 
-	public function save(bool $selfcheck = true): bool
+	public function validateSubscription(Tab $tab): void
+	{
+		if (!$this->id_fee) {
+			return;
+		}
+
+		if (!$tab->user_id) {
+			throw new UserException('Aucun membre n\'a été sélectionné pour la note, hors une inscription est associée à un produit, et nécessite donc de lier la note à un membre.');
+		}
+
+		$su = Services_User::createFromFee($this->id_fee, $tab->user_id, $this->total, true, $this->qty);
+		$su->selfCheck();
+	}
+
+	public function validatePayoff(Tab $tab): void
+	{
+		if ($this->type !== self::TYPE_PAYOFF) {
+			return;
+		}
+
+		// We allow for anonymous debts and payoffs, in that case don't allow to refund more than the global anonymous balance
+		if (!$tab->user_id) {
+			$amount = Tabs::getGlobalAnonymousDebtBalance();
+		}
+		// Get amount for this user
+		else {
+			$amount = $tab->getUserDebt($this->id_method);
+		}
+
+		// get due amount without this item
+		if ($this->exists() && $this->isModified('price')) {
+			$amount -= $this->getModifiedProperty('price');
+		}
+		elseif ($this->exists()) {
+			$amount -= $this->price;
+		}
+
+		if ($this->price > abs($amount)) {
+			throw new UserException(sprintf('Le paiement d\'ardoise (%s) est supérieur à l\'ardoise dûe (%s)', Utils::money_format($this->price), Utils::money_format(abs($amount))));
+		}
+	}
+
+	protected function beforeSelfCheck(): void
 	{
 		if (!$this->exists()
 			|| $this->isModified('qty')
@@ -73,8 +117,6 @@ class TabItem extends Entity
 			|| $this->isModified('weight')) {
 			$this->recaculateTotal();
 		}
-
-		return parent::save($selfcheck);
 	}
 
 	public function product(): ?Product

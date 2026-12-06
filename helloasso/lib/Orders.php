@@ -14,6 +14,7 @@ use Paheko\DynamicList;
 use Paheko\Utils;
 
 use KD2\DB\EntityManager as EM;
+use KD2\ErrorManager;
 
 class Orders
 {
@@ -82,37 +83,29 @@ class Orders
 	static public function sync(string $org_slug): void
 	{
 		$params = [
-			'pageSize'    => HelloAsso::getPageSize(),
 			'withDetails' => 'true',
 			'sortOrder'   => 'desc',
 		];
 
-		$max = 20;
-		$i = 0;
-
-		$db = DB::getInstance();
-		$db->begin();
-
+		/*
+		// Currently disabled as this would mean orders that have received new payments
+		// are not updated
 		$last_sync = HelloAsso::getInstance()->getLastSync();
 
 		if ($last_sync) {
 			$last_sync->modify('-1 month');
 			$params['from'] = $last_sync->format('Y-m-d H:i:00');
-			//$params['from'] = $last_sync->format('Y-m-d H:i:00');
+			$params['to'] = (new \DateTime)->format('Y-m-d H:i:s');
 		}
+		 */
 
-		while ($i++ < $max) {
-			$result = API::getInstance()->listOrganizationOrders($org_slug, $params);
+		$i = API::getInstance()->syncWithPagination('listOrganizationOrders', $org_slug, $params);
 
-			foreach ($result->data as $order) {
-				self::syncOrder($order);
-			}
+		$db = DB::getInstance();
+		$db->begin();
 
-			$params['continuationToken'] = $result->pagination->continuationToken ?? null;
-
-			if (empty($params['continuationToken'])) {
-				break;
-			}
+		foreach ($i as $order) {
+			self::syncOrder($order);
 		}
 
 		$db->commit();
@@ -126,10 +119,27 @@ class Orders
 
 		$data = self::transform($data);
 
-		if (!$entity->exists()) {
-			$entity->set('id', $data->id);
-			$entity->set('id_form', Forms::getId($data->org_slug, $data->form_slug));
+		$id_form = Forms::getId($data->org_slug, $data->form_type, $data->form_slug);
+
+		if (!$id_form) {
+			// Ignore if form doesn't exist, this means the form has been deleted
+			// Logically forms cannot be deleted is payments exist inside, but this seems to still happen sometimes
+			// @Cédric - HelloAsso : "oui car normalement, il n'est pas possible de supprimer une campagne ayant
+			// reçue un paiement. Elle peut être uniquement archivée. Donc si une campagne est suprimée,
+			// elle n'a jamais eu de paiement."
+			// So just ignore these orders, as they are not supposed to exist on HA side o_O
+			// See https://dev.helloasso.com/discuss/6a8b7bbef69aea84257541b1
+
+			// Just save error to logs, just in case
+			$e = new \LogicException(sprintf("Cannot find form slug for order #%d, order will not be synced:\n%s", $data->id, $entity->raw_data));
+			ErrorManager::logException($e);
+			return;
 		}
+
+		$entity->set('id', $data->id);
+
+		// The form ID can change only if we fix the associated form (eg. unicity error)
+		$entity->set('id_form', $id_form);
 
 		$entity->set('amount', $data->amount);
 		$entity->set('status', $data->status);
@@ -137,15 +147,15 @@ class Orders
 		$entity->set('person', $data->payer_name);
 		$entity->save();
 
-		if (isset($data->payments) && is_iterable($data->payments)) {
-			foreach ($data->payments as $payment) {
-				Payments::syncPayment($payment, $entity);
-			}
-		}
-
 		if (isset($data->items) && is_iterable($data->items)) {
 			foreach ($data->items as $item) {
 				Items::syncItem($item, $entity);
+			}
+		}
+
+		if (isset($data->payments) && is_iterable($data->payments)) {
+			foreach ($data->payments as $payment) {
+				Payments::syncPayment($payment, $entity);
 			}
 		}
 	}
@@ -156,9 +166,10 @@ class Orders
 		$data->date = new \DateTime($data->date);
 		$data->status = Order::getStatus($data);
 		$data->payer_name = isset($data->payer) ? Payment::getPayerName($data->payer) : null;
-		$data->payer_infos = isset($data->payer) ? Payment::getPayerInfos($data->payer) : null;
+		$data->payer_infos = isset($data->payer) ? Payment::getPayerInfos($data->payer, $data->date) : null;
 		$data->amount = (int) ($data->amount->total ?? 0);
 		$data->form_slug = $data->formSlug;
+		$data->form_type = $data->formType;
 		$data->org_slug = $data->organizationSlug;
 
 		return $data;

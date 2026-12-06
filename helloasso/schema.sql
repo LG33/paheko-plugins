@@ -13,10 +13,11 @@ CREATE TABLE IF NOT EXISTS plugin_helloasso_forms (
 
 	id_year INTEGER NULL REFERENCES acc_years(id) ON DELETE SET NULL,
 	payment_account_code TEXT NULL,
-	create_payer_user INTEGER NOT NULL DEFAULT 0
+	create_payer_user INTEGER NOT NULL DEFAULT 0,
+	id_project INTEGER NULL REFERENCES acc_projects(id) ON DELETE SET NULL
 );
 
-CREATE UNIQUE INDEX IF NOT EXISTS plugin_helloasso_forms_key ON plugin_helloasso_forms(org_slug, slug);
+CREATE UNIQUE INDEX IF NOT EXISTS plugin_helloasso_forms_key ON plugin_helloasso_forms(org_slug, type, slug);
 
 CREATE TABLE IF NOT EXISTS plugin_helloasso_forms_tiers (
 -- Tiers: elements of a form
@@ -38,7 +39,8 @@ CREATE TABLE IF NOT EXISTS plugin_helloasso_forms_tiers (
 	-- JSON list of fields for mapping user information
 	fields_map TEXT NULL,
 
-	create_user INTEGER NOT NULL DEFAULT 0
+	create_user INTEGER NOT NULL DEFAULT 0,
+	id_project INTEGER NULL REFERENCES acc_projects(id) ON DELETE SET NULL
 );
 
 CREATE INDEX IF NOT EXISTS plugin_helloasso_tiers_form ON plugin_helloasso_forms_tiers(id_form);
@@ -50,7 +52,9 @@ CREATE TABLE IF NOT EXISTS plugin_helloasso_forms_options (
 	amount INTEGER NULL,
 
 	-- Which account should be used to create the transaction line for this option
-	account_code TEXT NULL
+	account_code TEXT NULL,
+
+	id_project INTEGER NULL REFERENCES acc_projects(id) ON DELETE SET NULL
 );
 
 CREATE INDEX IF NOT EXISTS plugin_helloasso_options_form ON plugin_helloasso_forms_options(id_form);
@@ -104,6 +108,7 @@ CREATE TABLE IF NOT EXISTS plugin_helloasso_payments (
 	id_order INTEGER NOT NULL REFERENCES plugin_helloasso_orders(id) ON DELETE CASCADE,
 	id_user INTEGER NULL REFERENCES users(id) ON DELETE SET NULL,
 	amount INTEGER NOT NULL,
+	method TEXT NOT NULL,
 	state TEXT NOT NULL,
 	transfer_date TEXT NULL,
 	date TEXT NOT NULL,
@@ -112,3 +117,11 @@ CREATE TABLE IF NOT EXISTS plugin_helloasso_payments (
 );
 
 CREATE INDEX IF NOT EXISTS plugin_helloasso_payments_order ON plugin_helloasso_payments(id_order, date DESC);
+
+CREATE TABLE IF NOT EXISTS plugin_helloasso_payments_items (
+	id_payment INTEGER NOT NULL REFERENCES plugin_helloasso_payments(id) ON DELETE CASCADE,
+	id_item INTEGER NOT NULL REFERENCES plugin_helloasso_items(id) ON DELETE CASCADE,
+	share_amount INTEGER NULL
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS plugin_helloasso_payments_items_unique ON plugin_helloasso_payments_items (id_payment, id_item);

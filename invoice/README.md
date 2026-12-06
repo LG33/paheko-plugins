@@ -1,36 +1,162 @@
-## Notes facturation électronique
+# Fonctionnalités
 
-* FAQ : https://www.impots.gouv.fr/sites/default/files/media/1_metier/2_professionnel/EV/2_gestion/290_facturation_electronique/faq_fe_05_01_2024_vf.pdf
-* https://github.com/OCA/l10n-france/tree/16.0/l10n_fr_chorus_account
+* Factures
+* Devis
+* Avoirs
+* Création de facture à partir d'un devis accepté
+* Création d'avoir à partir d'une facture annulée
+* Prévisualisation de facture
+* Génération de facture en Factur-X (PDF) et CII
+* Gestion des exemptions de TVA spécifiques à la France
+* Gestion des champs spécifiques à Chorus Pro
+* Mentions légales obligatoires sur les facture aux entreprises
+* Instructions de paiement sur les factures (IBAN+BIC)
 
+# Fonctionnalités non supportées pour le moment
 
-Factur-X:
-* https://www.votre-expert-des-associations.fr/est-ce-que-les-associations-sont-concernees-par-la-facture-electronique/
-* PDF + entête XMP spécifique + fichier XML
-* prince --attach=factur-x.xml https://kd2.org/ -o w.pdf --pdf-profile="PDF/A-3a" --pdf-xmp=Factur-X_extension_schema.xmp
-* Validator: https://services.fnfe-mpe.org/
-* Other validator: https://www.mustangproject.org/commandline/
+- Facture d'acompte
+- Auto-facturation
+- Facture rectificative
+- Remises et rabais (à venir)
+- Cas spécifiques de TVA : auto-liquidation, exemption pour export hors UE, îles Canaries, Ceuta et Mellila
+- Envoi de facture électronique à un code routage autre que le SIREN
 
-* Python/CLI: https://github.com/akretion/factur-x/tree/master
-* PHP: https://github.com/atgp/factur-x/tree/master (2.3MB)
-* https://github.com/akretion/factur-x-libreoffice-extension/blob/master/extension/package/libreoffice_facturx_macro.py
-* Génération de PDF conforme en PHP : https://github.com/horstoeko/zugferd/blob/master/src/ZugferdPdfWriter.php
+# Cycle de vie d'une facture
 
-{{:facturx template="./invoice.html" invoice=$invoice}}
+* Création de la facture (statut = brouillon)
+* Validation (statut = en attente d'envoi)
+* Envoi par e-mail ou à une plateforme (statut = en attente de paiement)
 
-Ghostscript:
-* https://ghostscript.com/blog/zugferd.html
+Puis soit :
 
-## Envoyer des factures Chorus
+1. Paiement en une ou plusieurs fois, jusqu'à paiement total (statut = payée)
+2. Annulation en cas d'erreur (statut = annulée) et création d'une facture d'avoir.
 
-* https://www.dolibarr.fr/forum/t/connexion-api-chorus-pro-environnement-de-test-qualif/46738/4
+# Cycle de vie d'une facture d'avoir
 
+* Création automatique à partir de la facture à annuler (statut = en attente d'envoi)
+* Envoi par e-mail ou à une plateforme (statut = en attente de remboursement)
+* Remboursement en une ou plusieurs fois, jusqu'à remboursement total (statut = remboursée)
 
-* Créer un compte sur https://piste.gouv.fr/
-* Créer une nouvelle application
-* Cliquer sur le lien "Click here to access to the consent page"
-* Cocher la case devant "Factures" et valider
-* Revenir sur la page de l'application : la case pour "Factures" et désormais dégrisée, la cocher et valider
-* Se rendre dans l'onglet "Authentication"
-* Copier le Client ID et Client Secret de "OAuth credentials"
+# Cycle de vie d'un devis
 
+* Création du devis (statut = brouillon)
+* Validation (statut = en attente d'envoi)
+* Envoi par e-mail ou par courrier (statut = en attente de validation par le client)
+
+Puis soit :
+
+1. Acceptation par le client (statut = accepté) et création d'une facture identique au devis
+2. Refus par le client (statut = annulé)
+
+# Diverses notes
+
+## Dolibarr
+
+* https://www.dolicloud.com/medias/pdf/www.dolicloud.com/Guide%20Facturation%20Electronique%20Dolibarr.pdf
+* https://wiki.dolibarr.org/index.php/Module_EInvoicing_(Generic,_FR,_...)#Options_for_integrators_.28mode_proxy.29
+
+* Conformance tests: https://github.com/Dolibarr/dolibarr-community-modules/blob/main/einvoicing/test/conformance/README.md
+* phpunit tests: https://github.com/Dolibarr/dolibarr-community-modules/tree/main/einvoicing/test/phpunit
+* doc: https://github.com/Dolibarr/dolibarr-community-modules/tree/main/einvoicing/doc
+
+## Anonymisation factures
+
+> Sur ce sujet, En mentionnant UNIQUEMENT un numéro de contrat et en détaillant la nature (bien/service) et le montant de TVA, on doit pouvoir se passer intégralement de la facture détaillée. Mes fournisseurs en Allemagne le font déjà.
+>
+> Exemple: Facture N° 001 relative au contrat N°A01
+> Bien alimentaire :1000€
+> Transport sur vente 10€H.T.
+> Total HT 1010€
+> 
+> On peut ainsi éviter de transmettre le détail de l’information produit vendus..sans contrefaire aux obligations fiscales et en aidant l’état à lutter contre la fraude.
+>
+> <https://www.dolibarr.fr/forum/t/facturation-electronique-retard-tolerance/51774/10>
+
+Voir aussi : https://www.compta-online.com/facturation-electronique-et-secret-professionnel-ao8798
+
+## SuperPDP - routage
+
+> Quand on reçoit un message Peppol, il y a une enveloppe avec un from/to, et à l’intérieur un message. C’est dans « l’enveloppe SBDH » qu’OVH met une adresse « from » spéciale à laquelle les messages de cycle de vie seront renvoyés.
+> 
+> C’est comme le protocole SMTP, tu as un un « MAIL FROM » dans le protocole SMTP, puis dans le message lui-même tu as un autre « From » qui est potentiellement différent.
+
+<https://www.dolibarr.fr/forum/t/super-pdp-les-factures-b2bint-ne-supportent-que-le-statut-fr-212/51860/49>
+
+# Mode développeur
+
+Pour aider au développement il est possible de configurer quelques constantes dans config.local.php :
+
+```
+define('Paheko\Plugin\Invoice\DEV_MODE', true);
+define('Paheko\Plugin\Invoice\CII_VALIDATOR_COMMAND', '/home/bohwaz/git/paheko/facturation_electronique/validate-cii.py --strict %s');
+```
+
+Cela rajoute un bouton "Validateur CII" sur la page des factures, afin d'exécuter le script de validation avec les schematrons.
+
+# PDF tips
+
+Pour décoder les éléments compressés d'un PDF (permet de lire le XML) :
+
+```
+qpdf --qdf --object-streams=disable facture.pdf decoded.pdf
+```
+
+# Chorus Pro
+
+Le portail Chorus Pro demande de mettre A1 dans le champ `business_process_type`.
+
+Il demande aussi de mettre le numéro SIRET dans les champs destinés au SIREN…
+
+On peut valider un Factur-X Chorus Pro ici : https://choruspay.fr/facturx/valider
+
+# Configuration globale de SuperPDP
+
+Il est possible d'avoir un compte SuperPDP qui gérera la facturation de toutes les associations (en mode usine/factory).
+
+1. créer une application sur SuperPDP
+2. dans le champ "URLs de redirection" indiquer l'adresse `http://[mon adresse d'asso]/admin/p/invoice/config_provider.php`
+3. noter client_id et client_secret dans le `config.local.php` de Paheko :
+
+```
+define('Paheko\Plugin\Invoice\SUPERPDP_CLIENT_ID', 'xxx');
+define('Paheko\Plugin\Invoice\SUPERPDP_CLIENT_SECRET', 'xxx');
+```
+
+Il est aussi possible de définir des signaux système permettant de gérer un quota de facturation :
+
+```php
+use Paheko\Entities\Signal;
+use Paheko\Utils;
+
+const SYSTEM_SIGNALS = [
+	['superpdp.credit.get' => 'superpdp_credit_get'],
+	['superpdp.credit.verify' => 'superpdp_credit_verify'],
+];
+
+function superpdp_credit_verify(Signal $signal)
+{
+	// This is just an example code
+	$db = MySQL::getInstance();
+	$row = $db->firstColumn('SELECT superpdp_invoice_credit FROM organizations WHERE id = ?;', CURRENT_ORG_ID);
+
+	if ($row->superpdp_invoice_credit <= 0) {
+		$signal->setOut('message', 'Vous n\'avez plus de crédits pour envoyer des factures. Merci de renouveler votre abonnement.');
+		// or you could also redirect to the payment page to get more credit
+		//Utils::redirect('https://mypaheko.example.org/org/e_invoicing.php?msg=EXHAUSTED');
+	}
+
+	$signal->stop();
+}
+
+function superpdp_credit_consume(Signal $signal)
+{
+	// This is just an example code
+	$db = MySQL::getInstance();
+	$row = $db->query(
+		'UPDATE organizations SET superpdp_invoice_credit = superpdp_invoice_credit - ? WHERE id = ?;',
+		$signal->getIn('credits'),
+		CURRENT_ORG_ID
+	);
+}
+```

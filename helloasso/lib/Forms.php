@@ -3,6 +3,7 @@
 namespace Paheko\Plugin\HelloAsso;
 
 use Paheko\Plugin\HelloAsso\Entities\Form;
+use Paheko\Plugin\HelloAsso\Entities\Item;
 use Paheko\Plugin\HelloAsso\Entities\Tier;
 use Paheko\Plugin\HelloAsso\Entities\Option;
 use Paheko\Plugin\HelloAsso\API;
@@ -51,13 +52,15 @@ class Forms
 		return EM::findOneById(Option::class, $id);
 	}
 
-	static public function getId(string $org_slug, string $form_slug): ?int
+	static public function getId(string $org_slug, string $form_type, string $form_slug): ?int
 	{
 		if (!isset(self::$forms_ids)) {
-			self::$forms_ids = DB::getInstance()->getAssoc(sprintf('SELECT org_slug || \'__\' || slug, id FROM %s;', Form::TABLE));
+			self::$forms_ids = DB::getInstance()->getAssoc(sprintf('SELECT org_slug || \'__\' || type || \'__\' || slug, id FROM %s;', Form::TABLE));
 		}
 
-		$slug = sprintf('%s__%s', $org_slug, $form_slug);
+		// In Helloasso, a form is identified by its type AND its slug,
+		// a same slug can be used by multiple forms, as long as they have multiple types (!)
+		$slug = implode('__', [$org_slug, $form_type, $form_slug]);
 		return self::$forms_ids[$slug] ?? null;
 	}
 
@@ -74,22 +77,44 @@ class Forms
 	{
 		$params = [];
 		$where = '';
+		$column = '';
 
 		if ($type) {
 			$where = 'WHERE type = ?';
 			$params[] = $type;
+			$column = sprintf(', COALESCE((SELECT 0 FROM %s i
+				INNER JOIN %s t ON t.id = i.id_tier AND t.create_user != %d
+				WHERE i.id_user IS NULL AND i.id_form = f.id
+				GROUP BY i.id_form), 1) AS has_all_users',
+				Item::TABLE,
+				Tier::TABLE,
+				HelloAsso::NO_USER_ACTION,
+			);
 		}
 
 		$sql = sprintf('SELECT f.*, y.label AS year_label
+			%s
 			FROM %s AS f
-			LEFT JOIN acc_years y ON y.id = f.id_year %s
-			ORDER BY f.state = \'Disabled\', f.type, f.org_name COLLATE NOCASE, f.name COLLATE U_NOCASE;', Form::TABLE, $where);
+			LEFT JOIN acc_years y ON y.id = f.id_year
+			%s
+			ORDER BY f.state = \'Disabled\', f.type, f.org_name COLLATE NOCASE, f.name COLLATE U_NOCASE;',
+			$column,
+			Form::TABLE,
+			$where
+		);
+
 		$list = DB::getInstance()->get($sql, ...$params);
 
 		foreach ($list as &$row) {
 			$row->state_label = Form::STATES[$row->state] ?? '';
 			$row->type_label = Form::TYPES[$row->type] ?? '';
 			$row->state_color = Form::STATES_COLORS[$row->state] ?? '';
+
+			if (isset($row->has_all_users)) {
+				$status = $row->has_all_users ? HelloAsso::SYNC_OK : HelloAsso::SYNC_MISSING;
+				$row->sync_label = HelloAsso::SYNC_LABELS[$status];
+				$row->sync_color = HelloAsso::SYNC_COLORS[$status];
+			}
 		}
 
 		return $list;
@@ -117,7 +142,7 @@ class Forms
 			$list = EM::getInstance(Form::class)->all('SELECT * FROM @TABLE WHERE org_slug = ?;', $org->organizationSlug);
 
 			foreach ($list as $form) {
-				$existing[$form->slug] = $form;
+				$existing[$form->type . '_' . $form->slug] = $form;
 			}
 
 			unset($list);
@@ -125,7 +150,7 @@ class Forms
 			$forms = $api->listForms($org->organizationSlug);
 
 			foreach ($forms as $form) {
-				$data = $existing[$form->formSlug] ?? new Form;
+				$data = $existing[$form->formType . '_' . $form->formSlug] ?? new Form;
 				$data->org_name = $org->name;
 				$data->org_slug = $org->organizationSlug;
 

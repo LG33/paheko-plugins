@@ -31,6 +31,7 @@ class Form extends Entity
 	protected ?string $payment_account_code;
 
 	protected int $create_payer_user = HelloAsso::NO_USER_ACTION;
+	protected ?int $id_project = null;
 
 	const TYPES = [
 		'CrowdFunding' => 'Crowdfunding',
@@ -50,10 +51,10 @@ class Form extends Entity
 	];
 
 	const STATES_COLORS = [
-		'Draft'    => 'darkgray',
-		'Public'   => 'darkgreen',
-		'Private'  => 'darkred',
-		'Disabled' => 'black',
+		'Draft'    => 'greyblue',
+		'Public'   => 'green',
+		'Private'  => 'orange',
+		'Disabled' => 'grey',
 	];
 
 	public function listTiers(): array
@@ -66,7 +67,7 @@ class Form extends Entity
 		return EM::getInstance(Option::class)->all('SELECT * FROM @TABLE WHERE id_form = ? ORDER BY label COLLATE U_NOCASE, amount;', $this->id());
 	}
 
-	public function importForm(?array $source = null)
+	public function importForm(?array $source = null): void
 	{
 		$source ??= $_POST;
 

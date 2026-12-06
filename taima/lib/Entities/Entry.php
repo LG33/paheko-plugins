@@ -30,13 +30,9 @@ class Entry extends Entity
 		$this->assert(!(is_null($this->duration) && is_null($this->timer_started)), 'Duration cannot be NULL if timer is not running');
 	}
 
-	public function importForm(?array $source = null)
+	public function importForm(?array $source = null): void
 	{
 		$source ??= $_POST;
-
-		if (isset($source['user'])) {
-			$source['user_id'] = Form::getSelectorValue($source['user']);
-		}
 
 		if (isset($source['date'])) {
 			$this->setDateString($source['date']);
@@ -48,7 +44,7 @@ class Entry extends Entity
 			unset($source['duration']);
 		}
 
-		return parent::importForm($source);
+		parent::importForm($source);
 	}
 
 	public function setDate(Date $date)

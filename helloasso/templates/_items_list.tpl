@@ -41,13 +41,13 @@
 			{if $list->hasColumn('id_subscription')}
 				<td>
 					{if $row.id_subscription}
-						{icon shape="check"} Inscrit
+						{tag label="Inscrit" status="green" shape="check"}
 					{/if}
 				</td>
 			{/if}
 			<td class="actions">
 				{if $details}
-					{linkbutton href="order.php?id=%s"|args:$row.id_order shape="help" label="Détails"}
+					{linkbutton href="order.php?id=%s"|args:$row.id_order shape="menu" label="Détails"}
 				{else}
 					{if $row.card_url}
 						{linkbutton href=$row.card_url shape="print" label="Carte d'adhérent" target="_blank"}

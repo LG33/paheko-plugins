@@ -47,7 +47,7 @@
 		</ul>
 		<h4>Et l'acquéreur :</h4>
 		<ul>
-			<li>L'association loi 1901 « {$config.org_name} » dont le siège est situé au {$config.org_address}.</li>
+			<li>L'association loi 1901 « {$config.org_name} » dont le siège est situé au {$org_full_address}.</li>
 		</ul>
 		<p>L'association « {$config.org_name} » rachète à l'adhérent le vélo décrit ci-après qu'il avait lui-même précédemment acheté auprès de l'association :</p>
 		<ul>
@@ -59,7 +59,7 @@
 		</ul>
 		<h3>État : <strong>{$velo.etat_entree}</strong></h3>
 		<p>(Ancien numéro référence : {$velo.source_details}, nouveau numéro référence : {$velo.id})</p>
-		<p>en contrepartie du paiement du montant de <strong>{$prix} €</strong>
+		<p>en contrepartie du paiement du montant de <strong>{$prix} {$currency_symbol}</strong>
 			réglé en <b>espèces</b> <b>chèque</b> <em>(barrer la mention inutile)</em> à l'établissement du présent contrat.</p>
 		<p>Le vendeur déclare que le vélo n'est pas d'origine frauduleuse et qu'il est conforme à
 			l'état indiqué ci-dessus.</p>

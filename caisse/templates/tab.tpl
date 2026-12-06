@@ -1,8 +1,19 @@
-{include file="_head.tpl"}
+{include file="_head.tpl" hide_title=true}
 
-<nav class="tabs">
+<nav class="actions">
+	<div>
+		{linkbutton href="session.php?id=%d"|args:$pos_session.id label="Résumé" shape="menu"}
+	{if !$pos_session.closed}
+		{linkbutton href="session_close.php?id=%d"|args:$pos_session.id label="Clôturer la caisse" shape="delete"}
+	{/if}
+	</div>
+
+	<h3>
+		{$title}
+	</h3>
+
 	{if $debt_balance || $has_credit_methods || $session->canAccess($session::SECTION_ACCOUNTING, $session::ACCESS_ADMIN)}
-	<aside>
+	<div>
 		{if $debt_balance}
 			{assign var="debt_total" value=$debt_balance|abs|money_currency_text}
 			{linkbutton href="balances.php?type=2" label="Ardoises : %s"|args:$debt_total shape="history"}
@@ -15,36 +26,34 @@
 		{if $session->canAccess($session::SECTION_ACCOUNTING, $session::ACCESS_ADMIN)}
 			{linkbutton href="manage/" label="Gestion et statistiques" shape="settings"}
 		{/if}
-	</aside>
+	</div>
 	{/if}
-
-	{if !$pos_session.closed}
-		{linkbutton href="?session=%d&new"|args:$pos_session.id label="Nouvelle note" shape="plus"}
-		{linkbutton href="session.php?id=%d"|args:$pos_session.id label="Résumé" shape="menu"}
-		{linkbutton href="session_close.php?id=%d"|args:$pos_session.id label="Clôturer la caisse" shape="delete"}
-	{else}
-		{linkbutton href="session.php?id=%d"|args:$pos_session.id label="Résumé" shape="menu"}
-	{/if}
-
-	<aside>{linkbutton class="plus" shape="eye" href="" label="Afficher toutes les notes" id="showBtn"}</aside>
-	<nav class="pos-tabs">
-		<ul>
-	{foreach from=$tabs item="tab"}
-		<li class="tab {if $tab.id == $tab_id}current{/if} {if $tab.closed}closed{/if}">
-			<a href="{$self_url_no_qs}?id={$tab.id}">
-				{if $tab.name}{$tab.name} — {/if}
-				{if $tab.total}{$tab.total|escape|money_currency} — {/if}
-				{$tab.opened|date_hour}
-			</a>
-		</li>
-	{/foreach}
-		</ul>
-	</nav>
 </nav>
+
+<nav class="pos-tabs">
+	<ul>
+	{if !$pos_session.closed}
+		<li>{linkbutton href="?session=%d&new"|args:$pos_session.id label="Nouvelle note" shape="plus"}</li>
+	{/if}
+{foreach from=$tabs item="tab"}
+	<li class="tab {if $tab.id == $tab_id}current{/if} {if $tab.closed}closed{/if}">
+		<a href="{$self_url_no_qs}?id={$tab.id}" class="icn-btn">
+			{if $tab.name}{$tab.name} — {/if}
+			{if $tab.total}{$tab.total|escape|money_currency} — {/if}
+			{$tab.opened|date_hour}
+		</a>
+	</li>
+{/foreach}
+	</ul>
+	{button title="Afficher toutes les notes" shape="dots" class="hidden"}
+</nav>
+
 
 {if $tab_id}
 
+{* Used by rename dialog *}
 <form method="post" action="">
+	{csrf_field key=$csrf_key}
 	<input type="hidden" name="rename_id" />
 	<input type="hidden" name="rename_name" />
 </form>
@@ -53,6 +62,7 @@
 
 <section class="pos">
 	<form method="post" action="">
+	{csrf_field key=$csrf_key}
 	<section class="tab">
 		<header>
 			<div class="title">
@@ -62,7 +72,13 @@
 				&rarr; {$current_tab.closed|date_hour}
 				{/if}
 				</h2>
-				<h3>{$current_tab.name}</h3>
+				<h3>
+					{if $current_tab.user_id}
+						{link href="!users/details.php?id=%d"|args:$current_tab.user_id label=$current_tab.name target="_blank"}
+					{else}
+						{$current_tab.name}
+					{/if}
+				</h3>
 			</div>
 
 			{if $missing_user}
@@ -70,7 +86,7 @@
 			{/if}
 
 			<div class="actions">
-					<span class="id">Note #{$current_tab.id}</span>
+					<span class="id">Note n°{$current_tab.id}</span>
 					{linkbutton title="Reçu" label=null shape="print" target="_dialog" href="./receipt.php?tab=%d"|args:$current_tab.id}
 				{if $current_tab.user_id}
 					{linkbutton href="!users/details.php?id=%d"|args:$current_tab.user_id label="" shape="user" target="_blank" title="Ouvrir la fiche membre"}
@@ -272,6 +288,7 @@
 			{/foreach}
 		</ul>
 		<form method="post" action="">
+		{csrf_field key=$csrf_key}
 		<?php $h = -45; ?>
 		{foreach from=$products_categories item="cat"}
 			<?php $h += 30; if ($h > 360) $h = 0; ?>
@@ -282,7 +299,12 @@
 				{foreach from=$cat.products item="product"}
 					<button name="add_item[{$product.id}]" {if $product.weight < 0}data-ask-weight="true"{/if} data-code="{$product.code}" value="">
 						<h3>{$product.name}</h3>
-						<h4>{$product.price|escape|money_currency}</h4>
+						{if $product.price}
+							<h4>{$product.price|escape|money_currency_html}</h4>
+						{/if}
+						{if $product.description}
+							<p>{$product.description}</p>
+						{/if}
 						{if $product.image}
 							<figure>{*TODO*}</figure>
 						{/if}

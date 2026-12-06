@@ -18,6 +18,19 @@ class HelloAsso
 {
 	const PER_PAGE = 100;
 
+	const SYNC_OK = 1;
+	const SYNC_MISSING = 0;
+
+	const SYNC_LABELS = [
+		self::SYNC_OK      => 'OK',
+		self::SYNC_MISSING => 'À traiter',
+	];
+
+	const SYNC_COLORS = [
+		self::SYNC_OK      => 'green',
+		self::SYNC_MISSING => 'orange',
+	];
+
 	const NO_USER_ACTION = 0;
 	const CREATE_UPDATE_USER = 1;
 	const UPDATE_USER = 2;
@@ -26,8 +39,8 @@ class HelloAsso
 	const MERGE_NAMES_LAST_FIRST = 1;
 
 	const MERGE_NAMES_ORDER_OPTIONS = [
-		self::MERGE_NAMES_FIRST_LAST => 'Prénom Nom',
-		self::MERGE_NAMES_LAST_FIRST => 'Nom Prénom',
+		self::MERGE_NAMES_FIRST_LAST => 'Prénom en premier',
+		self::MERGE_NAMES_LAST_FIRST => 'Nom en premier',
 	];
 
 	const PAYER_FIELDS = [
@@ -70,6 +83,43 @@ class HelloAsso
 	{
 		$this->plugin = Plugins::get('helloasso');
 		$this->config = $this->plugin->getConfig();
+
+		// Set defaults
+		if (isset($this->config)) {
+			$this->config->merge_names_order ??= self::MERGE_NAMES_LAST_FIRST;
+			$this->config->match_email_field ??= false;
+
+			if (!isset($this->config->fields_map)) {
+				$this->config->fields_map = new stdClass;
+
+				if (($names = DynamicFields::getNameFields())
+					&& count($names) === 1) {
+					$this->config->fields_map->firstName = current($names);
+					$this->config->fields_map->lastName = $this->config->fields_map->firstName;
+				}
+
+				if (($emails = DynamicFields::getEmailFields())
+					&& count($emails) === 1) {
+					$this->config->fields_map->email = current($emails);
+				}
+
+				if (DynamicFields::get('code_postal')) {
+					$this->config->fields_map->zipCode = 'code_postal';
+				}
+
+				if (DynamicFields::get('ville')) {
+					$this->config->fields_map->city = 'ville';
+				}
+
+				if (DynamicFields::get('pays')) {
+					$this->config->fields_map->country = 'pays';
+				}
+
+				if (DynamicFields::get('adresse')) {
+					$this->config->fields_map->address = 'adresse';
+				}
+			}
+		}
 	}
 
 	public function getConfig(): ?stdClass
@@ -146,16 +196,23 @@ class HelloAsso
 	public function saveConfig(array $data): void
 	{
 		static $properties = [
-			'fields_map'            => 'array',
-			'merge_names_order'     => 'integer', //FIXME: switch to get_debug_type and 'int' with PHP8.0+
-			'match_email_field'     => 'boolean', //FIXME: switch to get_debug_type and 'bool' with PHP8.0+
-			'bank_account_code'     => 'string',
-			'provider_account_code' => 'string',
-			'donation_account_code' => 'string',
-			'payment_account_code'  => 'string',
+			'fields_map'                 => 'array',
+			'merge_names_order'          => 'integer', //FIXME: switch to get_debug_type and 'int' with PHP8.0+
+			'match_email_field'          => 'boolean', //FIXME: switch to get_debug_type and 'bool' with PHP8.0+
+			'bank_account_code'          => 'string',
+			'provider_account_code'      => 'string',
+			'donation_account_code'      => 'string',
+			'payment_account_code'       => 'string',
+			'cheque_account_code'        => 'string',
+			'cash_account_code'          => 'string',
+			'bank_transfer_account_code' => 'string',
 		];
 
 		foreach ($properties as $name => $type) {
+			if (!array_key_exists($name, $data)) {
+				continue;
+			}
+
 			$value = $data[$name] ?? null;
 
 			if ($type === 'string') {
@@ -170,7 +227,7 @@ class HelloAsso
 				$value = (int) $value;
 			}
 
-			if (gettype($value) !== $type) {
+			if (null !== $value && gettype($value) !== $type) {
 				continue;
 			}
 
@@ -197,7 +254,7 @@ class HelloAsso
 			}
 
 			$email_field = DynamicFields::getFirstEmailField();
-			$where = sprintf('%s = ?', $db->quoteIdentifier($email_field));
+			$where = sprintf('us.%s = ?', $db->quoteIdentifier($email_field));
 			$params[] = $data->email;
 		}
 		else {
@@ -208,8 +265,8 @@ class HelloAsso
 			$map = (array) ($this->config->fields_map ?? []);
 			$df = DynamicFields::getInstance();
 			$order = $this->config->merge_names_order ?? self::MERGE_NAMES_FIRST_LAST;
-			$first_name = Utils::unicodeTransliterate($data->firstName);
-			$last_name = Utils::unicodeTransliterate($data->lastName);
+			$first_name = Utils::unicodeTransliterate(trim($data->firstName));
+			$last_name = Utils::unicodeTransliterate(trim($data->lastName));
 
 			// Make sure the mapped field exists in the fields list
 			if (!isset($map['firstName'], $map['lastName'])
@@ -227,7 +284,7 @@ class HelloAsso
 				$params[] = $last_name;
 			}
 			else {
-				$where = sprintf('us.%s = ? AND us.%s = ? COLLATE U_NOCASE',
+				$where = sprintf('us.%s = ? AND us.%s = ?',
 					$db->quoteIdentifier($map['firstName']),
 					$db->quoteIdentifier($map['lastName'])
 				);
@@ -295,7 +352,6 @@ class HelloAsso
 		return self::PER_PAGE;
 	}
 
-
 	static public function normalizeCustomFields(?array $fields): ?array
 	{
 		if ($fields === null) {
@@ -305,7 +361,7 @@ class HelloAsso
 		$out = [];
 
 		foreach ($fields as $field) {
-			$out[$field->label] = $field->answer ?? null;
+			$out[trim($field->name)] = isset($field->answer) ? trim($field->answer) : null;
 		}
 
 		return $out;

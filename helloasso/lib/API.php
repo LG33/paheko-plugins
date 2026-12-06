@@ -47,14 +47,14 @@ class API
 		return $this->request('GET', $url, $data);
 	}
 
-	protected function POST(string $url, array $data = [])
+	protected function POST(string $url, array $data = [], ?string $base = null)
 	{
-		return $this->request('POST', $url, $data);
+		return $this->request('POST', $url, $data, $base);
 	}
 
-	protected function request(string $type, string $url, array $data = [])
+	protected function request(string $type, string $url, array $data = [], ?string $base = null)
 	{
-		$base = $this->sandbox ? self::SANDBOX_URL : self::BASE_URL;
+		$base ??= $this->sandbox ? self::SANDBOX_URL : self::BASE_URL;
 		$url = $base . $url;
 
 		$token = $this->getToken();
@@ -196,6 +196,14 @@ class API
 		}
 	}
 
+	public function validateSandboxFolder(string $org_slug): void
+	{
+		$base = 'https://toolbox.helloasso-sandbox.com/';
+
+		var_dump($this->POST('organizations/'. $org_slug . '/compliance/folder/send', [], $base));
+		var_dump($this->POST('organizations/'. $org_slug . '/compliance/verify', [], $base));
+	}
+
 	public function listOrganizations(): array
 	{
 		$result = $this->GET('v5/users/me/organizations');
@@ -237,6 +245,10 @@ class API
 
 	public function getForm(string $organization, string $form_type, string $form_slug): stdClass
 	{
+		if (!preg_match('/^[a-z0-9_-]+$/', $organization)) {
+			throw new \RuntimeException('Invalid organization slug');
+		}
+
 		$result = $this->GET(sprintf('v5/organizations/%s/forms/%s/%s/public', $organization, $form_type, $form_slug));
 
 		$this->assert(isset($result->organizationName));
@@ -280,6 +292,7 @@ class API
 		if (!preg_match('/^[a-z0-9_-]+$/', $organization)) {
 			throw new \RuntimeException('Invalid organization slug');
 		}
+
 		$result = $this->GET(sprintf('v5/organizations/%s/payments', $organization), $params);
 
 		$this->assertPayments($result);
@@ -338,4 +351,34 @@ class API
 		}
 	}
 
+	public function syncWithPagination(string $api_method, string $organization, array $params = []): \Generator
+	{
+		$params['pageSize'] = HelloAsso::getPageSize();
+
+		// Just to make sure that we don't have an endless loop
+		$max = 20;
+		$i = 0;
+
+		while ($i++ < $max) {
+			$result = $this->$api_method($organization, $params);
+
+			foreach ($result->data as $item) {
+				yield $item;
+			}
+
+			if (count($result->data) < 100) {
+				break;
+			}
+
+			$token = $result->pagination->continuationToken ?? null;
+
+			// Stop if Helloasso has no token, or if the token is the same of the request
+			// (bad API design)
+			if (!$token || $token === ($params['continuationToken'] ?? null)) {
+				break;
+			}
+
+			$params['continuationToken'] = $token;
+		}
+	}
 }

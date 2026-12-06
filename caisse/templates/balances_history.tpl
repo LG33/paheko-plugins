@@ -20,17 +20,17 @@
 			<tr>
 				<td>
 					{if $row.type === 'credit'}
-						{tag color="darkcyan" label="Crédit du solde"}
+						{tag status="greyblue" label="Crédit du solde"}
 					{elseif $row.type === 'payment'}
-						{tag color="darkorange" label="Paiement avec le solde"}
+						{tag status="orange" label="Paiement avec le solde"}
 					{elseif $row.type === 'debt'}
-						{tag color="darkred" label="Ardoise"}
+						{tag status="red" label="Ardoise"}
 					{elseif $row.type === 'payoff'}
-						{tag color="darkgreen" label="Remboursement"}
+						{tag status="green" label="Remboursement"}
 					{/if}
 				</td>
 				<th>{$row.date|date_short}</th>
-				<td class="num">{link href="tab.php?id=%d"|args:$row.id label="#%d"|args:$row.id target="_top"}</td>
+				<td class="num">{link href="tab.php?id=%d"|args:$row.id label=$row.id target="_top"}</td>
 				<td>{$row.name}</td>
 				<td class="money">{$row.amount|money_currency_html:true:true|raw}</td>
 				<td>{$row.method}</td>

@@ -1,0 +1,26 @@
+{
+	"vat_category_code": {
+		"cii": "ram:CategoryCode",
+		"ubl": "cac:TaxCategory/cbc:ID"
+	},
+	"vat_category_tax_amount": {
+		"cii": "ram:CalculatedAmount",
+		"ubl": "cbc:TaxAmount"
+	},
+	"vat_category_taxable_amount": {
+		"cii": "ram:BasisAmount",
+		"ubl": "cbc:TaxableAmount"
+	},
+	"vat_category_rate": {
+		"cii": "ram:RateApplicablePercent",
+		"ubl": "cac:TaxCategory/cbc:Percent"
+	},
+	"vat_exemption_reason_code": {
+		"cii": "ram:ExemptionReasonCode",
+		"ubl": "cac:TaxCategory/cbc:TaxExemptionReasonCode"
+	},
+	"vat_exemption_reason": {
+		"cii": "ram:ExemptionReason",
+		"ubl": "cac:TaxCategory/cbc:TaxExemptionReason"
+	}
+}

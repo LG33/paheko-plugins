@@ -1,0 +1,82 @@
+{
+	"number": {
+		"cii": "rsm:ExchangedDocument/ram:ID",
+		"ubl": "cbc:ID"
+	},
+	"type_code": {
+		"cii": "rsm:ExchangedDocument/ram:TypeCode",
+		"ubl": "cbc:InvoiceTypeCode"
+	},
+	"issue_date": {
+		"cii": "rsm:ExchangedDocument/ram:IssueDateTime/udt:DateTimeString",
+		"ubl": "cbc:IssueDate"
+	},
+	"purchase_order_reference": {
+		"cii": "rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeAgreement/ram:BuyerReference",
+		"ubl": "cac:OrderReference/cbc:ID"
+	},
+	"currency_code": {
+		"cii": "rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:InvoiceCurrencyCode",
+		"ubl": "cbc:DocumentCurrencyCode"
+	},
+	"payment_due_date": {
+		"cii": "rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:SpecifiedTradePaymentTerms/ram:DueDateDateTime/udt:DateTimeString",
+		"ubl": "cbc:DueDate"
+	},
+	"process_control.business_process_type": {
+		"cii": "rsm:ExchangedDocumentContext/ram:BusinessProcessSpecifiedDocumentContextParameter/ram:ID",
+		"ubl": "cbc:ProfileID"
+	},
+	"process_control.specification_identifier": {
+		"cii": "rsm:ExchangedDocumentContext/ram:GuidelineSpecifiedDocumentContextParameter/ram:ID",
+		"ubl": "cbc:CustomizationID"
+	},
+	"buyer_reference": {
+		"cii": "rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeAgreement/ram:BuyerReference",
+		"ubl": "cbc:BuyerReference"
+	},
+	"purchase_order_reference": {
+		"cii": "rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeAgreement/ram:BuyerTradeParty/ram:BuyerOrderReferencedDocument/ram:IssuerAssignedID",
+		"ubl": "cac:OrderReference/cbc:ID"
+	},
+	"totals.amount_due_for_payment": {
+		"cii": "rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:SpecifiedTradeSettlementHeaderMonetarySummation/ram:DuePayableAmount",
+		"ubl": "cac:LegalMonetaryTotal/cbc:PayableAmount"
+	},
+	"totals.sum_invoice_lines_amount": {
+		"cii": "rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:SpecifiedTradeSettlementHeaderMonetarySummation/ram:LineTotalAmount",
+		"ubl": "cac:LegalMonetaryTotal/cbc:LineExtensionAmount"
+	},
+	"totals.total_with_vat": {
+		"cii": "rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:SpecifiedTradeSettlementHeaderMonetarySummation/ram:GrandTotalAmount",
+		"ubl": "cac:LegalMonetaryTotal/cbc:TaxInclusiveAmount"
+	},
+	"totals.total_without_vat": {
+		"cii": "rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:SpecifiedTradeSettlementHeaderMonetarySummation/ram:TaxBasisTotalAmount",
+		"ubl": "cac:LegalMonetaryTotal/cbc:TaxExclusiveAmount"
+	},
+	"totals.paid_amount": {
+		"cii": "rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:SpecifiedTradeSettlementHeaderMonetarySummation/ram:TotalPrepaidAmount",
+		"ubl": "cac:LegalMonetaryTotal/cbc:PrepaidAmount"
+	},
+	"totals.total_vat_amount.value": {
+		"cii": "rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:SpecifiedTradeSettlementHeaderMonetarySummation/ram:TaxTotalAmount",
+		"ubl": "cac:TaxTotal/cbc:TaxAmount"
+	},
+	"payment_instructions.payment_means_type_code": {
+		"cii": "rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:SpecifiedTradeSettlementPaymentMeans/ram:TypeCode",
+		"ubl": "cac:PaymentMeans/cbc:PaymentMeansCode"
+	},
+	"payment_instructions.payment_means_text": {
+		"cii": "rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:SpecifiedTradeSettlementPaymentMeans/ram:Information",
+		"ubl": "cac:PaymentMeans/cbc:PaymentID"
+	},
+	"payment_instructions.credit_transfers.0.payment_account_identifier.value": {
+		"cii": "rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:SpecifiedTradeSettlementPaymentMeans/ram:PayeePartyCreditorFinancialAccount/ram:IBANID",
+		"ubl": "cac:PaymentMeans/cac:PayeeFinancialAccount/cbc:ID"
+	},
+	"payment_instructions.credit_transfers.0.payment_account_identifier.payment_service_provider_identifier": {
+		"cii": "rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:SpecifiedTradeSettlementPaymentMeans/ram:PayeeSpecifiedCreditorFinancialInstitution/ram:BICID",
+		"ubl": "cac:PaymentMeans/cac:PayeeFinancialAccount/cac:FinancialInstitutionBranch/cbc:ID"
+	}
+}

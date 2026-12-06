@@ -6,7 +6,7 @@
 
 <h2 class="ruler">Synchronisation</h2>
 
-{if !$is_synced}
+{if $is_synced === false}
 <form method="post" action="">
 	<p class="actions-center">
 		{csrf_field key=$csrf_key}
@@ -53,13 +53,16 @@
 			<p class="alert block"><strong>Paiement incomplet</strong><br />Il n'est pas possible de créer une écriture pour cette commande.</p>
 		{elseif $order.id_transaction}
 			<p class="status">
-				{link class="num" href="!acc/transactions/details.php?id=%d"|args:$order.id_transaction label="#%d"|args:$order.id_transaction}
+				{link class="num" href="!acc/transactions/details.php?id=%d"|args:$order.id_transaction label=$order.id_transaction}
 			</p>
 		{else}
 			<form method="post" action="">
 			<p class="actions">
 				{csrf_field key=$csrf_key}
 				{button shape="plus" label="Créer l'écriture comptable" name="create_transaction" value=1 type="submit"}
+			</p>
+			<p>
+				{linkbutton href="order_link_transaction.php?id=%d"|args:$order.id shape="link" label="Lier à une écriture existante" target="_dialog"}
 			</p>
 			</form>
 		{/if}

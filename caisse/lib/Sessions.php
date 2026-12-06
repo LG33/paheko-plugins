@@ -160,7 +160,13 @@ class Sessions
 
 	static public function listOpeningBalances(?int $id_location): array
 	{
-		$where = $id_location === null ? 'AND id_location IS NULL' : 'AND id_location = ' . $id_location;
+		if (null !== $id_location) {
+			$where = sprintf(' AND (id_location IS NULL OR id_location = %d)', $id_location);
+		}
+		else {
+			$where = 'AND id_location IS NULL';
+		}
+
 		$sql = sprintf('SELECT id, name FROM %s WHERE type = %d AND enabled = 1 %s;', Method::TABLE, Method::TYPE_CASH, $where);
 		return DB::getInstance()->get($sql);
 	}

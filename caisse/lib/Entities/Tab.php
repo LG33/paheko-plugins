@@ -2,6 +2,7 @@
 
 namespace Paheko\Plugin\Caisse\Entities;
 
+use Paheko\Config;
 use Paheko\DB;
 use Paheko\UserException;
 
@@ -10,6 +11,7 @@ use Paheko\Plugin\Caisse\POS;
 use Paheko\Plugin\Caisse\Products;
 use Paheko\Plugin\Caisse\Tabs;
 use Paheko\Plugin\Caisse\Sessions;
+use Paheko\Users\Users;
 use Paheko\Entity;
 use Paheko\Utils;
 use Paheko\ValidationException;
@@ -63,6 +65,9 @@ class Tab extends Entity
 			- COALESCE((SELECT SUM(amount) FROM @PREFIX_tabs_payments WHERE tab = ?), 0);'), $this->id, $this->id);
 	}
 
+	/**
+	 * @todo FIXME: this function doesn't seem to be used, remove?
+	 */
 	public function addItemByCode(string $code): void
 	{
 		$code = trim($code);
@@ -180,8 +185,19 @@ class Tab extends Entity
 			throw new UserException('La quantité de ce produit ne peut être modifiée.');
 		}
 
+		$db = DB::getInstance();
+		$db->begin();
 		$item->set('qty', $qty);
 		$item->save();
+
+		$i = EM::getInstance(TabItem::class)->iterate('SELECT * FROM @TABLE WHERE id_parent_item = ?;', $item->id());
+
+		foreach ($i as $child) {
+			$child->set('qty', $qty);
+			$child->save();
+		}
+
+		$db->commit();
 	}
 
 	public function updateItemWeight(int $id, string $weight): void
@@ -224,6 +240,8 @@ class Tab extends Entity
 		}
 
 		$item->set('price', $price);
+		$item->validatePayoff($this);
+
 		$item->save();
 	}
 
@@ -277,11 +295,11 @@ class Tab extends Entity
 		}
 		elseif ($option->payable >= 0 && $amount > $option->payable) {
 			$a = $option->payable;
-			throw new UserException(sprintf('Ce moyen de paiement ne peut être utilisé pour un montant supérieur à %s€', Utils::money_format($a)));
+			throw new UserException(sprintf('Ce moyen de paiement ne peut être utilisé pour un montant supérieur à %s %s', Utils::money_format($a), Config::getInstance()->getCurrencySymbol()));
 		}
 		elseif ($option->min && $amount >= 0 && $amount < $option->min) {
 			$a = $option->min;
-			throw new UserException(sprintf('Ce moyen de paiement ne peut être utilisé pour un montant inférieur à %s€', Utils::money_format($a)));
+			throw new UserException(sprintf('Ce moyen de paiement ne peut être utilisé pour un montant inférieur à %s %s', Utils::money_format($a), Config::getInstance()->getCurrencySymbol()));
 		}
 		elseif (null !== $reference && $option->type !== Method::TYPE_TRACKED) {
 			throw new UserException('Référence indiquée pour un règlement en espèces : vouliez-vous enregistrer un règlement par chèque ?');
@@ -322,7 +340,7 @@ class Tab extends Entity
 	public function listPaymentOptions(): array
 	{
 		if ($l = $this->session()->id_location) {
-			$where = ' AND id_location = ' . (int)$l;
+			$where = sprintf(' AND (id_location IS NULL OR id_location = %d)', $l);
 		}
 		else {
 			$where = '';
@@ -368,7 +386,7 @@ class Tab extends Entity
 				$max_payable += $totals[TabItem::TYPE_CREDIT];
 			}
 
-			// Debts cannot be paid of with a debt, but with credit or with other methods
+			// Debts cannot be paid off with a debt, but with credit or with other methods
 			if ($method->type !== Method::TYPE_DEBT) {
 				$max_payable += $totals[TabItem::TYPE_PAYOFF];
 			}
@@ -448,6 +466,23 @@ class Tab extends Entity
 		}
 
 		$new_name = trim($new_name);
+
+		if (ctype_digit($new_name)) {
+			$user_id = Users::getIdFromNumber($new_name);
+
+			if (!$user_id) {
+				throw new UserException('Impossible de trouver un membre avec ce numéro : ' . $new_name);
+			}
+		}
+
+		if (null !== $user_id) {
+			$new_name = Users::getName($user_id);
+
+			if (null === $new_name) {
+				throw new UserException('Membre introuvable');
+			}
+		}
+
 		$db = DB::getInstance();
 		return $db->update(POS::tbl('tabs'), ['name' => $new_name, 'user_id' => $user_id], $db->where('id', $this->id));
 	}
@@ -474,15 +509,26 @@ class Tab extends Entity
 		$remainder = $this->getRemainder();
 
 		if ($remainder != 0) {
-			throw new UserException(sprintf("Impossible de clôturer la note: reste %s € à régler.", $remainder / 100));
+			throw new UserException(sprintf("Impossible de clôturer la note: reste %s %s à régler.", $remainder / 100, Config::getInstance()->getCurrencySymbol()));
 		}
 
 		if (!$force_tab_name && $this->requiresName()) {
 			$force_tab_name = true;
 		}
 
-		if ($force_tab_name && empty($this->name) && empty($this->user_id)) {
+		if ($force_tab_name && empty($this->name) && empty($this->user_id) && $this->total) {
 			throw new UserException('Impossible de clôturer la note : aucun nom n\'a été fourni.');
+		}
+
+		// Make sure subscriptions are valid before closing, this is the best time to display these errors
+		foreach ($this->listItems() as $l => $item) {
+			try {
+				$item->validateSubscription($this);
+				$item->validatePayoff($this);
+			}
+			catch (UserException $e) {
+				throw new UserException(sprintf('Ligne %d (%s) : %s', $l + 1, $item->name, $e->getMessage()));
+			}
 		}
 
 		return DB::getInstance()->preparedQuery(POS::sql('UPDATE @PREFIX_tabs SET closed = datetime(\'now\',\'localtime\') WHERE id = ?;'), [$this->id]);
@@ -499,13 +545,13 @@ class Tab extends Entity
 		return DB::getInstance()->preparedQuery(POS::sql('UPDATE @PREFIX_tabs SET closed = NULL WHERE id = ?;'), [$this->id]);
 	}
 
-	public function delete(): bool {
+	protected function beforeDelete(): void
+	{
 		$db = DB::getInstance();
-		if ($db->count(POS::tbl('tabs_items'), 'tab = ?', $this->id) && $db->test(POS::tbl('tabs'), 'closed IS NULL AND id = ?', $this->id)) {
+		if ($db->count(POS::tbl('tabs_items'), 'tab = ?', $this->id)
+			&& $db->test(POS::tbl('tabs'), 'closed IS NULL AND id = ?', $this->id)) {
 			throw new UserException('Impossible de supprimer une note qui n\'est pas close');
 		}
-
-		return parent::delete();
 	}
 
 	public function getUserCredit(?int $id_method = null): int
@@ -514,18 +560,26 @@ class Tab extends Entity
 			return 0;
 		}
 
-		$where = $id_method ? ' AND is_settled = 1 AND id_method = ' . $id_method : '';
+		$where = $id_method ? ' AND id_method = ' . $id_method : '';
 
-		return Tabs::requestBalance(Method::TYPE_CREDIT, 'user_id = ?' . $where, $this->user_id);
+		return Tabs::requestBalance(Method::TYPE_CREDIT, 'user_id = ? AND is_settled = 1' . $where, $this->user_id);
 	}
 
-	public function getUserDebt(): int
+	public function getUserDebt(?int $id_method = null): int
 	{
 		if (empty($this->user_id)) {
 			return 0;
 		}
 
-		return Tabs::requestBalance(Method::TYPE_DEBT, 'user_id = ?', $this->user_id);
+		$where = 'user_id = ?';
+		$params = [$this->user_id];
+
+		if (null !== $id_method) {
+			$where .= ' AND id_method = ?';
+			$params[] = $id_method;
+		}
+
+ 		return Tabs::requestBalance(Method::TYPE_DEBT, $where, ...$params);
 	}
 
 	public function addUserDebtAsPayoff(): void
@@ -543,12 +597,12 @@ class Tab extends Entity
 			return;
 		}
 
-		$sql = 'SELECT SUM(amount) AS amount, id_method, method, account FROM (%s)
+		$sql = 'SELECT amount AS a1, SUM(amount) AS amount, id_method, method, account FROM (%s)
 			WHERE user_id = ? AND type IN (\'debt\', \'payoff\')
 			GROUP BY id_method
 			HAVING SUM(amount) < 0;';
 
-		$sql = sprintf($sql, Tabs::getUserBalancesQuery());
+		$sql = sprintf($sql, Tabs::getUserBalancesQuery(Method::TYPE_DEBT));
 		$db = DB::getInstance();
 
 		foreach ($db->iterate($sql, $this->user_id) as $item) {

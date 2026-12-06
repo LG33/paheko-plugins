@@ -22,13 +22,14 @@ $next = clone $date;
 $prev->modify('-1 month');
 $next->modify('+1 month');
 
-$prev_year = $date->format('Y') - 1;
-$next_year = $date->format('Y') + 1;
+$year = $date->format('Y');
+$prev_year = $year - 1;
+$next_year = $year + 1;
 $month = $date->format('m');
 
-$calendar = $events->getCalendar($y, $m);
+$days = $events->getCalendar($y, $m);
 $upload_url = $plugin->url('admin/upload.php');
 
-$tpl->assign(compact('calendar', 'date', 'prev', 'next', 'prev_year', 'next_year', 'month', 'upload_url', 'is_new'));
+$tpl->assign(compact('days', 'date', 'prev', 'next', 'prev_year', 'next_year', 'month', 'upload_url', 'is_new'));
 
 $tpl->display(__DIR__ . '/../templates/index.tpl');

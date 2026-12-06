@@ -4,6 +4,7 @@ namespace Paheko\Plugin\PIM;
 
 use Paheko\Plugin\PIM\Entities\Event;
 use Paheko\Plugin\PIM\Entities\Event_Category;
+use Paheko\Config;
 use Paheko\DB;
 use Paheko\UserException;
 use Paheko\Utils;
@@ -14,6 +15,7 @@ use DateTimezone;
 use Sabre\VObject;
 
 use KD2\DB\EntityManager as EM;
+use KD2\Office\Calendar;
 
 class Events
 {
@@ -26,6 +28,18 @@ class Events
 	public function __construct(int $id_user)
 	{
 		$this->id_user = $id_user;
+	}
+
+	static public function getUniqueColor(string $str): int
+	{
+		$nb = 0;
+		for ($i = 0; $i < strlen($str); $i++)
+		{
+			$nb += ord($str[$i]);
+		}
+
+		$hue = $nb % 361;
+		return (int) $hue;
 	}
 
 	static public function hsl($h, $sl)
@@ -106,12 +120,12 @@ class Events
 
 	public function get(int $id): ?Event
 	{
-		return EM::findOneById(Event::class, $id);
+		return EM::findOne(Event::class, 'SELECT * FROM @TABLE WHERE id = ? AND id_user = ?;', $id, $this->id_user);
 	}
 
 	public function getFromURI(string $uri): ?Event
 	{
-		return EM::findOne(Event::class, 'SELECT * FROM @TABLE WHERE uri = ?;', $uri);
+		return EM::findOne(Event::class, 'SELECT * FROM @TABLE WHERE uri = ? AND id_user = ?;', $uri, $this->id_user);
 	}
 
 	public function listForCategory(int $id): array
@@ -182,68 +196,47 @@ class Events
 
 	public function getCalendar(int $y, int $m)
 	{
-		$period = Calendar::getMonth($y, $m);
+		$period = Calendar::getDaysForMonth($y, $m);
 		$events = $this->getEventsForPeriod(reset($period), end($period));
 		$contacts = new Contacts($this->id_user);
 		$birthdays = $contacts->getBirthdaysForPeriod(reset($period), end($period));
-		$today = date('Y-m-d');
 		$colors = DB::getInstance()->getAssoc('SELECT id, color FROM plugin_pim_events_categories WHERE id_user = ?;', $this->id_user);
+		$country = Config::getInstance()->country;
 
-		$rows = [];
-		$week = [];
+		$days = [];
 
-		foreach ($period as $day) {
+		foreach ($period as $key => $day) {
 			$item = new \stdClass;
-			$item->date_ymd = $day->format('Y-m-d');
+			$item->date_ymd = $key;
 			$item->date = $day;
-			$item->same_month = $item->date->format('m') == $m;
-			$item->holiday = Calendar::isPublicHoliday($item->date);
-			$item->today = $today === $item->date_ymd;
-			$item->observance = Calendar::getLocalObservance($day->format('m'), $day->format('d'));
 			$item->class = '';
-
-			if ($item->holiday) {
-				$item->class .= ' holiday';
-			}
-
-			if ($item->today) {
-				$item->class .= ' today';
-			}
-
-			if (!$item->same_month) {
-				$item->class .= ' other_month';
-			}
-
-			if ($item->observance) {
-				$item->class .= ' observance';
-			}
 
 			$item->events = [];
 
 			foreach ($events[$item->date_ymd] ?? [] as $e) {
 				$running = $e->isRunning();
-				$starts = '';
-				$ends = '';
+				$start = '';
+				$end = '';
 
 				if ($running && $e->start->format('Hi') !== '0000' && $e->start->format('Y-m-d') === $item->date_ymd) {
-					$starts = $e->start->format('H:i');
+					$start = $e->start->format('H:i');
 				}
 				elseif (!$running && !$e->all_day && $e->end->format('Y-m-d') === $item->date_ymd) {
-					$starts = $e->start->format('H:i');
+					$start = $e->start->format('H:i');
 				}
 
 				if ($running && $e->end->format('Hi') != '0000' && $e->end->format('Y-m-d') == $item->date_ymd) {
-					$ends = $e->end->format('H:i');
+					$end = $e->end->format('H:i');
 				}
 
 				$item->events[] = [
 					'class'  => $e->getClass(),
-					'style'  => isset($colors[$e->id_category]) ? sprintf('--hue: %d', $colors[$e->id_category]) : '',
+					'hue'    => isset($colors[$e->id_category]) ? $colors[$e->id_category] : '',
 					'url'    => 'edit.php?id=' . $e->id,
 					'target' => '_dialog',
 					'title'  => $e->title,
-					'starts' => $starts,
-					'ends'   => $ends,
+					'start'  => $start,
+					'end'    => $end,
 				];
 			}
 
@@ -257,15 +250,10 @@ class Events
 				];
 			}
 
-			$week[] = $item;
-
-			if (count($week) === 7) {
-				$rows[] = $week;
-				$week = [];
-			}
+			$days[$day->format('Y-m-d')] = $item;
 		}
 
-		return $rows;
+		return $days;
 	}
 
 	public function getDateFromUserEntry(string $str, bool $all_day = false, ?string $tz = null): DateTime
@@ -306,17 +294,6 @@ class Events
 	public function getCategory(int $id): ?Event_Category
 	{
 		return EM::findOne(Event_Category::class, 'SELECT * FROM @TABLE WHERE id_user = ? AND id = ? ORDER BY title COLLATE U_NOCASE;', $this->id_user, $id);
-	}
-
-	public function listChangesForCategory($category, $timestamp)
-	{
-		$db = DB::getInstance();
-
-		return $db->get('SELECT c.uri, c.type FROM ' . $this->changes_table . ' AS c 
-			INNER JOIN agenda AS a ON a.uri = c.uri
-			WHERE c.timestamp >= ? AND a.category = ?
-			ORDER BY c.timestamp DESC;', $timestamp, $category);
-
 	}
 
 	public function importFile(string $path)
@@ -413,5 +390,24 @@ class Events
 		foreach ($this->listCategories() as $cat) {
 			echo $this->export($cat);
 		}
+	}
+
+	public function listChangesForCategory(int $category, int $timestamp)
+	{
+		$db = DB::getInstance();
+
+		return $db->get('SELECT c.uri, c.type
+			FROM plugin_pim_changes AS c
+			INNER JOIN plugin_pim_events AS e ON e.uri = c.uri
+			WHERE c.timestamp >= ?
+				AND c.entity = \'event\'
+				AND e.id_category = ?
+				AND e.id_user = ?
+			ORDER BY c.timestamp DESC;',
+			$timestamp,
+			$category,
+			$this->id_user
+		);
+
 	}
 }

@@ -1,0 +1,300 @@
+* {
+	margin: 0;
+	padding: 0;
+}
+
+@media print {
+	@page {
+		margin: 0;
+		size: A4;
+		@bottom {
+			content: "Page " counter(page) " / " counter(pages);
+			font-size: 8pt;
+			margin-bottom: 10mm;
+			text-align: center;
+		}
+	}
+
+	.buttons {
+		display: none;
+	}
+}
+
+@media screen {
+	html {
+		background: #333;
+	}
+
+	body {
+		position: relative;
+		background: #fff;
+		width: 21cm;
+		min-height: 29.7cm;
+		margin: 0 auto;
+		box-shadow: 0px 0px 10px #000;
+	}
+}
+
+body {
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-size: 10pt;
+}
+
+header {
+	display: flex;
+	flex-direction: row;
+	margin-right: 1cm;
+	position: relative;
+}
+
+.contact > * {
+	margin-bottom: .8em;
+}
+
+.seller {
+	padding: .3cm;
+	padding-top: 1cm;
+	padding-left: 1cm;
+	border-bottom: 5px solid #666;
+	border-right: 5px solid #666;
+	border-color: var(--secondary-color);
+	border-bottom-right-radius: .5cm;
+	width: calc(10cm - 1.6cm - 5px);
+	min-height: 4.2cm;
+	font-size: 10pt;
+}
+
+.seller h1 {
+	font-size: inherit;
+}
+
+.seller .logo {
+	position: absolute;
+	right: 0;
+	top: 1cm;
+	max-height: 3cm;
+	max-width: 3cm;
+}
+
+.buyer {
+	padding-top: 1cm;
+	padding-left: 5mm;
+	max-width: 75mm;
+}
+
+.buyer > h1 {
+	font-weight: normal;
+}
+
+.buyer h1, .buyer h2 {
+	font-size: inherit;
+}
+
+.buyer .address {
+	position: absolute;
+	top: 45mm;
+	left: 100mm;
+	width: calc(100mm - 10mm);
+	min-height: calc(45mm - 10mm);
+	font-size: 12pt;
+	border: 2px solid #ccc;
+	border-color: var(--main-color);
+	padding: 5mm;
+	border-radius: 3mm;
+}
+
+.contact .identifiers {
+	font-size: .8em;
+}
+
+.contact .identifiers strong {
+	font-weight: normal;
+}
+
+.org {
+	background: rgba(var(--gMainColor), 0.7);
+}
+
+ul {
+	list-style-type: none;
+}
+
+dl {
+	display: flex;
+	flex-direction: column;
+	gap: .3em;
+}
+
+dl dt {
+	font-size: .8em;
+}
+
+main {
+	margin: 1cm;
+	margin-top: .3cm;
+}
+
+.alert {
+	border: 2px dashed #990;
+	padding: .5em;
+	margin-bottom: .8em;
+	font-size: .9em;
+	font-style: italic;
+	background: #ffd;
+}
+
+.info {
+	display: flex;
+	flex-direction: column;
+	gap: .3em;
+	max-width: calc(9cm);
+	min-height: 3.5cm;
+}
+
+.info > * {
+	font-size: 1em;
+}
+
+.lines table {
+	border-collapse: collapse;
+	width: 100%;
+}
+
+.lines thead {
+	border-bottom: 6px double #666;
+	font-size: .9em;
+}
+
+.lines td, .lines th {
+	padding: .2cm .3cm;
+	text-align: left;
+	border: 1px solid #000;
+	border-top: none;
+	border-bottom: none;
+}
+
+.lines thead th {
+	font-weight: normal;
+	padding: .1em .3cm;
+}
+
+.lines thead tr, .lines tfoot tr {
+	border: 1px solid #000;
+}
+
+.lines tbody tr:nth-child(even) {
+	background: #eee;
+}
+
+.lines tfoot {
+	border-top: 6px double #666;
+}
+
+.lines .qty, .lines .money, .lines .number {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+    text-align: right;
+    font-size: 10pt;
+}
+
+.lines .qty {
+	text-align: center;
+}
+
+.lines .money {
+    white-space: nowrap;
+}
+
+.lines tbody th {
+	width: 50%;
+}
+
+.lines tbody th small {
+	font-weight: normal;
+}
+
+.lines .total {
+    text-align: right;
+}
+
+.lines tfoot .money {
+	font-size: 11pt;
+}
+
+.notes article {
+	margin: .3cm 0;
+}
+
+.watermark {
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	width: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	z-index: 2;
+}
+
+.watermark p {
+	transform: rotate(-45deg);
+	opacity: 0.1;
+	color: darkred;
+	font-size: 4cm;
+}
+
+
+.buttons {
+	text-align: right;
+	z-index: 5;
+	position: absolute;
+	width: 100%;
+	font-size: 1rem;
+}
+
+.buttons a {
+	margin: .4em 1em;
+	font-size: 1em;
+	display: inline-block;
+	padding: .2em .5em;
+	background: #eee;
+	border: 1px solid #999;
+	border-radius: .2em;
+	text-decoration-color: #ccc;
+	color: #000;
+}
+
+.buttons a:hover {
+	box-shadow: 0px 0px 5px orange;
+	color: darkred;
+}
+
+.buttons a svg {
+	vertical-align: middle;
+}
+
+
+.facturx {
+	text-align: center;
+	border: 1px solid SeaGreen;
+	background: #fff;
+	border-radius: .5em;
+	font-size: .9em;
+	padding: .5mm;
+	padding-right: 1mm;
+	width: 7cm;
+	position: relative;
+	padding-left: .7cm;
+	margin-bottom: .2cm;
+}
+
+.facturx svg {
+	height: 1cm;
+	color: SeaGreen;
+	vertical-align: middle;
+	position: absolute;
+	left: -2mm;
+	margin-top: -3mm;
+}

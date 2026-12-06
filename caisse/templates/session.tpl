@@ -25,7 +25,7 @@
 	{if $transaction}
 		<p class="block confirm">
 			Cette session de caisse est enregistrée dans la comptabilité :
-			{link class="num" href="!acc/transactions/details.php?id=%d"|args:$transaction.id label="#%d"|args:$transaction.id}
+			{link class="num" href="!acc/transactions/details.php?id=%d"|args:$transaction.id label=$transaction.id}
 		</p>
 	{else}
 		<form method="post" action="">

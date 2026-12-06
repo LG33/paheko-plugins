@@ -4,6 +4,7 @@ namespace Paheko;
 
 use Paheko\Plugin\Stock_Velos\Velos;
 use Paheko\Users\Session;
+use KD2\Form;
 
 require_once __DIR__ . '/_inc.php';
 
@@ -29,9 +30,13 @@ $form->runIf('save', function () use ($plugin, $fields) {
 	}
 
 	$plugin->setConfigProperty('fields', $status);
+	$plugin->setConfigProperty('web_title', Form::getPostString('web_title'));
+	$plugin->setConfigProperty('web_text', Form::getPostString('web_text'));
 	$plugin->save();
 }, $csrf_key, '?ok');
 
-$tpl->assign(compact('fields', 'csrf_key'));
+$plugin_config = $plugin->getConfig();
+
+$tpl->assign(compact('fields', 'csrf_key', 'plugin_config'));
 
 $tpl->display(PLUGIN_ROOT . '/templates/config.tpl');

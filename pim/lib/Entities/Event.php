@@ -4,6 +4,7 @@ namespace Paheko\Plugin\PIM\Entities;
 
 use Paheko\Plugin\PIM\ChangesTracker;
 use Paheko\Plugin\PIM\Events;
+use Paheko\DB;
 use Paheko\Entity;
 use Paheko\UserException;
 use Paheko\Utils;
@@ -30,6 +31,18 @@ class Event extends Entity
 	protected ?string $raw = null;
 	protected DateTime $updated;
 
+	const FORM_PROPERTIES = [
+		'id_category',
+		'title',
+		'start',
+		'end',
+		'all_day',
+		'timezone',
+		'desc',
+		'location',
+		'reminder',
+	];
+
 	const TITLE_REPLACE = ['->' => '→', '<-' => '←'];
 
 	const SL_TEXT = '75%, 30%';
@@ -38,18 +51,27 @@ class Event extends Entity
 
 	public function selfCheck(): void
 	{
-		parent::selfCheck();
+		$db = DB::getInstance();
 
 		$this->assert(isset($this->title) && strlen(trim($this->title)), 'Le titre doit être renseigné.');
 		$this->assert($this->end >= $this->start, 'La date de fin ne peut se situer avant la date de début');
 		$this->assert(strlen($this->uri) && strlen($this->uri) < 255, 'Invalid URI');
 		$this->assert(is_null($this->raw) || strlen($this->raw) <= 1024*50, 'Raw event data is too large');
 		$this->assert($this->reminder >= 0, 'Reminder cannot be negative');
+
+		if ($this->isModified('id_category')) {
+			// Check that the category belongs to this user
+			$this->assert($db->test(Event_Category::TABLE, 'id = ? AND id_user = ?', $this->id_category, $this->id_user));
+		}
+
+		parent::selfCheck();
 	}
 
-	public function importForm(?array $source = null)
+	public function importForm(?array $source = null): void
 	{
 		$source ??= $_POST;
+
+		unset($source['id_user'], $source['updated'], $source['raw']);
 
 		if (isset($source['start']) && isset($source['start_time'])) {
 			$source['start'] = $source['start'] . ' ' . $source['start_time'];
@@ -57,10 +79,6 @@ class Event extends Entity
 
 		if (isset($source['end']) && isset($source['end_time'])) {
 			$source['end'] = $source['end'] . ' ' . $source['end_time'];
-		}
-
-		if (isset($source['all_day_present'])) {
-			$source['all_day'] = !empty($source['all_day']);
 		}
 
 		parent::importForm($source);
@@ -72,11 +90,9 @@ class Event extends Entity
 		parent::__clone();
 	}
 
-	public function save(bool $selfcheck = true): bool
+	protected function beforeSelfCheck(): void
 	{
-		$exists = $this->exists();
-
-		if (!$exists && !isset($this->uri)) {
+		if (!$this->exists() && !isset($this->uri)) {
 			$this->set('uri', md5(random_bytes(16)));
 		}
 
@@ -90,28 +106,31 @@ class Event extends Entity
 		}
 
 		// Si la catégorie change on déplace de calendrier en fait, affectons un nouvel URI
-		if ($this->isModified('id_category') && $exists) {
-			ChangesTracker::record($this->id_user, 'event', $this->uri, ChangesTracker::DELETED);
+		if ($this->isModified('id_category') && $this->exists()) {
 			$this->set('uri', md5(random_bytes(16)));
-			$exists = false;
 		}
 
-		if ($this->isModified()) {
-			$this->set('updated', new \DateTime);
-		}
-
-		$r = parent::save($selfcheck);
-
-		ChangesTracker::record($this->id_user, 'event', $this->uri, $exists ? ChangesTracker::MODIFIED : ChangesTracker::ADDED);
-		return $r;
+		$this->set('updated', new \DateTime);
 	}
 
-	public function delete(): bool
+	protected function beforeSave(array $modified): void
 	{
-		$id = $this->id();
-		$r = parent::delete();
+		// Old URI was deleted
+		if ($this->isModified('id_category') && $this->exists()) {
+			ChangesTracker::record($this->id_user, 'event', $this->getModifiedProperty('uri'), ChangesTracker::DELETED);
+		}
+
+	}
+
+	protected function afterSave(array $modified): void
+	{
+		$added = !$this->exists() || $this->isModified('id_category');
+		ChangesTracker::record($this->id_user, 'event', $this->uri, $added ? ChangesTracker::ADDED : ChangesTracker::MODIFIED);
+	}
+
+	protected function afterDelete(): void
+	{
 		ChangesTracker::record($this->id_user, 'event', $this->uri, ChangesTracker::DELETED);
-		return $r;
 	}
 
 	public function isRunning(): bool
@@ -303,8 +322,8 @@ class Event extends Entity
 		// In VEVENT, when event is for a full day, the end date is the next day
 		if (!$obj->DTSTART->hasTime()) {
 			$all_day = true;
-			$start->setTime(0, 0, 0);
-			$end->setTime(0, 0, 0);
+			$start = $start->setTime(0, 0, 0);
+			$end = $end->setTime(0, 0, 0);
 			$end = $end->modify('-1 day');
 		}
 		else {

@@ -17,6 +17,7 @@ class Payment extends Entity
 	protected int $id_form;
 	protected ?int $id_user;
 	protected int $amount;
+	protected ?string $method;
 	protected string $state;
 	protected ?\DateTime $transfer_date;
 	protected \DateTime $date;
@@ -39,7 +40,24 @@ class Payment extends Entity
 		'WaitingBankWithdraw'   => 'Attente retrait de la banque',
 	];
 
-	const STATE_OK = 'Authorized';
+	const METHOD_CHEQUE = 'Chèque';
+	const METHOD_CASH = 'Espèces';
+	const METHOD_TRANSFER = 'Virement';
+
+	const METHODS = [
+		'None'         => 'Aucun',
+		'Card'         => 'Carte',
+		'Sepa'         => 'Prélèvement',
+		'Check'        => self::METHOD_CHEQUE,
+		'Cash'         => self::METHOD_CASH,
+		'BankTransfer' => self::METHOD_TRANSFER,
+		'Other'        => 'Autre',
+	];
+
+	const PAID_STATES = [
+		'Authorized', // Card payments
+		'Registered', // Manual payments
+	];
 
 	const CASH_OUT_OK = 'CashedOut';
 
@@ -69,7 +87,7 @@ class Payment extends Entity
 		return $names;
 	}
 
-	static public function getPayerInfos(\stdClass $payer)
+	static public function getPayerInfos(\stdClass $payer, ?DateTime $payment_date = null)
 	{
 		$data = [];
 
@@ -80,8 +98,14 @@ class Payment extends Entity
 
 			$value = $payer->$key;
 
-			if ($key == 'dateOfBirth') {
+			if ($key === 'dateOfBirth') {
 				$value = new \DateTime($value);
+
+				// In some cases, helloasso fills the dateOfBirth with the date of the payment
+				if (null !== $payment_date
+					&& $value->format('Ymd') === $payment_date->format('Ymd')) {
+					continue;
+				}
 			}
 
 			$data[$name] = $value;

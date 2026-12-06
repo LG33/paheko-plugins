@@ -10,6 +10,7 @@ use Paheko\Users\Session;
 use Paheko\Entities\Plugin;
 
 use KD2\DB\Date;
+use KD2\DB\DB_Exception;
 use KD2\DB\EntityManager;
 use KD2\Graphics\SVG\Bar;
 use KD2\Graphics\SVG\Bar_Data_Set;
@@ -116,7 +117,7 @@ class Velos
 			return $this->fields;
 		}
 
-		static $exclude_require = ['raison_sortie', 'date_sortie'];
+		static $exclude_require = ['raison_sortie', 'date_sortie', 'date_entree'];
 		$statuses = (array)($this->plugin->getConfig('fields') ?? []);
 		$defaults = (array)($this->plugin->getConfig('defaults') ?? []);
 		$out = [];
@@ -154,12 +155,12 @@ class Velos
 		$db = DB::getInstance();
 
 		$data = [
-			'source' => trim($source),
+			'source'         => trim($source),
 			'source_details' => trim($source_details) ?: null,
-			'date_entree' => gmdate('Y-m-d'),
-			'etat_entree' => 'À démonter',
-			'date_sortie' => gmdate('Y-m-d'),
-			'raison_sortie' => 'Démonté',
+			'date_entree'    => gmdate('Y-m-d'),
+			'etat_entree'    => 'À démonter',
+			'date_sortie'    => gmdate('Y-m-d'),
+			'raison_sortie'  => 'Démonté',
 			'details_sortie' => 'Saisie rapide de plusieurs vélos démontés',
 		];
 
@@ -385,23 +386,25 @@ class Velos
 		return DB::getInstance()->firstColumn('SELECT id FROM plugin_stock_velos WHERE date_sortie IS NULL AND etiquette = ?;', (int)$etiquette);
 	}
 
-	public function search($field, $search)
+	public function search(string $field, string $search)
 	{
 		$query = 'SELECT * FROM plugin_stock_velos WHERE ';
 		$db = DB::getInstance();
+		$params = [];
 
-		if ($field == 'etiquette')
-		{
-			$query .= $field . ' = \'' . $db->escapeString($search) . '\'';
+		if ($field === 'etiquette') {
+			$query .= $field . ' = ?';
+			$params[] = $search;
 		}
 		else
 		{
-			$query .= $field . ' LIKE \'%' . $db->escapeString($search) . '%\'';
+			$query .= $field . ' LIKE ? ESCAPE \'\\\'';
+			$params[] = '%' . $db->escapeLike($search) . '%';
 		}
 
 		$query .= ' ORDER BY id DESC;';
 
-		return $db->get($query);
+		return $db->get($query, ...$params);
 	}
 
 	public function searchSQL($fields, $query)
@@ -415,22 +418,14 @@ class Velos
 
 		$query = 'SELECT ' . $fields . ' FROM plugin_stock_velos ' . $query;
 
-		$db = DB::getInstance();
+		$db = DB::getInstance()->getRestrictedConnection(['rules' => ['plugin_stock_velos' => []]]);
 
 		try {
-			$statement = $db->prepare($query);
+			return $db->get($query);
 		}
-		catch (\Exception $e)
-		{
+		catch (DB_Exception $e) {
 			throw new UserException('Erreur de requête: ' . $e->getMessage());
 		}
-
-		if (!$statement->readOnly())
-		{
-			throw new UserException('Requête invalide : ne doit effectuer que des lectures de données.');
-		}
-
-		return $db->get($query);
 	}
 
 	public function getSchemaSQL()

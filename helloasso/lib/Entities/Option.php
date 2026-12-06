@@ -18,6 +18,7 @@ class Option extends Entity
 	protected ?int $amount;
 
 	protected ?string $account_code = null;
+	protected ?int $id_project = null;
 
 	protected ?Form $_form = null;
 
@@ -42,4 +43,14 @@ class Option extends Entity
 		return $this->_form;
 	}
 
+	public function importForm(?array $source = null): void
+	{
+		$source ??= $_POST;
+
+		if (isset($source['account_code']) && is_array($source['account_code'])) {
+			$source['account_code'] = key($source['account_code']);
+		}
+
+		parent::importForm($source);
+	}
 }

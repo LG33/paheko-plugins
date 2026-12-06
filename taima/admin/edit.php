@@ -4,67 +4,77 @@ namespace Paheko\Plugin\Taima;
 
 use Paheko\Plugin\Taima\Tracking;
 use Paheko\Plugin\Taima\Entities\Entry;
-use Paheko\Form;
+use Paheko\Users\Session;
 use Paheko\Users\Users;
 use Paheko\Utils;
 use Paheko\UserException;
 
-use function Paheko\{f, qg};
-
 use KD2\DB\Date;
+use KD2\Form as Form;
 
 require_once __DIR__ . '/_inc.php';
 
 $csrf_key = 'edit_task';
-$selected_user = null;
+$selected_users = null;
+$session = Session::getInstance();
+$allow_multiple_users = false;
 
-$user = qg('id_user');
+$session->requireAccess($session::SECTION_USERS, $session::ACCESS_WRITE);
 
-if ($user) {
-	$user = Users::get((int)$user);
-
-	if (!$user) {
-		throw new UserException('Membre inconnu');
-	}
-
-	$selected_user = [$user->id => $user->name()];
-}
-
-if (qg('from')) {
-	$entry = Tracking::get((int)qg('from'));
+// Duplicate from ID
+if ($id = Form::getQueryInt('copy')) {
+	$entry = Tracking::get($id);
 	$entry = clone $entry;
-	$entry_duration = Tracking::formatMinutes($entry->duration);
 }
-elseif (qg('id')) {
-	$entry = Tracking::get((int)qg('id'));
-	$entry_duration = Tracking::formatMinutes($entry->duration);
-	$selected_user = $user ? [$user->id => $user->name()] : null;
+// Edit existing entry
+elseif ($id = Form::getQueryInt('id')) {
+	$entry = Tracking::get($id);
 }
+// Create new entry
 else {
 	$entry = new Entry;
-	$entry_duration = null;
+}
 
-	if (isset($_GET['date'])) {
-		$entry->importForm(['date' => $_GET['date'], 'user_id' => $session::getUserId()]);
+if ($entry->exists()) {
+	$allow_multiple_users = false;
+}
+else {
+	$allow_multiple_users = true;
+
+	if ($id_user = Form::getQueryInt('id_user')) {
+		$user = Users::get($id_user);
+
+		if (!$user) {
+			throw new UserException('Membre inconnu');
+		}
+
+		$entry->set('user_id', $user->id);
 	}
 }
 
-if (!$session->canAccess($session::SECTION_USERS, $session::ACCESS_WRITE)
-	&& (!$session->isLogged() || $entry->user_id !== $session::getUserId())) {
-	throw new UserException('Vous n\'avez pas accès à cette tâche');
-}
+$selected_users = $entry->user_id ? [$entry->user_id => $entry->user_name()] : null;
+$entry_duration = isset($entry->duration) ? Tracking::formatMinutes($entry->duration) : null;
 
-$form->runIf('save', function () use ($entry) {
+$form->runIf('save', function () use ($entry, $session) {
 	$entry->importForm();
-	$entry->save();
-}, $csrf_key, Utils::getSelfURI(['ok' => 1]));
+	$users = Form::getPostArray('users');
+
+	if (!$entry->exists() && is_array($users) && count($users)) {
+		foreach ($users as $id => $name) {
+			$entry = clone $entry;
+			$entry->set('user_id', $id);
+			$entry->save();
+		}
+	}
+	else {
+		$entry->set('user_id', $users ? key($users) : null);
+		$entry->save();
+	}
+}, $csrf_key, '!p/taima/all.php');
 
 $tasks = Tracking::listTasks();
 $now = new Date;
-$date = isset($_GET['date']);
-$is_today = $date && $_GET['date'] === date('Y-m-d');
-$submit_label = $is_today && !$entry->duration ? 'Démarrer le chrono' : 'Enregistrer';
 
-$tpl->assign(compact('tasks', 'csrf_key', 'now', 'selected_user', 'entry', 'entry_duration', 'date', 'is_today', 'submit_label'));
+$tpl->assign(compact('tasks', 'csrf_key', 'now', 'selected_users', 'allow_multiple_users', 'entry', 'entry_duration'));
 
 $tpl->display(\Paheko\PLUGIN_ROOT . '/templates/edit.tpl');
