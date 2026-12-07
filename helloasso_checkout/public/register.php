@@ -1,9 +1,7 @@
 <?php
 namespace Paheko;
 
-use KD2\UserSession;
-
-use Paheko\DB;
+use Paheko\Template;
 use Paheko\Users\Users;
 use Paheko\Users\DynamicFields;
 use Paheko\Services\Fees;
@@ -28,6 +26,7 @@ if (isset($_GET['checkoutIntentId'])) {
     $_POST = (array) $checkout->metadata;
 }
 
+$tpl = Template::getInstance();
 $form = new Form;
 $tpl->assign_by_ref('form', $form);
 
@@ -53,12 +52,6 @@ $tpl->assign(compact('csrf_key', 'service', 'fields', 'fees'));
 
 $form->runIf('validate', function () use ($tpl, $form, $user, $service, $selected_fee) {
     $user->selfCheck();
-    
-	$session = new UserSession(DB::getInstance());
-    $session->start(true);
-    $session->set('user', $_POST);
-    $session->save();
-    $session->keepAlive();
 
     $first_name = "";
     $last_name = "";
